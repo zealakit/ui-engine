@@ -1,0 +1,4 @@
+# pnpm 12 settings only. This is a single package, not a monorepo: no `packages` field.
+# esbuild is a dev-only bundler used by tests/bundle.test.ts to verify production DCE (Q6).
+allowBuilds:
+  esbuild: true

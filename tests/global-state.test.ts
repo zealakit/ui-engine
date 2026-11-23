@@ -74,6 +74,26 @@ test("[S3] foreign state with the wrong shape is replaced without throwing", () 
   );
 });
 
+test("[S3] valid metadata with the wrong shape is replaced by the validator", () => {
+  reset("focus-scopes");
+
+  const foreign: { scopes: unknown } = { scopes: "not a list" };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[stateKey("focus-scopes")] = foreign;
+
+  const state = getGlobalState(
+    "focus-scopes",
+    () => ({ scopes: [] as string[] }),
+    (value) => Array.isArray(value.scopes),
+  );
+
+  assert.notEqual(state, foreign);
+  assert.deepEqual(state, { scopes: [] });
+  assert.equal(store[stateKey("focus-scopes")], state);
+});
+
 test("[E14] two versions on the same protocol warn once in dev", () => {
   reset("layers");
 

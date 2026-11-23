@@ -14,7 +14,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
   code, test, or documentation work.
 - **Rules:** [.agents/rules/](rules/) — the always-apply editor rule.
 - **Spec first:** the technical spec and BRD live in `specs/`. The spec wins over existing code,
-  this repo's other packages, and plans.
+  other Zealakit repos, and plans.
 
 ## Quick map
 
@@ -51,6 +51,9 @@ pnpm check:source
 pnpm check        # build + typecheck + test + lint + format + package + source checks
 pnpm clean
 ```
+
+`pnpm-workspace.yaml` is a pnpm 12 settings file only (it approves the esbuild dev-tool
+postinstall). It has no `packages` field and does not make this a monorepo.
 
 ## Hard boundaries
 

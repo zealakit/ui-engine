@@ -38,10 +38,16 @@ export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
 
 const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
 
-declare const process: { env?: Record<string, string | undefined> } | undefined;
+declare const process: { env: Record<string, string | undefined> } | undefined;
 
-/** `false` only in a production bundle; kept simple so bundlers can fold it. */
-const DEV = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
+/**
+ * Rejects a state object whose protocol metadata is valid but whose value has
+ * the wrong shape (for example a foreign `ids` state with `next: "x"`).
+ *
+ * Validators only run on state read from `globalThis`; freshly created state is
+ * trusted because the engine created it.
+ */
+export type StateValidator<T extends object> = (value: T) => boolean;
 
 type StateMeta = {
   readonly protocol: number;
@@ -60,18 +66,62 @@ export function stateKey(name: StateName): symbol {
   return Symbol.for(`@zealakit/ui-engine/v${PROTOCOL}/${name}`);
 }
 
+type WarnOnVersionMismatch = (name: StateName, state: object, meta: StateMeta) => void;
+
+let warnOnVersionMismatch: WarnOnVersionMismatch = () => {};
+
+/*
+ * Gate the development warning on the exact `process.env.NODE_ENV` member
+ * expression so bundlers can replace it and minifiers can drop the whole block,
+ * including its message string. The `typeof` guard keeps a direct browser
+ * import (no bundler, no `process`) safe.
+ */
+if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+  /**
+   * Warn once per state when two engine versions share a protocol version.
+   *
+   * The states are compatible by definition (same protocol), but a mixed
+   * install is still a bug worth surfacing. The warned set lives on the state
+   * object so every copy on the page shares it.
+   */
+  warnOnVersionMismatch = (name, state, meta) => {
+    if (meta.version === ENGINE_VERSION) {
+      return;
+    }
+
+    const warned = readWarnedVersions(state);
+    const pair = `${meta.version} -> ${ENGINE_VERSION}`;
+    if (warned.has(pair)) {
+      return;
+    }
+
+    warned.add(pair);
+    console.warn(
+      `[@zealakit/ui-engine] Two engine versions share protocol v${PROTOCOL} on "${name}": ` +
+        `${meta.version} and ${ENGINE_VERSION}. Install a single engine version per page.`,
+    );
+  };
+}
+
 /**
  * Read page-global state, creating it on first use.
  *
  * If another copy already created the state under the same protocol, that
  * object is returned instead of a second one. State written by an incompatible
- * copy (missing or wrong metadata) is ignored and replaced rather than trusted,
- * so a bad global can never crash the engine.
+ * copy (missing or wrong metadata, or a shape rejected by `validate`) is
+ * ignored and replaced rather than trusted, so a bad global can never crash the
+ * engine.
  *
  * @param name One of the closed `StateName` values.
  * @param create Factory called only when no usable state exists yet.
+ * @param validate Optional shape guard for state read from `globalThis`. It does
+ *   not run on the freshly created value.
  */
-export function getGlobalState<T extends object>(name: StateName, create: () => T): T {
+export function getGlobalState<T extends object>(
+  name: StateName,
+  create: () => T,
+  validate?: StateValidator<T>,
+): T {
   const key = stateKey(name);
   const store = globalThis as unknown as GlobalStore;
   const existing = store[key];
@@ -79,8 +129,11 @@ export function getGlobalState<T extends object>(name: StateName, create: () => 
   if (isStateObject(existing)) {
     const meta = readMeta(existing);
     if (meta !== null) {
-      warnOnVersionMismatch(name, existing, meta);
-      return existing as T;
+      const state = existing as T;
+      if (validate === undefined || validate(state)) {
+        warnOnVersionMismatch(name, existing, meta);
+        return state;
+      }
     }
   }
 
@@ -118,31 +171,6 @@ function writeMeta(state: object): void {
     writable: false,
     value: { protocol: PROTOCOL, version: ENGINE_VERSION } satisfies StateMeta,
   });
-}
-
-/**
- * Warn once per state when two engine versions share a protocol version.
- *
- * The states are compatible by definition (same protocol), but a mixed install
- * is still a bug worth surfacing. The warned set lives on the state object so
- * every copy on the page shares it.
- */
-function warnOnVersionMismatch(name: StateName, state: object, meta: StateMeta): void {
-  if (!DEV || meta.version === ENGINE_VERSION) {
-    return;
-  }
-
-  const warned = readWarnedVersions(state);
-  const pair = `${meta.version} -> ${ENGINE_VERSION}`;
-  if (warned.has(pair)) {
-    return;
-  }
-
-  warned.add(pair);
-  console.warn(
-    `[@zealakit/ui-engine] Two engine versions share protocol v${PROTOCOL} on "${name}": ` +
-      `${meta.version} and ${ENGINE_VERSION}. Install a single engine version per page.`,
-  );
 }
 
 /** @param state A state object that passed `isStateObject`. */

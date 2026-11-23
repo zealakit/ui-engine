@@ -5,6 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 
+function runWithoutDom<T>(script: string): T {
+  const output = execFileSync(process.execPath, ["--input-type=module", "--eval", script], {
+    cwd: packageRoot,
+    encoding: "utf8",
+  });
+  return JSON.parse(output.trim()) as T;
+}
+
 test("[NFR-5] importing the entry with no DOM is inert", () => {
   const script = `
     const beforeNames = Object.getOwnPropertyNames(globalThis);
@@ -25,22 +33,53 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
     }));
   `;
 
-  const output = execFileSync(process.execPath, ["--input-type=module", "--eval", script], {
-    cwd: packageRoot,
-    encoding: "utf8",
-  });
-
-  const result = JSON.parse(output.trim()) as {
+  const result = runWithoutDom<{
     windowType: string;
     documentType: string;
     addedNames: string[];
     addedSymbols: string[];
     exports: string[];
-  };
+  }>(script);
 
   assert.equal(result.windowType, "undefined");
   assert.equal(result.documentType, "undefined");
   assert.deepEqual(result.addedNames, []);
   assert.deepEqual(result.addedSymbols, []);
   assert.deepEqual(result.exports, ["createId"]);
+});
+
+test("[P2] listener subscriptions are inert without a document", () => {
+  const script = `
+    const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
+    const { addKeydownListener, addPointerdownListener } = await import(
+      "./dist/internal/listener-hub.js"
+    );
+    const stopKeydown = addKeydownListener(() => {
+      throw new Error("should not run");
+    });
+    const stopPointerdown = addPointerdownListener(() => {
+      throw new Error("should not run");
+    });
+    stopKeydown();
+    stopKeydown();
+    stopPointerdown();
+    const addedSymbols = Object.getOwnPropertySymbols(globalThis)
+      .filter((key) => !beforeSymbols.includes(key))
+      .map(String);
+    console.log(JSON.stringify({
+      documentType: typeof document,
+      addedSymbols,
+      cleanupTypes: [typeof stopKeydown, typeof stopPointerdown],
+    }));
+  `;
+
+  const result = runWithoutDom<{
+    documentType: string;
+    addedSymbols: string[];
+    cleanupTypes: string[];
+  }>(script);
+
+  assert.equal(result.documentType, "undefined");
+  assert.deepEqual(result.addedSymbols, []);
+  assert.deepEqual(result.cleanupTypes, ["function", "function"]);
 });

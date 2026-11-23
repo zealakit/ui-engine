@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Package-surface checks: zero runtime dependencies, no install scripts, and a
- * clean `exports` map whose targets all exist after a build.
+ * Package-surface checks: zero runtime dependencies, no install scripts, a
+ * clean `exports` map whose targets all exist after a build, and an engine
+ * version constant that cannot drift from the manifest.
  *
  * Codes match the technical spec: NFR-1 (zero dependencies), S4 (no install
- * scripts), §2.3 (`internal/` is never exported).
+ * scripts), §2.3 (`internal/` is never exported), §11 (release version).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -34,6 +35,20 @@ for (const script of ["preinstall", "install", "postinstall", "prepare"]) {
   if (manifest.scripts?.[script]) {
     fail("S4", `Install-time script \`${script}\` is banned.`);
   }
+}
+
+const globalStateSource = readFileSync(
+  path.join(rootDir, "src", "internal", "global-state.ts"),
+  "utf8",
+);
+const engineVersionMatch = globalStateSource.match(/export const ENGINE_VERSION = "([^"]+)";/);
+if (!engineVersionMatch) {
+  fail("§11", "Could not read ENGINE_VERSION from src/internal/global-state.ts.");
+} else if (engineVersionMatch[1] !== manifest.version) {
+  fail(
+    "§11",
+    `ENGINE_VERSION (${engineVersionMatch[1]}) must match package.json version (${manifest.version}).`,
+  );
 }
 
 const exportsField = manifest.exports;

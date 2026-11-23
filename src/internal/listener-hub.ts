@@ -53,10 +53,29 @@ function resolveDocument(): Document | null {
   return typeof document === "undefined" ? null : document;
 }
 
+/**
+ * Cross-realm check for the page-global listener state.
+ *
+ * `instanceof WeakMap` fails when the state was created in an iframe realm;
+ * `toStringTag` does not. Rejecting a spoofed plain object here means a bad
+ * global can never make `listeners.get` throw.
+ */
+function isListenersState(value: ListenersState): boolean {
+  return Object.prototype.toString.call(value) === "[object WeakMap]";
+}
+
+/**
+ * The `listeners` state is a `WeakMap` keyed by `Document`.
+ *
+ * One page normally has one document, so this is one hub per page. Keying by
+ * document keeps iframes independent and lets detached documents be collected;
+ * a plain `Map` would retain them forever.
+ */
 function getListenersState(): ListenersState {
   return getGlobalState<ListenersState>(
     "listeners",
     () => new WeakMap<Document, DocumentListeners>(),
+    isListenersState,
   );
 }
 

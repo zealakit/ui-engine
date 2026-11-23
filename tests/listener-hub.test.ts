@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addKeydownListener, addPointerdownListener } from "../dist/internal/index.js";
+import {
+  ENGINE_VERSION,
+  PROTOCOL,
+  STATE_META_KEY,
+  addKeydownListener,
+  addPointerdownListener,
+  stateKey,
+} from "../dist/internal/index.js";
+
+const store = globalThis as unknown as Record<symbol, unknown>;
 
 type AddCall = {
   type: string;
@@ -173,4 +182,25 @@ test("[P1] pointerdown subscribers receive events in capture order", (t) => {
   assert.deepEqual(order, ["hub", "body"]);
 
   cleanup();
+});
+
+test("[S3] a same-protocol listeners state with the wrong shape is replaced", () => {
+  const key = stateKey("listeners");
+  delete store[key];
+
+  const foreign = { hubs: "not a WeakMap" };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[key] = foreign;
+
+  let calls = 0;
+  const cleanup = addKeydownListener(() => {
+    calls += 1;
+  });
+  document.dispatchEvent(new window.KeyboardEvent("keydown"));
+  assert.equal(calls, 1);
+
+  cleanup();
+  assert.notEqual(store[key], foreign);
 });
