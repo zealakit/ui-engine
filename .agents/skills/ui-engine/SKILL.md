@@ -63,6 +63,18 @@ The engine only gets logic that **two or more packages** use with **the same sem
    the exact `process.env.NODE_ENV` member expression so bundlers can replace and fold it, and
    keep the bundle test passing.
 
+## Dismissal order (§4, §8)
+
+- Escape goes to the stack top only, regardless of where focus sits. `escapeKey: false` swallows
+  it (E1); `"ignore"` passes it to the next lower layer (E15). A component may `preventDefault`
+  first (E3); IME composition is ignored (E2).
+- Outside press walks top → bottom, dismissing each layer until one contains the press or one is
+  `modal`. `outsidePress: false` is skipped, not a stopping point (E16); a modal with `false`
+  still stops (D3); a predicate returning `false` stops (D16).
+- The engine only calls `onDismiss`; it never releases the layer, never calls `preventDefault`,
+  and the listeners are passive (D2, §4.5).
+- Layers with a disconnected element are pruned at the start of each event (E10, D5).
+
 ## Spec-first workflow
 
 1. Find the spec section and the rule code that applies.
