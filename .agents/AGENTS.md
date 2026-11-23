@@ -24,7 +24,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Shared types | `src/types/` | `Cleanup`, `DismissReason`, `ElementSource` |
 | Page-global state | `src/internal/global-state.ts` | `getGlobalState`, protocol keys |
 | Layer registry | `src/internal/layers.ts` | Protocol v1 state, records, cascade, E10 pruning |
-| Layer API | `src/layer/` | `createLayer`, handles, dismissal (not public until 01-3) |
+| Layer API | `src/layer/` | Public: `createLayer`, `getTopLayer`, `subscribeLayers` |
 | Listener hub | `src/internal/listener-hub.ts` | One shared `keydown` + `pointerdown` per page |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
@@ -34,9 +34,8 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
-Later plans add focus scopes (`focus/`) and scroll lock (`scroll-lock/`). Do not create those
-folders or exports ahead of their implementation. The layer stack is implemented but stays out of
-`src/index.ts` until plan 01 part 3 finishes the public API.
+The layer stack is public. Later plans add focus scopes (`focus/`) and scroll lock
+(`scroll-lock/`); do not create those folders or exports ahead of their implementation.
 
 ## Commands
 

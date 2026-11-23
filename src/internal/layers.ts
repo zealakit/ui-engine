@@ -8,6 +8,8 @@ import type {
   OutsidePressPredicate,
 } from "../types/index.js";
 import { devWarn } from "./dev.js";
+
+declare const process: { env: Record<string, string | undefined> } | undefined;
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
 
@@ -271,7 +273,7 @@ export function dispatchDismiss(record: LayerRecord, reason: DismissReason, even
   try {
     record.options.onDismiss(reason, event);
   } catch (error) {
-    reportDismissError(error);
+    reportLayerError(error);
   }
 }
 
@@ -279,7 +281,15 @@ type ReportErrorHost = {
   reportError?: (error: unknown) => void;
 };
 
-function reportDismissError(error: unknown): void {
+/**
+ * Report an error thrown by application code so the engine keeps running.
+ *
+ * `globalThis.reportError` is the browser's own channel; without it the error is
+ * rethrown on a later task so it still reaches the console and `error` handlers.
+ *
+ * @param error The caught value.
+ */
+export function reportLayerError(error: unknown): void {
   const host = globalThis as unknown as ReportErrorHost;
   if (typeof host.reportError === "function") {
     host.reportError(error);
@@ -330,14 +340,42 @@ export function releaseRecord(state: LayersState, record: LayerRecord): void {
     }
 
     child.options.parent = parent;
-    devWarn(
-      `layer-orphan:${child.id}`,
-      `Layer "${child.id}" ignored "parent-dismissed" and was re-parented to ` +
-        `${parent === null ? "the root" : `"${parent.id}"`} (D4).`,
-    );
+    warnOrphanLayer(child, parent);
   }
 
   notifyLayerSubscribers(state);
+}
+
+/**
+ * D4: report a child that ignored the `parent-dismissed` cascade.
+ *
+ * The dev gate is inlined rather than stored in a variable: esbuild folds the
+ * condition and removes the whole block, message text included, from production
+ * bundles (Q6).
+ */
+function warnOrphanLayer(child: LayerRecord, parent: LayerHandle | null): void {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+    devWarn(
+      `layer-orphan:${child.id}`,
+      () =>
+        `Layer "${child.id}" ignored "parent-dismissed" and was re-parented to ` +
+        `${parent === null ? "the root" : `"${parent.id}"`} (D4).`,
+    );
+  }
+}
+
+/**
+ * E10: report a layer that was pruned because its element left the DOM.
+ *
+ * Same inlined dev gate as {@link warnOrphanLayer} (Q6).
+ */
+function warnPrunedLayer(record: LayerRecord): void {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+    devWarn(
+      `layer-pruned:${record.id}`,
+      () => `Layer "${record.id}" was removed from the DOM without release(); pruning it (E10).`,
+    );
+  }
 }
 
 /**
@@ -365,10 +403,7 @@ export function pruneDisconnectedLayers(state: LayersState): void {
       continue;
     }
 
-    devWarn(
-      `layer-pruned:${record.id}`,
-      `Layer "${record.id}" was removed from the DOM without release(); pruning it (E10).`,
-    );
+    warnPrunedLayer(record);
     releaseRecord(state, record);
   }
 }

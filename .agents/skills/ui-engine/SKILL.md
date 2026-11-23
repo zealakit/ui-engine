@@ -25,10 +25,11 @@ src/
 │   ├── global-state.ts
 │   ├── listener-hub.ts
 │   ├── element-source.ts
-│   ├── layers.ts     # layer registry state (protocol v1)
+│   ├── layers.ts     # layer registry state (protocol v1), regions, cascade
+│   ├── pointer.ts    # isPrimaryPress, getComposedPath
 │   ├── ids.ts        # nextId
-│   └── dev.ts        # devWarn
-├── layer/            # createLayer + dismissal (public from 01-3)
+│   └── dev.ts        # devWarn (guarded at call sites for DCE)
+├── layer/            # createLayer, handles, Esc and outside-press dismissal
 └── id/               # createId
 ```
 
@@ -74,6 +75,8 @@ The engine only gets logic that **two or more packages** use with **the same sem
 - The engine only calls `onDismiss`; it never releases the layer, never calls `preventDefault`,
   and the listeners are passive (D2, §4.5).
 - Layers with a disconnected element are pruned at the start of each event (E10, D5).
+- Inside region = `element` + `inside` + descendant regions, matched through `composedPath()`
+  (`isInsideLayer`, `isPrimaryPress` in `internal/`).
 
 ## Spec-first workflow
 

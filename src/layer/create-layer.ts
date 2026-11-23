@@ -10,6 +10,8 @@ import {
 } from "../internal/index.js";
 import { syncLayerListeners } from "./sync-listeners.js";
 
+declare const process: { env: Record<string, string | undefined> } | undefined;
+
 /**
  * Register a layer on the page-wide stack.
  *
@@ -51,10 +53,7 @@ export function createLayer(options: LayerOptions): LayerHandle {
     },
     update(partial: Partial<LayerOptions>): void {
       if (record.released) {
-        devWarn(
-          `layer-update-released:${record.id}`,
-          `update() was called on released layer "${record.id}"; ignoring it.`,
-        );
+        warnUpdateAfterRelease(record);
         return;
       }
 
@@ -78,6 +77,22 @@ export function createLayer(options: LayerOptions): LayerHandle {
   syncLayerListeners(state);
 
   return handle;
+}
+
+/**
+ * Report `update()` on a released layer.
+ *
+ * The dev gate is inlined rather than stored in a variable: esbuild folds the
+ * condition and removes the whole block, message text included, from production
+ * bundles (Q6).
+ */
+function warnUpdateAfterRelease(record: LayerRecord): void {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+    devWarn(
+      `layer-update-released:${record.id}`,
+      () => `update() was called on released layer "${record.id}"; ignoring it.`,
+    );
+  }
 }
 
 /**
