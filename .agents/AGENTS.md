@@ -23,16 +23,20 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Public entry | `src/index.ts` | Exports only implemented, tested APIs |
 | Shared types | `src/types/` | `Cleanup`, `DismissReason`, `ElementSource` |
 | Page-global state | `src/internal/global-state.ts` | `getGlobalState`, protocol keys |
+| Layer registry | `src/internal/layers.ts` | Protocol v1 state, records, cascade, E10 pruning |
+| Layer API | `src/layer/` | `createLayer`, handles, dismissal (not public until 01-3) |
 | Listener hub | `src/internal/listener-hub.ts` | One shared `keydown` + `pointerdown` per page |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
+| Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
 | Source guards | `scripts/check-source.mjs` | Banned APIs, import boundaries |
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
-Later plans add the layer stack (`layer/`), focus scopes (`focus/`), and scroll lock
-(`scroll-lock/`). Do not create those folders or exports ahead of their implementation.
+Later plans add focus scopes (`focus/`) and scroll lock (`scroll-lock/`). Do not create those
+folders or exports ahead of their implementation. The layer stack is implemented but stays out of
+`src/index.ts` until plan 01 part 3 finishes the public API.
 
 ## Commands
 

@@ -1,12 +1,4 @@
-import { getGlobalState } from "../internal/index.js";
-
-type IdState = {
-  next: number;
-};
-
-function isIdState(state: IdState): boolean {
-  return Number.isInteger(state.next) && state.next >= 1;
-}
+import { nextId } from "../internal/index.js";
 
 /**
  * Create a page-unique id with the `zealakit-` prefix.
@@ -26,10 +18,5 @@ function isIdState(state: IdState): boolean {
  * createId(); // "zealakit-2"
  */
 export function createId(prefix?: string): string {
-  const state = getGlobalState<IdState>("ids", () => ({ next: 1 }), isIdState);
-  const id = state.next;
-  state.next += 1;
-
-  const label = prefix?.trim();
-  return label ? `zealakit-${label}-${id}` : `zealakit-${id}`;
+  return nextId(prefix);
 }

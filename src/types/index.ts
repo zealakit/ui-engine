@@ -24,3 +24,5 @@ export type DismissReason = "escape-key" | "outside-press" | "focus-outside" | "
  * because that is what layer and focus code operate on.
  */
 export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T | null);
+
+export * from "./layer.js";

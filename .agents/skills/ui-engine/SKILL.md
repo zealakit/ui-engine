@@ -24,7 +24,11 @@ src/
 ├── internal/         # never exported
 │   ├── global-state.ts
 │   ├── listener-hub.ts
-│   └── element-source.ts
+│   ├── element-source.ts
+│   ├── layers.ts     # layer registry state (protocol v1)
+│   ├── ids.ts        # nextId
+│   └── dev.ts        # devWarn
+├── layer/            # createLayer + dismissal (public from 01-3)
 └── id/               # createId
 ```
 

@@ -9,3 +9,28 @@ export type { StateName, StateValidator } from "./global-state.js";
 export { addKeydownListener, addPointerdownListener } from "./listener-hub.js";
 export type { ListenerOptions } from "./listener-hub.js";
 export { isConnected, resolveElement } from "./element-source.js";
+export { nextId } from "./ids.js";
+export { devWarn } from "./dev.js";
+export {
+  childrenOf,
+  createLayersState,
+  descendantsDeepestFirst,
+  dispatchDismiss,
+  findRecord,
+  getLayersState,
+  getRegionElements,
+  isInsideLayer,
+  isInsideLayerTarget,
+  normalizeLayerOptions,
+  notifyLayerSubscribers,
+  pruneDisconnectedLayers,
+  releaseRecord,
+} from "./layers.js";
+export type {
+  LayerListenerCleanups,
+  LayerRecord,
+  LayersState,
+  LayerSubscriber,
+  NormalizedLayerDismissOptions,
+  NormalizedLayerOptions,
+} from "./layers.js";

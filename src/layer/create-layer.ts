@@ -1,0 +1,126 @@
+import type { Cleanup, LayerHandle, LayerOptions } from "../types/index.js";
+import type { LayerRecord } from "../internal/index.js";
+import {
+  devWarn,
+  getLayersState,
+  nextId,
+  normalizeLayerOptions,
+  notifyLayerSubscribers,
+  releaseRecord,
+} from "../internal/index.js";
+import { syncLayerListeners } from "./sync-listeners.js";
+
+/**
+ * Register a layer on the page-wide stack.
+ *
+ * Layers stack in call order, the last registered being the top (§4.1). The
+ * engine resolves `element` and `inside` lazily at event time, so a layer may be
+ * created before its DOM exists.
+ *
+ * @param options The layer's element, optional policy, and `onDismiss`.
+ * @returns A handle to update or release the layer.
+ *
+ * @example
+ * const layer = createLayer({
+ *   element: panel,
+ *   inside: [trigger],
+ *   onDismiss: (reason) => {
+ *     close();
+ *     layer.release();
+ *   },
+ * });
+ */
+export function createLayer(options: LayerOptions): LayerHandle {
+  const state = getLayersState();
+  const id = nextId("layer");
+
+  // `record` is assigned before any handle method can run, so the closures below
+  // always observe a complete record.
+  let record: LayerRecord;
+
+  const handle: LayerHandle = {
+    id,
+    get depth(): number {
+      if (record.released) {
+        return -1;
+      }
+      return state.stack.indexOf(record);
+    },
+    isTopmost(): boolean {
+      return !record.released && state.stack[state.stack.length - 1] === record;
+    },
+    update(partial: Partial<LayerOptions>): void {
+      if (record.released) {
+        devWarn(
+          `layer-update-released:${record.id}`,
+          `update() was called on released layer "${record.id}"; ignoring it.`,
+        );
+        return;
+      }
+
+      record.options = normalizeLayerOptions(partial, record.options);
+    },
+    release(): void {
+      releaseRecord(state, record);
+      syncLayerListeners(state);
+    },
+  };
+
+  record = {
+    id,
+    handle,
+    options: normalizeLayerOptions(options),
+    released: false,
+  };
+
+  state.stack.push(record);
+  notifyLayerSubscribers(state);
+  syncLayerListeners(state);
+
+  return handle;
+}
+
+/**
+ * The topmost open layer, or `null` when the stack is empty.
+ *
+ * @example
+ * if (getTopLayer()?.id === layer.id) {
+ *   // this layer is the one Escape and outside presses will reach
+ * }
+ */
+export function getTopLayer(): LayerHandle | null {
+  const state = getLayersState();
+  const top = state.stack[state.stack.length - 1];
+  return top === undefined || top.released ? null : top.handle;
+}
+
+/**
+ * Observe the layer stack.
+ *
+ * The listener receives a frozen snapshot of the open handles, bottom → top,
+ * after every change (create and release). It is **not** called immediately:
+ * call `getTopLayer()` or keep the latest snapshot instead. Subscribers are not
+ * notified by `LayerHandle.update()`, because the list did not change.
+ *
+ * @param listener Called with the new stack snapshot.
+ * @returns Idempotent cleanup that stops the subscription.
+ *
+ * @example
+ * const stop = subscribeLayers((layers) => {
+ *   document.body.dataset.layerCount = String(layers.length);
+ * });
+ * stop();
+ */
+export function subscribeLayers(listener: (layers: readonly LayerHandle[]) => void): Cleanup {
+  const state = getLayersState();
+  state.subscribers.add(listener);
+
+  let active = true;
+  return () => {
+    if (!active) {
+      return;
+    }
+    active = false;
+    state.subscribers.delete(listener);
+  };
+}
