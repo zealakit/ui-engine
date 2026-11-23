@@ -1,0 +1,94 @@
+---
+name: ui-engine
+description: >-
+  Use for any Zealakit UI Engine code, test, or documentation work: deciding
+  where logic belongs, implementing the shared kernel, keeping page-global
+  state and listeners safe, and validating behavior against the spec.
+---
+
+# Zealakit UI Engine
+
+Read `.agents/AGENTS.md` first. Keep this file compact.
+
+## Map
+
+- **Kernel** (stateful protocol): page-global state, layer stack, focus scopes, scroll lock,
+  dismissal, and the shared listener hub. These modules coordinate across copies on one page.
+- **Utilities** (stateless public subpaths): small helpers with no page state. Beta.1 ships the
+  root entry only; `/pointer`, `/keyboard`, `/position`, and the announcer come later.
+
+```text
+src/
+├── index.ts          # public barrel
+├── types/            # shared contracts (leaf)
+├── internal/         # never exported
+│   ├── global-state.ts
+│   ├── listener-hub.ts
+│   └── element-source.ts
+└── id/               # createId
+```
+
+## Where does this belong?
+
+The engine only gets logic that **two or more packages** use with **the same semantics**
+(spec principle 2). The default answer is "not in the engine".
+
+- One component's behavior → that package.
+- Framework lifecycle, refs, rendering → the adapter package.
+- Shared page state, dismissal ordering, focus/modality, scroll locking, id sequences, and the
+  same accessibility contract in several packages → here.
+- Styling, positioning engine internals, portals, animation → not here.
+
+## Protocol rules (spec §3)
+
+1. State names are a closed union (`StateName`). Adding names is additive.
+2. The state shape is additive-only. Changing an existing shape bumps `PROTOCOL`, which only
+   happens with an engine major.
+3. Each state is created lazily by `getGlobalState` and lives on `globalThis` under
+   `Symbol.for("@zealakit/ui-engine/v1/<name>")`.
+4. Reading foreign state checks its shape first: missing or wrong metadata is replaced, not
+   trusted. Shared collections are `Map` / `WeakMap` / `Object.create(null)`.
+5. Every page event listener is shared: one `keydown` (bubble) and one `pointerdown` (capture) per
+   document, attached on the first subscriber and detached after the last. Mark a subscription
+   non-passive only when it may call `preventDefault`.
+6. The engine version is recorded on state; in development two versions sharing one protocol warn
+   once. Production builds drop the warning.
+
+## Spec-first workflow
+
+1. Find the spec section and the rule code that applies.
+2. Write the test first, with the code in the title (`[E1]`, `[S3]`, `[P1]`, `[§3.4]`).
+3. Implement until the test passes.
+4. If code and spec disagree, change the code. Do not change the test to match a shortcut.
+5. Run `pnpm check`.
+
+Behaviour rows in spec §8 are either **decided** (a test is mandatory) or **proposed** (ask
+before implementing).
+
+## Naming rules (spec §12)
+
+- `create*` for functions that return a disposable resource (`createId` today; `createLayer`,
+  `createFocusScope`, `createScrollLock` later).
+- Verbs for actions (`addKeydownListener`, `resolveElement`, `isConnected`).
+- `type`, never `interface`.
+- Public ids use the `zealakit-` prefix; the counter is page-global.
+- Files and folders are `kebab-case`.
+
+## Verification
+
+```bash
+pnpm check
+```
+
+- `tests/setup.ts` registers happy-dom through `node --import`. The SSR test must run in a child
+  process so it sees no DOM.
+- Tests import the built `dist/`, because Node cannot resolve `.js` specifiers to `.ts` files.
+  Always run `pnpm build` (or `pnpm check`) before debugging a test.
+- `scripts/check-source.mjs` guards banned DOM APIs, import-time `window`/`document` access, bare
+  imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface.
+
+## Reuse
+
+To adapt this workflow for another single-package Zealakit repo, copy this file to
+`.agents/skills/<package>/SKILL.md`, change `name`/`description` and paths, and link it from
+`.agents/AGENTS.md`. Keep hard rules in `AGENTS.md`; keep this file compact.

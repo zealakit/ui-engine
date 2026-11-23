@@ -1,0 +1,163 @@
+/**
+ * Page-global state shared by every copy of the engine loaded on a page.
+ *
+ * A bundler may inline the engine into more than one package, so a module-level
+ * variable would be split per copy. Anything that must be page-global lives on
+ * `globalThis` under a `Symbol.for` key that carries the protocol version, and
+ * is created lazily on first use.
+ *
+ * SSR-safe: this module never touches `window` or `document`, and it writes
+ * nothing to `globalThis` until `getGlobalState` is called.
+ */
+
+/**
+ * The closed set of state names.
+ *
+ * Adding a name is additive. Changing the shape of an existing state means
+ * bumping `PROTOCOL`, which changes every key at once.
+ */
+export type StateName =
+  | "layers"
+  | "focus-scopes"
+  | "scroll-lock"
+  | "ids"
+  | "announcer"
+  | "listeners";
+
+/** Shape protocol version. Bump only with an engine major release. */
+export const PROTOCOL = 1;
+
+/**
+ * Engine version recorded on state so mixed installs can warn in development.
+ * Keep in sync with `version` in `package.json` when releasing.
+ */
+export const ENGINE_VERSION = "0.0.0";
+
+/** Non-enumerable marker that stores `{ protocol, version }` on each state. */
+export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
+
+const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
+
+declare const process: { env?: Record<string, string | undefined> } | undefined;
+
+/** `false` only in a production bundle; kept simple so bundlers can fold it. */
+const DEV = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
+
+type StateMeta = {
+  readonly protocol: number;
+  readonly version: string;
+};
+
+type GlobalStore = Record<symbol, unknown>;
+
+/**
+ * The `globalThis` key for a state name.
+ *
+ * The protocol version is part of the key, so a future `v2` never reads `v1`
+ * state even when both copies run on the same page.
+ */
+export function stateKey(name: StateName): symbol {
+  return Symbol.for(`@zealakit/ui-engine/v${PROTOCOL}/${name}`);
+}
+
+/**
+ * Read page-global state, creating it on first use.
+ *
+ * If another copy already created the state under the same protocol, that
+ * object is returned instead of a second one. State written by an incompatible
+ * copy (missing or wrong metadata) is ignored and replaced rather than trusted,
+ * so a bad global can never crash the engine.
+ *
+ * @param name One of the closed `StateName` values.
+ * @param create Factory called only when no usable state exists yet.
+ */
+export function getGlobalState<T extends object>(name: StateName, create: () => T): T {
+  const key = stateKey(name);
+  const store = globalThis as unknown as GlobalStore;
+  const existing = store[key];
+
+  if (isStateObject(existing)) {
+    const meta = readMeta(existing);
+    if (meta !== null) {
+      warnOnVersionMismatch(name, existing, meta);
+      return existing as T;
+    }
+  }
+
+  const state = create();
+  writeMeta(state);
+  store[key] = state;
+  return state;
+}
+
+/** @param value State candidate read from `globalThis`. */
+function isStateObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** @param state A state object that passed `isStateObject`. */
+function readMeta(state: object): StateMeta | null {
+  const meta = (state as Record<symbol, unknown>)[STATE_META_KEY];
+  if (typeof meta !== "object" || meta === null) {
+    return null;
+  }
+
+  const { protocol, version } = meta as { protocol?: unknown; version?: unknown };
+  if (protocol !== PROTOCOL || typeof version !== "string") {
+    return null;
+  }
+
+  return { protocol: PROTOCOL, version };
+}
+
+/** @param state A freshly created state object. */
+function writeMeta(state: object): void {
+  Object.defineProperty(state, STATE_META_KEY, {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION } satisfies StateMeta,
+  });
+}
+
+/**
+ * Warn once per state when two engine versions share a protocol version.
+ *
+ * The states are compatible by definition (same protocol), but a mixed install
+ * is still a bug worth surfacing. The warned set lives on the state object so
+ * every copy on the page shares it.
+ */
+function warnOnVersionMismatch(name: StateName, state: object, meta: StateMeta): void {
+  if (!DEV || meta.version === ENGINE_VERSION) {
+    return;
+  }
+
+  const warned = readWarnedVersions(state);
+  const pair = `${meta.version} -> ${ENGINE_VERSION}`;
+  if (warned.has(pair)) {
+    return;
+  }
+
+  warned.add(pair);
+  console.warn(
+    `[@zealakit/ui-engine] Two engine versions share protocol v${PROTOCOL} on "${name}": ` +
+      `${meta.version} and ${ENGINE_VERSION}. Install a single engine version per page.`,
+  );
+}
+
+/** @param state A state object that passed `isStateObject`. */
+function readWarnedVersions(state: object): Set<string> {
+  const existing = (state as Record<symbol, unknown>)[STATE_WARNED_KEY];
+  if (existing instanceof Set) {
+    return existing;
+  }
+
+  const warned = new Set<string>();
+  Object.defineProperty(state, STATE_WARNED_KEY, {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: warned,
+  });
+  return warned;
+}

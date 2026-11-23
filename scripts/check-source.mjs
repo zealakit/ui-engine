@@ -1,0 +1,251 @@
+#!/usr/bin/env node
+/**
+ * Source-boundary checks that a linter cannot express.
+ *
+ * Scans `src/` for:
+ * - S1: `innerHTML`, `outerHTML`, `insertAdjacentHTML`
+ * - S2: injected `<style>` elements and `style` attributes
+ * - NFR-5: `window` / `document` references reached at import time
+ * - NFR-1: bare (package) imports
+ * - §2.3: imports that reach into a sibling public subpath
+ *
+ * Failures print as `file:line [code] message` and exit non-zero.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+
+const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const srcDir = path.join(rootDir, "src");
+
+const failures = [];
+
+/** @param {string} file @param {number} line @param {string} code @param {string} message */
+function fail(file, line, code, message) {
+  failures.push(`${path.relative(rootDir, file)}:${line} [${code}] ${message}`);
+}
+
+/** @param {string} directory @returns {string[]} */
+function collectSourceFiles(directory) {
+  const files = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(entryPath));
+    } else if (entry.isFile() && entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts")) {
+      files.push(entryPath);
+    }
+  }
+  return files;
+}
+
+const bannedPatterns = [
+  {
+    code: "S1",
+    pattern: /\.innerHTML\b/,
+    message: "innerHTML is banned; build nodes and set textContent instead (S1).",
+  },
+  {
+    code: "S1",
+    pattern: /\.outerHTML\b/,
+    message: "outerHTML is banned; build nodes and set textContent instead (S1).",
+  },
+  {
+    code: "S1",
+    pattern: /\.insertAdjacentHTML\s*\(/,
+    message: "insertAdjacentHTML is banned; build nodes instead (S1).",
+  },
+  {
+    code: "S2",
+    pattern: /\bcreateElement\s*\(\s*(["'])style\1\s*\)/,
+    message: "Injecting a <style> element is banned; styling belongs to the consumer (S2).",
+  },
+  {
+    code: "S2",
+    pattern: /\.setAttribute\s*\(\s*(["'])style\1/,
+    message: 'setAttribute("style") is banned; styling belongs to the consumer (S2).',
+  },
+];
+
+/** @param {string} file @param {string} source */
+function checkBannedPatterns(file, source) {
+  const lines = source.split("\n");
+  for (const [index, line] of lines.entries()) {
+    for (const { code, pattern, message } of bannedPatterns) {
+      if (pattern.test(line)) {
+        fail(file, index + 1, code, message);
+      }
+    }
+  }
+}
+
+/** @param {ts.Node} node */
+function isFunctionLike(node) {
+  switch (node.kind) {
+    case ts.SyntaxKind.FunctionDeclaration:
+    case ts.SyntaxKind.FunctionExpression:
+    case ts.SyntaxKind.ArrowFunction:
+    case ts.SyntaxKind.MethodDeclaration:
+    case ts.SyntaxKind.Constructor:
+    case ts.SyntaxKind.GetAccessor:
+    case ts.SyntaxKind.SetAccessor:
+    case ts.SyntaxKind.ClassStaticBlockDeclaration:
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** @param {ts.Node} node */
+function isInFunction(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (isFunctionLike(parent)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** @param {ts.Node} node */
+function isTypePosition(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (ts.isTypeNode(parent)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** @param {ts.Identifier} node */
+function isMemberName(node) {
+  const parent = node.parent;
+  return (
+    (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
+    (ts.isPropertyAssignment(parent) && parent.name === node) ||
+    (ts.isMethodDeclaration(parent) && parent.name === node) ||
+    (ts.isPropertyDeclaration(parent) && parent.name === node)
+  );
+}
+
+/** @param {string} file @param {ts.SourceFile} sourceFile */
+function checkTopLevelGlobals(file, sourceFile) {
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isIdentifier(node) && (node.text === "window" || node.text === "document")) {
+      if (!isMemberName(node) && !isTypePosition(node) && !isInFunction(node)) {
+        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+        fail(
+          file,
+          line + 1,
+          "NFR-5",
+          `\`${node.text}\` is referenced at import time; guard it or move it into a function.`,
+        );
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+}
+
+/** @param {string} file @returns {string | null} */
+function subpathOf(file) {
+  const relative = path.relative(srcDir, file);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    return null;
+  }
+  const segments = relative.split(path.sep);
+  return segments.length > 1 ? segments[0] : null;
+}
+
+/** @param {string | null} from @param {string | null} to */
+function isAllowedImport(from, to) {
+  if (from === null) {
+    return true;
+  }
+  if (to === null) {
+    return false;
+  }
+  if (from === "types") {
+    return to === "types";
+  }
+  if (from === "internal") {
+    return to === "internal" || to === "types";
+  }
+  return to === from || to === "types" || to === "internal";
+}
+
+/** @param {string} file @param {ts.SourceFile} sourceFile */
+function checkImports(file, sourceFile) {
+  const fromSubpath = subpathOf(file);
+
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      const specifier = node.moduleSpecifier;
+      if (specifier && ts.isStringLiteral(specifier)) {
+        const value = specifier.text;
+        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+
+        if (!value.startsWith(".") && !value.startsWith("node:")) {
+          fail(
+            file,
+            line + 1,
+            "NFR-1",
+            `Bare import \`${value}\` is banned; the engine has no runtime dependencies.`,
+          );
+        } else if (value.startsWith(".")) {
+          const target = path.resolve(path.dirname(file), value.replace(/\.js$/, ".ts"));
+          const targetSubpath = subpathOf(target);
+
+          if (path.relative(srcDir, target).startsWith("..")) {
+            fail(file, line + 1, "§2.3", `Import \`${value}\` leaves \`src/\`.`);
+          } else if (!isAllowedImport(fromSubpath, targetSubpath)) {
+            fail(
+              file,
+              line + 1,
+              "§2.3",
+              `Import \`${value}\` crosses into \`${targetSubpath ?? "the root entry"}\`; ` +
+                "subpaths may only import their own files, `types/` and `internal/`.",
+            );
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+}
+
+const sourceFiles = collectSourceFiles(srcDir);
+if (sourceFiles.length === 0) {
+  console.error("check-source: no files found under src/");
+  process.exit(1);
+}
+
+for (const file of sourceFiles) {
+  const source = readFileSync(file, "utf8");
+  const sourceFile = ts.createSourceFile(
+    file,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  );
+
+  checkBannedPatterns(file, source);
+  checkTopLevelGlobals(file, sourceFile);
+  checkImports(file, sourceFile);
+}
+
+if (failures.length > 0) {
+  for (const failure of failures) {
+    console.error(failure);
+  }
+  console.error(`\ncheck-source: ${failures.length} violation(s).`);
+  process.exit(1);
+}
+
+console.log(`check-source: ${sourceFiles.length} file(s) OK.`);

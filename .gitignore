@@ -1,0 +1,23 @@
+# Local
+.DS_Store
+*.local
+*.log*
+
+# Local-only plans (read locally, never committed)
+plans/
+
+# Dependencies / build
+node_modules
+dist/
+**/dist/
+*.tsbuildinfo
+
+# Caches
+.pnpm-store
+
+# IDE
+!.vscode/extensions.json
+.idea
+
+# Test / coverage
+coverage

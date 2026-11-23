@@ -1,0 +1,89 @@
+# Agent instructions (Zealakit UI Engine)
+
+`@zealakit/ui-engine` is a **single, public, zero-dependency package**: the shared kernel and
+framework-agnostic utilities used by Zealakit UI packages. It is not a component library and has
+no framework adapters.
+
+This file is the root agent guidance. `.agents/` is the single source of truth for
+repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` are symlinks into it
+— never duplicate instruction content outside `.agents/`.
+
+## Always follow
+
+- **Skill:** [.agents/skills/ui-engine/SKILL.md](skills/ui-engine/SKILL.md) — load it before
+  code, test, or documentation work.
+- **Rules:** [.agents/rules/](rules/) — the always-apply editor rule.
+- **Spec first:** the technical spec and BRD live in `specs/`. The spec wins over existing code,
+  this repo's other packages, and plans.
+
+## Quick map
+
+| Area | Path | Notes |
+| --- | --- | --- |
+| Public entry | `src/index.ts` | Exports only implemented, tested APIs |
+| Shared types | `src/types/` | `Cleanup`, `DismissReason`, `ElementSource` |
+| Page-global state | `src/internal/global-state.ts` | `getGlobalState`, protocol keys |
+| Listener hub | `src/internal/listener-hub.ts` | One shared `keydown` + `pointerdown` per page |
+| Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
+| Utilities | `src/id/` | `createId` |
+| Tests | `tests/` | Node test runner + happy-dom |
+| Source guards | `scripts/check-source.mjs` | Banned APIs, import boundaries |
+| Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
+| Agent layer | `.agents/` | Instructions, rules, skill |
+
+Later plans add the layer stack (`layer/`), focus scopes (`focus/`), and scroll lock
+(`scroll-lock/`). Do not create those folders or exports ahead of their implementation.
+
+## Commands
+
+```bash
+pnpm install
+pnpm build        # rm -rf dist && tsc -p tsconfig.json
+pnpm typecheck    # src + tests (run a build first for dist types)
+pnpm test         # build, then node --test with happy-dom registered
+pnpm test:watch
+pnpm lint         # oxlint
+pnpm lint:fix
+pnpm format       # oxfmt
+pnpm format:check
+pnpm check:package
+pnpm check:source
+pnpm check        # build + typecheck + test + lint + format + package + source checks
+pnpm clean
+```
+
+## Hard boundaries
+
+1. **Zero dependencies.** No `dependencies`, no peer dependencies, no install scripts. Never
+   import React, Vue, Svelte, or any `@zealakit/*` package from the engine.
+2. **No eager DOM access.** Never reference `window` or `document` at import time. Page-global
+   state is lazy; DOM-backed state is created only when a `document` exists.
+3. **One page-wide state.** Everything shared across copies goes through `getGlobalState` only;
+   never a bare module-level variable. Shared collections keyed by page objects are `Map` or
+   `WeakMap`.
+4. **Subpath isolation.** `internal/` never appears in `exports`. Public subpaths import only
+   their own files, `types/`, and `internal/`; `types/` is a leaf.
+5. **CSP-safe DOM.** No `innerHTML` family, no `eval` / `new Function`, no injected `<style>`, no
+   `setAttribute("style")`.
+6. **No speculative API.** Do not export unimplemented functions, types, or subpaths. Every public
+   export has TSDoc and a test whose title starts with its spec code (`[S3]`, `[P1]`, `[E14]`,
+   `[§3.4]`).
+7. **Spec wins.** If code and spec disagree, change the code. Rows marked *proposed* in the spec
+   need a decision before they are implemented.
+
+## Conventions
+
+- TypeScript only: `type` aliases (never `interface`), `import type`, explicit `.js` relative
+  specifiers, ESM, `strict` plus `exactOptionalPropertyTypes`.
+- Files and folders are `kebab-case`; functions that create disposable resources are `create*`;
+  actions are verbs; ids use the `zealakit-` prefix.
+- Suppressions need a reason: `// oxlint-disable-next-line <plugin>/<rule> -- <reason>`. Unused
+  disable directives fail the lint.
+- Global-state keys are `Symbol.for("@zealakit/ui-engine/v<protocol>/<name>")`. Adding a
+  `StateName` is additive; changing a stored shape requires a protocol bump with a major.
+
+## Definition of done
+
+`pnpm check` passes, tests carry the spec code in their titles, `src/index.ts` exports only
+implemented and tested code, and no empty folders are committed. Update this file and the
+[skill](skills/ui-engine/SKILL.md) together when boundaries, commands, or workflows change.
