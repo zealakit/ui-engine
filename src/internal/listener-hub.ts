@@ -57,11 +57,17 @@ function resolveDocument(): Document | null {
  * Cross-realm check for the page-global listener state.
  *
  * `instanceof WeakMap` fails when the state was created in an iframe realm;
- * `toStringTag` does not. Rejecting a spoofed plain object here means a bad
- * global can never make `listeners.get` throw.
+ * `toStringTag` does not. The tag is spoofable, so the three methods the hub
+ * actually calls must also be present. Rejecting a bad shape here means a
+ * foreign global can never make `listeners.get` or `listeners.set` throw.
  */
 function isListenersState(value: ListenersState): boolean {
-  return Object.prototype.toString.call(value) === "[object WeakMap]";
+  return (
+    Object.prototype.toString.call(value) === "[object WeakMap]" &&
+    typeof value.get === "function" &&
+    typeof value.set === "function" &&
+    typeof value.has === "function"
+  );
 }
 
 /**

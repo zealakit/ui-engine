@@ -204,3 +204,36 @@ test("[S3] a same-protocol listeners state with the wrong shape is replaced", ()
   cleanup();
   assert.notEqual(store[key], foreign);
 });
+
+test("[S3] a spoofed WeakMap tag without methods is replaced", (t) => {
+  const key = stateKey("listeners");
+  delete store[key];
+
+  const foreign = { [Symbol.toStringTag]: "WeakMap" };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[key] = foreign;
+
+  const spy = watchDocumentListeners();
+  t.after(spy.restore);
+
+  let calls = 0;
+  let cleanup = (): void => {};
+  assert.doesNotThrow(() => {
+    cleanup = addKeydownListener(() => {
+      calls += 1;
+    });
+  });
+
+  assert.deepEqual(
+    spy.added.map((call) => call.type),
+    ["keydown"],
+  );
+  document.dispatchEvent(new window.KeyboardEvent("keydown"));
+  assert.equal(calls, 1);
+
+  cleanup();
+  assert.ok(store[key] instanceof WeakMap);
+  assert.notEqual(store[key], foreign);
+});

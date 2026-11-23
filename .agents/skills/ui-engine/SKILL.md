@@ -54,8 +54,10 @@ The engine only gets logic that **two or more packages** use with **the same sem
    `WeakMap<Document, …>`: one hub per document, so a normal page has one, iframes get their own,
    and detached documents are not retained (a plain `Map` would leak them).
 6. The engine version is recorded on state; in development two versions sharing one protocol warn
-   once. Production bundles drop the warning: keep the exact `process.env.NODE_ENV` member
-   expression so bundlers can replace and fold it, and keep the bundle test passing.
+   once. In a browser import with no bundler and no `process`, the dev-only version-mismatch
+   warning (E14) is not emitted; this is intentional. Production bundles drop the warning: keep
+   the exact `process.env.NODE_ENV` member expression so bundlers can replace and fold it, and
+   keep the bundle test passing.
 
 ## Spec-first workflow
 
