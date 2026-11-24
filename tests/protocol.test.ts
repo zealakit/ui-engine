@@ -115,6 +115,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
     "element",
     "id",
     "kind",
+    "mounted",
     "pointerId",
   ]);
   assert.deepEqual(topShape("regions"), {

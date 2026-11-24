@@ -454,8 +454,10 @@ Quy tắc:
 4. **`§13.4` `claim.release()` idempotent.** Release một claim cũ (chủ đã đổi) không làm gì.
 5. **`§13.5` `cancelActiveGesture(reason)` gọi `cancel` của chủ đúng một lần rồi xóa chủ.** Nếu
    `cancel` ném lỗi thì báo qua `reportLayerError` và chủ vẫn bị xóa.
-6. **`§13.6` Claim có `element` không còn kết nối bị dọn ở lần `claimGesture` hoặc
-   `getActiveGesture` kế tiếp** (kiểu E10, dev cảnh báo một lần).
+6. **`§13.6` Claim có `element` đã từng kết nối rồi mất kết nối mới bị dọn ở lần
+   `claimGesture`, `getActiveGesture` hoặc `cancelActiveGesture` kế tiếp** (kiểu E10, dev cảnh báo
+   một lần). Claim chưa từng mount thì vẫn là chủ: nó chỉ kết thúc bằng `release()` hoặc
+   `cancelActiveGesture`, vì phần tử có thể mount sau (portal, render lười).
 
 Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp
 tạm) và `pointercancel` thuộc về drag session trong gói.

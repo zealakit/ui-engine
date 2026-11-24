@@ -87,7 +87,9 @@ crosses its movement threshold (§13).
 | `owner` | `GestureRecord \| null` | yes | The current claimant, or `null` when the page is idle. |
 
 `GestureRecord` = `{ id: string; kind: string; element: ElementSource; pointerId: number \| null;
-cancel: (reason: string) => void }`.
+cancel: (reason: string) => void; mounted?: boolean }`. `mounted` is additive and optional: it is
+set once the element has resolved to a connected node, so E19 pruning never mistakes a
+not-yet-mounted element for a removed one.
 
 Trust note: like every v1 state, this is writable by any same-origin script. The validator rejects
 a bad shape (a non-record owner, a missing `cancel`) and the state is recreated, but it cannot stop

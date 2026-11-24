@@ -175,6 +175,28 @@ test("[E18] two claimants on the same pointermove: the first listener wins", () 
   assert.equal(getActiveGesture()?.kind, "grid-resize");
 });
 
+test("[§13.6] an owner mounts, then its element is removed: pruned and the next claim succeeds", () => {
+  const warnings = captureWarnings();
+  try {
+    let element: HTMLElement | null = null;
+    const claim = claimGesture({ element: () => element, kind: "drag" });
+    assert.ok(claim);
+
+    element = makeElement();
+    assert.equal(getActiveGesture()?.element, element);
+
+    element.remove();
+    assert.equal(getActiveGesture(), null);
+    assert.equal(warnings.warnings.length, 1);
+
+    const next = claimGesture({ element: makeElement(), kind: "resize" });
+    assert.ok(next);
+    next.release();
+  } finally {
+    warnings.restore();
+  }
+});
+
 test("[E19] an owner removed mid-drag is pruned and the next claim succeeds", () => {
   const warnings = captureWarnings();
   try {
@@ -244,20 +266,49 @@ test("[§13.2] [§13.5] a claim keeps its pointerId and works without cancel", (
   assert.equal(getActiveGesture(), null);
 });
 
-test("[§13.6] a lazy element getter is resolved on read", () => {
+test("[§13.2] a claim whose getter has not resolved yet stays the owner", () => {
   let element: HTMLElement | null = null;
   const claim = claimGesture({ element: () => element, kind: "drag" });
   assert.ok(claim);
 
-  // Not mounted yet: the owner is pruned because the getter resolves to null.
-  assert.equal(getActiveGesture(), null);
-  claim.release();
+  assert.equal(getActiveGesture()?.id, claim.id);
+  assert.equal(claimGesture({ element: makeElement(), kind: "resize" }), null);
 
   element = makeElement();
-  const mounted = claimGesture({ element: () => element, kind: "drag" });
-  assert.ok(mounted);
   assert.equal(getActiveGesture()?.element, element);
-  mounted.release();
+  claim.release();
+});
+
+test("[§13.2] a claim with a null element stays the owner", () => {
+  const claim = claimGesture({ element: null, kind: "drag" });
+  assert.ok(claim);
+
+  assert.equal(getActiveGesture()?.id, claim.id);
+  assert.equal(getActiveGesture()?.element, null);
+  assert.equal(claimGesture({ element: makeElement(), kind: "resize" }), null);
+
+  claim.release();
+});
+
+test("[S3] the validator accepts a null element but rejects a bad shape", () => {
+  const claim = claimGesture({ element: null, kind: "drag" });
+  assert.ok(claim);
+  // A read keeps the state as it is when the record is valid.
+  assert.equal(getActiveGesture()?.id, claim.id);
+  claim.release();
+
+  const foreign = {
+    owner: { id: "x", kind: "drag", element: null, pointerId: 1, cancel: 1 },
+  };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[stateKey("gestures")] = foreign;
+
+  const next = claimGesture({ element: null, kind: "drag" });
+  assert.ok(next);
+  assert.notEqual(store[stateKey("gestures")], foreign);
+  next.release();
 });
 
 test("[S3] an owner with a malformed record is replaced", () => {

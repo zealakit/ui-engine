@@ -12,10 +12,11 @@ declare const process: { env: Record<string, string | undefined> } | undefined;
  *
  * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  *
- * `element` is where the gesture runs; it is resolved lazily, so a handle that
- * mounts after the claim still reports as connected. `cancel` runs when another
- * part of the page cancels the gesture (for example a package that takes over
- * the pointer).
+ * `element` is where the gesture runs; it is resolved lazily. A claim whose
+ * element has not mounted yet stays the owner until it mounts, is released, or
+ * is cancelled; it is only pruned once it has been connected and then goes
+ * away. `cancel` runs when another part of the page cancels the gesture (for
+ * example a package that takes over the pointer).
  */
 export type GestureOptions = {
   /**
@@ -69,6 +70,12 @@ type GestureRecord = {
   element: ElementSource;
   pointerId: number | null;
   cancel: (reason: string) => void;
+  /**
+   * Set the first time the element resolves to a connected node. E19 pruning
+   * waits for it, so a claim made before mount is not mistaken for a removed
+   * element (§13.2, §13.6).
+   */
+  mounted?: boolean;
 };
 
 type GesturesState = {
@@ -84,9 +91,10 @@ function isGestureRecord(value: unknown): value is GestureRecord {
   return (
     typeof record.id === "string" &&
     typeof record.kind === "string" &&
-    (element instanceof Object || typeof element === "function") &&
+    (element === null || element instanceof Object || typeof element === "function") &&
     (record.pointerId === null || typeof record.pointerId === "number") &&
-    typeof record.cancel === "function"
+    typeof record.cancel === "function" &&
+    (record.mounted === undefined || typeof record.mounted === "boolean")
   );
 }
 
@@ -103,8 +111,10 @@ function getGesturesState(): GesturesState {
 }
 
 /**
- * E10-style cleanup: an owner whose element left the DOM cannot be released by
- * its own package, so the next claim or read drops it with a dev warning.
+ * E10-style cleanup: an owner whose element was connected and then left the DOM
+ * cannot be released by its own package, so the next claim or read drops it
+ * with a dev warning. An owner that has never mounted is kept: it may be
+ * waiting for a portal or a lazy render (§13.2, §13.6).
  *
  * @param state The gesture state.
  */
@@ -113,7 +123,14 @@ function pruneDisconnectedOwner(state: GesturesState): void {
   if (owner === null) {
     return;
   }
-  if (isConnected(resolveElement(owner.element))) {
+
+  const element = resolveElement(owner.element);
+  if (isConnected(element)) {
+    owner.mounted = true;
+    return;
+  }
+
+  if (owner.mounted !== true) {
     return;
   }
 
@@ -158,6 +175,7 @@ export function claimGesture(options: GestureOptions): GestureClaim | null {
     element: options.element,
     pointerId: options.pointerId ?? null,
     cancel: options.cancel ?? (() => {}),
+    mounted: isConnected(resolveElement(options.element)),
   };
   state.owner = record;
 
