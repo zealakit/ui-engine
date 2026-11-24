@@ -134,7 +134,19 @@ pnpm check
 - Tests import the built `dist/`, because Node cannot resolve `.js` specifiers to `.ts` files.
   Always run `pnpm build` (or `pnpm check`) before debugging a test.
 - `scripts/check-source.mjs` guards banned DOM APIs, import-time `window`/`document` access, bare
-  imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface.
+  imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface
+  (`files`, `publishConfig`, `sideEffects`, zero dependencies, `exports`).
+- `pnpm check:publish` packs the artefact and runs `publint` + `attw` (`esm-only`) on it.
+  `pnpm size` prints per-entry bytes; size never blocks a release.
+- `tests/tree-shake.test.ts` proves a one-export import keeps the other modules out.
+
+## Changesets and releases
+
+- Add a changeset (`pnpm changeset`) for any observable change under `src/`: new export, behavior
+  change, or fix. Docs, tests, and tooling do not need one.
+- Changesets are notes only. **Never** run `changeset pre enter`, `changeset version`,
+  `changeset publish`, `pnpm publish`, `git tag`, or `git push`; the version is fixed at
+  `1.0.0-beta.1` (D23). The user alone releases.
 
 ## Reuse
 

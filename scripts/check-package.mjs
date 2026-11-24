@@ -51,6 +51,30 @@ if (!engineVersionMatch) {
   );
 }
 
+const FILES_FIELD = ["dist", "README.md", "LICENSE"];
+const files = Array.isArray(manifest.files) ? [...manifest.files].sort() : [];
+if (
+  files.length !== FILES_FIELD.length ||
+  files.some((entry, index) => entry !== [...FILES_FIELD].sort()[index])
+) {
+  fail(
+    "§2.3",
+    `files must be exactly ${JSON.stringify(FILES_FIELD)}; found ${JSON.stringify(manifest.files)}.`,
+  );
+}
+
+if (manifest.sideEffects !== false) {
+  fail("§2.3", "sideEffects must be false so bundlers can tree-shake every entry.");
+}
+
+const publishConfig = manifest.publishConfig ?? {};
+if (publishConfig.access !== "public" || publishConfig.provenance !== true) {
+  fail(
+    "S4",
+    'publishConfig must be { "access": "public", "provenance": true }; provenance is required (S4).',
+  );
+}
+
 const exportsField = manifest.exports;
 if (!exportsField || typeof exportsField !== "object") {
   fail("§2.3", "package.json must define an `exports` object.");

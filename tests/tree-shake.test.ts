@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const distDir = fileURLToPath(new URL("../dist", import.meta.url));
+
+/**
+ * Bundle a one-line virtual entry against `dist/`, the way a consumer importing
+ * a single export would. `minify: false` keeps function names readable for the
+ * marker checks; production `NODE_ENV` drops the dev warnings (Q6).
+ */
+async function bundleEntry(source: string): Promise<string> {
+  const result = await build({
+    bundle: true,
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
+    format: "esm",
+    logLevel: "silent",
+    minify: false,
+    platform: "browser",
+    stdin: {
+      contents: source,
+      loader: "js",
+      resolveDir: distDir,
+      sourcefile: "entry.js",
+    },
+    write: false,
+  });
+
+  const output = result.outputFiles?.[0];
+  assert.ok(output, "esbuild produced no output");
+  return output.text;
+}
+
+const LAYER_MARKERS = ["createLayer", "escape-key", "outside-press"];
+const FOCUS_MARKERS = ["createFocusScope", "focus-scope"];
+const SCROLL_LOCK_MARKERS = ["createScrollLock", "scrollbar-gutter", "scroll-lock"];
+
+function assertAbsent(code: string, markers: readonly string[], label: string): void {
+  for (const marker of markers) {
+    assert.equal(code.includes(marker), false, `${label} bundle kept "${marker}"`);
+  }
+}
+
+test("[P5] importing createId pulls in no layer, focus, or scroll-lock code", async () => {
+  const code = await bundleEntry('import { createId } from "./index.js"; export { createId };');
+
+  assert.ok(code.includes("createId"));
+  assertAbsent(code, LAYER_MARKERS, "createId");
+  assertAbsent(code, FOCUS_MARKERS, "createId");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "createId");
+});
+
+test("[P5] importing createScrollLock pulls in no layer or focus code", async () => {
+  const code = await bundleEntry(
+    'import { createScrollLock } from "./index.js"; export { createScrollLock };',
+  );
+
+  assert.ok(code.includes("createScrollLock"));
+  assertAbsent(code, LAYER_MARKERS, "createScrollLock");
+  assertAbsent(code, FOCUS_MARKERS, "createScrollLock");
+});
+
+test("[P5] importing createLayer pulls in no focus-scope or scroll-lock code", async () => {
+  const code = await bundleEntry(
+    'import { createLayer } from "./index.js"; export { createLayer };',
+  );
+
+  assert.ok(code.includes("createLayer"));
+  assertAbsent(code, FOCUS_MARKERS, "createLayer");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "createLayer");
+});

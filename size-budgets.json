@@ -1,0 +1,10 @@
+{
+  "warnAbovePercent": 10,
+  "entries": {
+    "createId": { "minified": 871, "gzip": 491, "brotli": 431 },
+    "createLayer": { "minified": 7057, "gzip": 2652, "brotli": 2403 },
+    "createFocusScope": { "minified": 12363, "gzip": 4092, "brotli": 3681 },
+    "createScrollLock": { "minified": 2176, "gzip": 962, "brotli": 849 },
+    "root": { "minified": 17708, "gzip": 5667, "brotli": 5102 }
+  }
+}

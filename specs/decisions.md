@@ -18,3 +18,7 @@ implementation and its tests: change it here first, then change the code. The te
 | D16 | `outsidePress` predicate returns `false` | 2026-11-23 | Means "this press is not outside me": the walk stops at that layer and lower layers stay open. Returning `true` dismisses like the default. |
 | D17 | Rules for `"virtual"` modality | 2026-11-24 | Focus with no `keydown`/`pointerdown` in the same task is virtual. Focus moved by code inside an input handler keeps the input's modality. Known limit: focus moved after an `await` reads as virtual. |
 | D22 | Focus already inside the container on `activate()` | 2026-11-24 | Leave it there and skip `initialFocus`. |
+| D13 | README languages | 2026-11-24 | English for `1.0.0-beta.1`; EN/VI/CN (with the `readme-system` skill) arrives with `1.0.0`. |
+| D14 | Browser support statement (Q5) | 2026-11-24 | Baseline "widely available"; documented in the README, verified by plan 10's Playwright matrix. |
+| D15 | Who publishes | 2026-11-24 | The user triggers the release workflow; agents never run `npm publish` or `pnpm publish`, and never store tokens. |
+| D23 | Version and publishing during the plans | 2026-11-24 | The version is fixed at `1.0.0-beta.1` (plan 04-2) and stays there for every later plan. No plan bumps the version, publishes, tags, or pushes. |

@@ -1,0 +1,52 @@
+name: Release
+
+# Manual only (D23): no plan and no agent triggers a release. The user decides
+# when the beta is good enough, configures npm authentication, removes
+# `"private": true` in a separate commit, and runs this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: npm dist-tag to publish under (for example next or beta)
+        required: true
+        default: next
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm check:publish
+      - name: Refuse a private package
+        # Only the user removes `private` (D23). This keeps a premature run from
+        # publishing anything.
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+            if (manifest.private !== false) {
+              console.error('Refusing to publish: package.json still has \"private\": true. Only the user removes it (D23).');
+              process.exit(1);
+            }
+          "
+      - name: Publish
+        # Authentication: prefer npm trusted publishing (OIDC) configured on npm
+        # for this repository; that is what `--provenance` + `id-token: write`
+        # use. If the user prefers a token instead, add `env: NODE_AUTH_TOKEN:
+        # ${{ secrets.NPM_TOKEN }}` here and create that secret in GitHub. The
+        # agent never stores or requests tokens.
+        run: pnpm publish --tag "${{ inputs.tag }}" --provenance --access public --no-git-checks

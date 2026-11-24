@@ -55,7 +55,10 @@ pnpm format       # oxfmt
 pnpm format:check
 pnpm check:package
 pnpm check:source
+pnpm check:publish # pack, then publint + attw (esm-only) on the tarball
+pnpm size          # per-entry size report; never blocks a release
 pnpm check        # build + typecheck + test + lint + format + package + source checks
+pnpm changeset    # record a change (notes only, see D23)
 pnpm clean
 ```
 
@@ -80,6 +83,9 @@ postinstall). It has no `packages` field and does not make this a monorepo.
    `[§3.4]`).
 7. **Spec wins.** If code and spec disagree, change the code. Rows marked *proposed* in the spec
    need a decision before they are implemented.
+8. **Release is user-led (D23).** Never publish, tag, push, bump the version, or run
+   `changeset pre enter` / `version` / `publish`. Changesets are notes only; the version stays
+   `1.0.0-beta.1` until the user releases.
 
 ## Conventions
 
