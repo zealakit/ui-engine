@@ -1,5 +1,5 @@
 import type { ElementSource } from "../types/index.js";
-import { devWarn, resolveElement } from "../internal/index.js";
+import { devWarn, isImeComposing, resolveElement } from "../internal/index.js";
 import { focusElement } from "../internal/focusable.js";
 
 /** Which arrow keys move focus. */
@@ -160,7 +160,7 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (destroyed || event.defaultPrevented || event.isComposing) {
+    if (destroyed || event.defaultPrevented || isImeComposing(event)) {
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) {

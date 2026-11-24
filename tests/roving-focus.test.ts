@@ -176,6 +176,28 @@ test("[§7] disabled items are skipped and an all-disabled list does nothing", (
   allHandle.destroy();
 });
 
+test("[E2] roving focus ignores keyCode 229 arrows (Safari IME)", () => {
+  const list = makeList(3);
+  const handle = create(list);
+  keydown(list.container, "ArrowDown");
+  const active = handle.getActive();
+
+  // Safari reports `keyCode === 229` while a composition is open, even though
+  // `isComposing` is false. The engine's shared IME check must cover it here too.
+  const composing = new window.KeyboardEvent("keydown", {
+    key: "ArrowDown",
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(composing, "keyCode", { configurable: true, value: 229 });
+  list.container.dispatchEvent(composing);
+
+  assert.equal(composing.defaultPrevented, false);
+  assert.equal(handle.getActive(), active, "the roving item did not move");
+
+  handle.destroy();
+});
+
 test("[§7] IME composition and modifier combinations are ignored", () => {
   const list = makeList(3);
   const handle = create(list);
