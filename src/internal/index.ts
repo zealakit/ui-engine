@@ -37,6 +37,7 @@ export {
   createFocusScopesState,
   getFocusScopesState,
   getTopScope,
+  normalizeFocusScopeOptions,
   releaseModalityTracking,
   retainModalityTracking,
   setModality,

@@ -3,6 +3,7 @@ import type {
   ElementSource,
   FocusInitialTarget,
   FocusScopeHandle,
+  FocusScopeOptions,
   LayerHandle,
   Modality,
 } from "../types/index.js";
@@ -162,6 +163,36 @@ export function getFocusScopesState(): FocusScopesState {
     createFocusScopesState,
     isFocusScopesState,
   );
+}
+
+/**
+ * Merge defaults into new focus scope options.
+ *
+ * Used by `createFocusScope`; every optional field defaults to its §5 value
+ * (`trap: false`, `initialFocus: "first"`, `returnFocus: true`, no `layer`).
+ *
+ * @param options New options.
+ * @param previous Previously normalized options, when reusing a record.
+ * @returns Options with every default applied.
+ * @throws TypeError When no `container` is provided. `null` is valid (not
+ *   mounted yet); `undefined` is a programming error.
+ */
+export function normalizeFocusScopeOptions(
+  options: Partial<FocusScopeOptions>,
+  previous?: NormalizedFocusScopeOptions,
+): NormalizedFocusScopeOptions {
+  const container = options.container === undefined ? previous?.container : options.container;
+  if (container === undefined) {
+    throw new TypeError("[@zealakit/ui-engine] createFocusScope requires a container.");
+  }
+
+  return {
+    container,
+    trap: options.trap ?? previous?.trap ?? false,
+    initialFocus: options.initialFocus ?? previous?.initialFocus ?? "first",
+    returnFocus: options.returnFocus ?? previous?.returnFocus ?? true,
+    layer: options.layer === undefined ? (previous?.layer ?? null) : options.layer,
+  };
 }
 
 /** The top of the scope stack, or `null` when nothing is active. */

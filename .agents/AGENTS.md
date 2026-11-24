@@ -27,7 +27,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Layer API | `src/layer/` | Public: `createLayer`, `getTopLayer`, `subscribeLayers` |
 | Listener hub | `src/internal/listener-hub.ts` | One shared listener per type: `keydown`, `pointerdown`, `focusin`, `focusout` |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
-| Focus scopes | `src/internal/focus-scopes.ts` | Protocol v1 state, modality tracking (public API from 02-3) |
+| Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/create-focus-scope.ts` | Protocol v1 stack, activation, return focus (public API from 02-3) |
 | Focus helpers | `src/focus/` | `getFocusableElements`, `isFocusable`, `focusElement`, modality |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |

@@ -90,6 +90,9 @@ The engine only gets logic that **two or more packages** use with **the same sem
   sequence (DOM order, no positive-`tabindex` reordering); `focusElement` reports whether focus
   actually moved. Visibility uses `checkVisibility()`.
 - Tab-trap visibility checks only the ends (D9); the trap is the only non-passive engine listener.
+- Return focus on `deactivate()`: skip if the user moved outside the scope (§5 rule 3); otherwise try
+  the saved/explicit target, then the scope below's container, then the linked layer's parent
+  layer element, then blur to `body` (E9). Out-of-order deactivation is allowed.
 
 ## Spec-first workflow
 
