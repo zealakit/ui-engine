@@ -26,3 +26,6 @@ coverage
 e2e/fixtures/*.bundle.js
 playwright-report/
 test-results/
+
+# Generated e2e engine copies
+e2e/fixtures/copies/

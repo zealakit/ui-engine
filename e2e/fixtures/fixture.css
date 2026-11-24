@@ -35,3 +35,51 @@ body {
 .frame-wrap {
   margin: 140px 0 0 20px;
 }
+
+.editor {
+  min-height: 140px;
+  border: 1px solid #777;
+  padding: 8px;
+}
+
+.table,
+.grid {
+  border: 1px solid #999;
+  margin: 8px 0;
+  padding: 6px;
+}
+
+.cell {
+  min-width: 120px;
+  border: 1px dashed #999;
+  padding: 6px;
+}
+
+.select-panel,
+.menu {
+  position: fixed;
+  left: 320px;
+  top: 40px;
+  background: #fff;
+  border: 1px solid #333;
+  padding: 6px;
+}
+
+.dialog-panel {
+  position: fixed;
+  left: 40%;
+  top: 30%;
+  background: #fff;
+  border: 2px solid #333;
+  padding: 16px;
+}
+
+.empty {
+  height: 160px;
+  border: 1px dashed transparent;
+}
+
+.mem-node {
+  width: 1px;
+  height: 1px;
+}
