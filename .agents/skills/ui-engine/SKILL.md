@@ -36,6 +36,7 @@ src/
 ├── focus/            # focus helpers, modality, createFocusScope, trap
 ├── scroll-lock/      # createScrollLock
 ├── announcer/        # announce, clearAnnouncements
+├── pointer/          # public subpath /pointer (stateless utilities)
 └── id/               # createId
 ```
 
@@ -144,6 +145,16 @@ pnpm check
 - `pnpm check:publish` packs the artefact and runs `publint` + `attw` (`esm-only`) on it.
   `pnpm size` prints per-entry bytes; size never blocks a release.
 - `tests/tree-shake.test.ts` proves a one-export import keeps the other modules out.
+
+## Subpaths
+
+- A subpath is public only through `package.json` `exports` (`types` then `import`), with its own
+  `src/<name>/index.ts`. Never import another subpath: only its own files, `types/`, and
+  `internal/`.
+- Subpaths are stateless (spec §7): no page-global state, no `getGlobalState`. Per-element
+  listeners are fine and must be removed by the returned cleanup.
+- `/pointer` is the reference: it shares `isPrimaryPointer` and path containment with the kernel
+  through `internal/`. Keep one implementation, never a copy.
 
 ## Changesets and releases
 

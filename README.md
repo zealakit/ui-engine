@@ -166,6 +166,33 @@ region clears itself after 7 seconds by default (D10). `announce` never moves fo
 components for interactive content. Known limitation: some screen readers ignore live regions
 rendered outside an `aria-modal` dialog (checked manually in the browser test plan).
 
+### Pointer utilities (`/pointer`)
+
+```ts
+import {
+  createLongPress,
+  isPointerInside,
+  isPrimaryPointer,
+  onContextMenu,
+} from "@zealakit/ui-engine/pointer";
+
+const stopPress = createLongPress(cell, {
+  onLongPress: (event) => openMenuAt(event.clientX, event.clientY),
+});
+
+const stopMenu = onContextMenu(grid, ({ clientX, clientY, pointerType }) => {
+  openMenu({ x: clientX, y: clientY, source: pointerType });
+});
+
+stopPress();
+stopMenu();
+```
+
+`/pointer` is stateless: it adds per-element listeners and returns a cleanup. Long press defaults
+to 500 ms and 10 px of movement, for touch and pen only. `onContextMenu` normalizes mouse
+right-click, the keyboard ContextMenu key / Shift+F10 (element center), and touch long press
+(iOS Safari), and prevents the browser menu.
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are

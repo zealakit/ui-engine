@@ -15,7 +15,7 @@ export {
 export type { ListenerOptions } from "./listener-hub.js";
 export { isConnected, resolveElement } from "./element-source.js";
 export { nextId } from "./ids.js";
-export { getComposedPath, isPrimaryPress } from "./pointer.js";
+export { getComposedPath, isPrimaryPointer, pathContainsElement } from "./pointer.js";
 export { devWarn } from "./dev.js";
 export {
   DEFAULT_CLEAR_AFTER_MS,

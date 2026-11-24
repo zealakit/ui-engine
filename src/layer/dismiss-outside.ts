@@ -5,7 +5,7 @@ import {
   getRegionElements,
   isInsideLayer,
   isInsideLayerTarget,
-  isPrimaryPress,
+  isPrimaryPointer,
   pruneDisconnectedLayers,
   reportLayerError,
 } from "../internal/index.js";
@@ -27,7 +27,7 @@ import type { OutsidePressPredicate } from "../types/index.js";
  * @param event The `pointerdown` event from the shared capture listener.
  */
 export function handleOutsidePress(event: PointerEvent): void {
-  if (!isPrimaryPress(event)) {
+  if (!isPrimaryPointer(event)) {
     return;
   }
 

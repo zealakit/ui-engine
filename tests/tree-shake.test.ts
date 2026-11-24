@@ -53,6 +53,19 @@ test("[P5] importing createId pulls in no layer, focus, or scroll-lock code", as
   assertAbsent(code, ANNOUNCER_MARKERS, "createId");
 });
 
+test("[P5] importing from /pointer pulls in no kernel code", async () => {
+  const code = await bundleEntry(
+    'import { isPrimaryPointer } from "./pointer/index.js"; export { isPrimaryPointer };',
+  );
+
+  assert.ok(code.includes("isPrimaryPointer"));
+  assertAbsent(code, LAYER_MARKERS, "pointer");
+  assertAbsent(code, FOCUS_MARKERS, "pointer");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "pointer");
+  assertAbsent(code, ANNOUNCER_MARKERS, "pointer");
+  assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
+});
+
 test("[P5] importing createScrollLock pulls in no layer or focus code", async () => {
   const code = await bundleEntry(
     'import { createScrollLock } from "./index.js"; export { createScrollLock };',

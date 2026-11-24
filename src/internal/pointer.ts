@@ -15,7 +15,7 @@
  *
  * @param event The `pointerdown` event.
  */
-export function isPrimaryPress(event: PointerEvent): boolean {
+export function isPrimaryPointer(event: PointerEvent): boolean {
   if (event.isPrimary === false) {
     return false;
   }
@@ -28,6 +28,19 @@ export function isPrimaryPress(event: PointerEvent): boolean {
   }
 
   return event.button === 0;
+}
+
+/**
+ * Whether an element is in an event's composed path.
+ *
+ * Shared by the kernel's layer regions and the `/pointer` subpath, so both use
+ * the same shadow-DOM-safe containment rule.
+ *
+ * @param path `event.composedPath()` computed once by the caller.
+ * @param element The element to look for.
+ */
+export function pathContainsElement(path: readonly EventTarget[], element: Element): boolean {
+  return path.includes(element);
 }
 
 /**

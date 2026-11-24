@@ -2,10 +2,11 @@
   "warnAbovePercent": 10,
   "entries": {
     "createId": { "minified": 878, "gzip": 498, "brotli": 434 },
-    "createLayer": { "minified": 7193, "gzip": 2685, "brotli": 2430 },
-    "createFocusScope": { "minified": 12370, "gzip": 4098, "brotli": 3689 },
-    "createScrollLock": { "minified": 2183, "gzip": 967, "brotli": 855 },
-    "announce": { "minified": 2568, "gzip": 1115, "brotli": 994 },
-    "root": { "minified": 20016, "gzip": 6408, "brotli": 5766 }
+    "createLayer": { "minified": 7225, "gzip": 2699, "brotli": 2437 },
+    "createFocusScope": { "minified": 12370, "gzip": 4098, "brotli": 3688 },
+    "createScrollLock": { "minified": 2183, "gzip": 967, "brotli": 854 },
+    "announce": { "minified": 2568, "gzip": 1115, "brotli": 998 },
+    "pointer": { "minified": 2767, "gzip": 1062, "brotli": 938 },
+    "root": { "minified": 20048, "gzip": 6415, "brotli": 5766 }
   }
 }

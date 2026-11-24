@@ -12,6 +12,7 @@ import { devWarn } from "./dev.js";
 declare const process: { env: Record<string, string | undefined> } | undefined;
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
+import { pathContainsElement } from "./pointer.js";
 
 /**
  * Layer registry state, protocol v1 (spec §3).
@@ -458,7 +459,7 @@ export function isInsideLayer(
   state: LayersState,
 ): boolean {
   const regions = getRegionElements(record, state);
-  return regions.some((element) => path.includes(element));
+  return regions.some((element) => pathContainsElement(path, element));
 }
 
 /**
