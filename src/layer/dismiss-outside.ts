@@ -2,6 +2,7 @@ import {
   dispatchDismiss,
   getComposedPath,
   getLayersState,
+  getRegionElements,
   isInsideLayer,
   isInsideLayerTarget,
   isPrimaryPress,
@@ -55,6 +56,13 @@ export function handleOutsidePress(event: PointerEvent): void {
         : isInsideLayerTarget(record, target, state);
     if (inside) {
       return;
+    }
+
+    // A layer whose element and `inside` sources all resolve to null has no
+    // region yet (not mounted). It is skipped rather than treated as "outside"
+    // for every press, which would dismiss it before it can appear (D5).
+    if (getRegionElements(record, state).length === 0) {
+      continue;
     }
 
     const outsidePress = record.options.dismiss.outsidePress;

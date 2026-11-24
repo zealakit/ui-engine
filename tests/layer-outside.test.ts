@@ -112,6 +112,33 @@ test("[§4.2] a layer's region includes its inside sources and its descendants",
   assert.ok(regions.includes(childElement));
 });
 
+test("[§4.4] a layer with no resolvable region is skipped, not dismissed", () => {
+  const lower = makeElement();
+  let lowerDismissed = false;
+
+  const bottom = createLayer({
+    element: lower,
+    onDismiss: () => {
+      lowerDismissed = true;
+      bottom.release();
+    },
+  });
+
+  let emptyDismissed = false;
+  const empty = createLayer({
+    element: null,
+    onDismiss: () => {
+      emptyDismissed = true;
+      empty.release();
+    },
+  });
+
+  pressPointer(document.body);
+
+  assert.equal(emptyDismissed, false);
+  assert.equal(lowerDismissed, true);
+});
+
 test("[E4] a press on an element listed in inside dismisses nothing", () => {
   const panel = makeElement();
   const trigger = makeElement("button");
