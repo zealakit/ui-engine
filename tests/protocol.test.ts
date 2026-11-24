@@ -4,6 +4,7 @@ import * as primary from "../dist/index.js";
 import { stateKey } from "../dist/internal/index.js";
 import type { StateName } from "../dist/internal/index.js";
 import { claimGesture } from "../dist/internal/gestures.js";
+import { createRegion } from "../dist/internal/regions.js";
 
 // A query suffix creates a second module instance of `createId` while the rest
 // of the engine stays shared. A module-level counter would now be split in two.
@@ -25,6 +26,9 @@ function kind(value: unknown): string {
   }
   if (tag === "[object WeakMap]") {
     return "weakmap";
+  }
+  if (tag === "[object Map]") {
+    return "map";
   }
   return typeof value;
 }
@@ -75,6 +79,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   const unlock = primary.createScrollLock();
   primary.announce("shape");
   const gesture = claimGesture({ element, kind: "drag" });
+  const region = createRegion({ element, label: "shape" });
 
   assert.deepEqual(topShape("layers"), {
     listeners: "object",
@@ -112,6 +117,16 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
     "kind",
     "pointerId",
   ]);
+  assert.deepEqual(topShape("regions"), {
+    detach: "function",
+    lastFocused: "weakmap",
+    records: "map",
+  });
+  const regions = store[stateKey("regions")] as { records: Map<string, unknown> };
+  const records = [...regions.records.values()] as Record<string, unknown>[];
+  assert.deepEqual(Object.keys(records[0] ?? {}).sort(), ["element", "id", "label", "parent"]);
+
+  region.release();
   gesture?.release();
 
   const listeners = store[stateKey("listeners")] as WeakMap<Document, Record<string, unknown>>;

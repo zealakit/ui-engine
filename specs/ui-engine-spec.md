@@ -333,6 +333,8 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E16 | Lớp trên cùng có outsidePress: false | Bị bỏ qua khi duyệt click ngoài, không làm điểm dừng; lớp bên dưới vẫn nhận outside-press nếu điểm nhấn nằm ngoài vùng của nó |
 | E18 | Hai chỗ cùng vượt ngưỡng di chuyển trên một `pointermove` | Listener chạy trước thắng (§13.3); chỗ còn lại nhận `null` và không được bắt đầu kéo (đã chốt) |
 | E19 | Phần tử của chủ gesture bị gỡ giữa lúc kéo mà không `release()` | Bị dọn theo §13.6; lần claim sau thành công, dev cảnh báo một lần (đã chốt) |
+| E20 | F6 khi focus đang ở trong iframe khác nguồn | Trang cha không nhận được phím nên không có gì xảy ra; không có workaround (đã chốt) |
+| E21 | Phần tử của một region bị gỡ mà không `release()` | Bị dọn ở lần F6 hoặc `getOwningRegion` kế tiếp, dev cảnh báo một lần (kiểu E10, đã chốt) |
 | E17 | Overlay song song mở khi đang có lớp modal | Phải nằm trong cây của modal (hoặc được loại khỏi danh sách inert); nếu không vẫn tương tác được trong lúc nền bị khoá. Modal mở lên trên overlay song song thì khoá luôn nó |
 
 ## 9. Kiểm thử bắt buộc
@@ -457,3 +459,44 @@ Quy tắc:
 
 Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp
 tạm) và `pointercancel` thuộc về drag session trong gói.
+
+## 14. Bộ điều phối nội bộ: vùng focus F6 (D26, D36)
+
+Trạng thái `regions` giữ cây vùng focus và vùng nào đang sở hữu bàn phím. Gói dùng nó qua
+`@zealakit/ui-engine/internal`.
+
+```ts
+type RegionRecord = {
+  id: string;
+  element: ElementSource;
+  parent: string | null;
+  label: string | null;
+};
+type RegionsState = {
+  records: Map<string, RegionRecord>;
+  lastFocused: WeakMap<Element, Element>;
+  detach: (() => void) | null;
+};
+```
+
+Quy tắc:
+
+1. **`§14.1` `createRegion({ element, parent?, label? })` đăng ký một vùng và trả về
+   `{ id, update(), release() }`.** `release()` idempotent và chuyển liên kết `parent` của các
+   vùng con lên vùng cha của vùng bị gỡ (cùng ý D4).
+2. **`§14.2` `getOwningRegion(target)` trả về vùng trong cùng chứa `target`, đi theo liên kết
+   `parent` cho nội dung được portal** (cùng ý E12). `null` khi không có.
+3. **`§14.3` F6 chuyển focus tới vùng kế tiếp, Shift+F6 tới vùng trước, theo thứ tự tài liệu của
+   phần tử vùng** (theo không gian, khác thứ tự lớp E11), có wrap. Vùng lồng nhau nằm trong cùng
+   một vòng lặp phẳng.
+4. **`§14.4` Đích focus trong một vùng là phần tử được focus gần nhất nếu còn focusable, nếu không
+   là phần tử tabbable đầu tiên, nếu không là chính phần tử vùng** (cần `tabindex="-1"`).
+5. **`§14.5` Khi có lớp modal đang mở, F6 chỉ lặp trong các vùng nằm trong phần tử của modal trên
+   cùng.**
+6. **`§14.6` F6 bị bỏ qua khi `defaultPrevented`, khi đang gõ IME (`isImeComposing`), và khi chưa
+   có vùng nào.** Khi được xử lý, nó gọi `preventDefault` (để trình duyệt không chuyển focus sang
+   UI của nó). Đây là chỗ duy nhất engine prevent default, ghi cạnh D2.
+7. **`§14.7` Bộ điều phối dùng hub sẵn có: một subscription `keydown` và một `focusin` (cho
+   `lastFocused`), gắn từ vùng đầu tiên và gỡ ở vùng cuối cùng** (P1, P2). Không đổi protocol của
+   `listeners`.
+8. **`§14.8` Vùng ở các document khác nhau (iframe) độc lập: mỗi `Document` có vòng lặp riêng.**

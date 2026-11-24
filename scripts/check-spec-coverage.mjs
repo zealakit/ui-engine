@@ -27,6 +27,7 @@ const ruleCodes = [
   ...range(1, 5).map((n) => `§5.${n}`),
   ...range(1, 3).map((n) => `§6.${n}`),
   ...range(1, 6).map((n) => `§13.${n}`),
+  ...range(1, 8).map((n) => `§14.${n}`),
 ];
 const required = [...new Set([...eCodes, ...ruleCodes])];
 

@@ -14,6 +14,11 @@ export function cancelActiveGesture(reason: string): boolean;
 // @internal
 export function claimGesture(options: GestureOptions): GestureClaim | null;
 
+// Warning: (ae-internal-missing-underscore) The name "createRegion" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export function createRegion(options: RegionOptions): RegionHandle;
+
 // Warning: (ae-internal-missing-underscore) The name "GestureClaim" should be prefixed with an underscore because the declaration is marked as @internal
 //
 // @internal
@@ -47,6 +52,29 @@ export type GestureOptions = {
 //
 // @internal
 export function getActiveGesture(): GestureInfo | null;
+
+// Warning: (ae-internal-missing-underscore) The name "getOwningRegion" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export function getOwningRegion(target: Node | null): string | null;
+
+// Warning: (ae-internal-missing-underscore) The name "RegionHandle" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export type RegionHandle = {
+    readonly id: string;
+    update(): void;
+    release(): void;
+};
+
+// Warning: (ae-internal-missing-underscore) The name "RegionOptions" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export type RegionOptions = {
+    element: HTMLElement | (() => HTMLElement | null) | null;
+    parent?: string | null;
+    label?: string | null;
+};
 
 // (No @packageDocumentation comment for this package)
 

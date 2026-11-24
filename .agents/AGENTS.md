@@ -40,7 +40,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Error reporting | `src/internal/report.ts` | `reportLayerError` for throwing app code |
 | IME gate | `src/internal/ime.ts` | `isImeComposing` for Escape and typeahead |
 | Dev env declaration | `src/internal/env.d.ts` | Ambient `process` for the inlined dev gates |
-| Internal coordinators | `src/internal-api/`, `src/internal/gestures.ts` | `/internal` (D36): allow-listed, `@internal`, no SemVer; gesture claim + regions |
+| Internal coordinators | `src/internal-api/`, `src/internal/gestures.ts`, `src/internal/regions.ts` | `/internal` (D36): allow-listed, `@internal`, no SemVer; gesture claim + F6 regions |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
 | API lock | `etc/*.api.md`, `scripts/api.mjs` | API Extractor reports, reviewed in PRs |

@@ -93,6 +93,22 @@ Trust note: like every v1 state, this is writable by any same-origin script. The
 a bad shape (a non-record owner, a missing `cancel`) and the state is recreated, but it cannot stop
 hostile code from taking the claim.
 
+## `regions`
+
+Focus regions and the F6 cycle (§14).
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `records` | `Map<string, RegionRecord>` | yes | Registered regions by id. |
+| `lastFocused` | `WeakMap<Element, Element>` | yes | Region element → the element focused last inside it. |
+| `detach` | `(() => void) \| null` | yes | Releases the shared `keydown`/`focusin` subscriptions; `null` when unused. |
+
+`RegionRecord` = `{ id: string; element: ElementSource; parent: string | null; label: string | null }`.
+
+Trust note: same as `gestures`. Any same-origin script can add, remove, or relabel a region; the
+validator only rejects a bad shape (a non-`Map` `records`, a malformed record) and recreates the
+state.
+
 ## `listeners`
 
 The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document). Each entry:

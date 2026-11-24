@@ -87,7 +87,13 @@ test("[NFR-5] importing /internal without a DOM is inert until a claim is made",
   assert.equal(result.windowType, "undefined");
   assert.deepEqual(result.addedAtImport, []);
   assert.equal(result.active, null);
-  assert.deepEqual(result.exports, ["cancelActiveGesture", "claimGesture", "getActiveGesture"]);
+  assert.deepEqual(result.exports, [
+    "cancelActiveGesture",
+    "claimGesture",
+    "createRegion",
+    "getActiveGesture",
+    "getOwningRegion",
+  ]);
 });
 
 test("[P2] listener subscriptions are inert without a document", () => {

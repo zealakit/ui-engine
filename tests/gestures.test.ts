@@ -6,11 +6,7 @@ import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 
 const store = globalThis as unknown as Record<symbol, unknown>;
 
-const secondarySpecifier = "../dist/internal/gestures.js?copy=2";
-const secondary = (await import(secondarySpecifier)) as {
-  claimGesture: typeof claimGesture;
-  getActiveGesture: typeof getActiveGesture;
-};
+import { runIsolatedModule } from "./support/child.ts";
 
 beforeEach(() => {
   resetGlobalState();
@@ -41,17 +37,34 @@ function captureReportedErrors(t: { after: (fn: () => void) => void }): unknown[
 }
 
 test("[§13.1] two engine copies share one owner", () => {
-  assert.notEqual(secondary.claimGesture, claimGesture);
+  // Two real module instances (`?copy=2`) in a child process, so the duplicate
+  // instance cannot skew this process's V8 coverage.
+  const script = `
+    const a = await import("./dist/internal/gestures.js");
+    const b = await import("./dist/internal/gestures.js?copy=2");
+    const element = { isConnected: true };
+    const claim = a.claimGesture({ element, kind: "drag" });
+    const seen = b.getActiveGesture();
+    const blocked = b.claimGesture({ element, kind: "resize" });
+    claim.release();
+    console.log(JSON.stringify({
+      distinct: a.claimGesture !== b.claimGesture,
+      id: seen?.id ?? null,
+      blocked: blocked === null,
+      idle: b.getActiveGesture() === null,
+    }));
+  `;
+  const result = runIsolatedModule<{
+    distinct: boolean;
+    id: string;
+    blocked: boolean;
+    idle: boolean;
+  }>(script);
 
-  const claim = claimGesture({ element: makeElement(), kind: "drag" });
-  assert.ok(claim);
-
-  const seen = secondary.getActiveGesture();
-  assert.equal(seen?.id, claim.id);
-  assert.equal(secondary.claimGesture({ element: makeElement(), kind: "resize" }), null);
-
-  claim.release();
-  assert.equal(secondary.getActiveGesture(), null);
+  assert.equal(result.distinct, true);
+  assert.match(result.id, /^zealakit-gesture-/);
+  assert.equal(result.blocked, true);
+  assert.equal(result.idle, true);
 });
 
 test("[§13.2] the first claimant wins and a second gets null", () => {
@@ -215,4 +228,58 @@ test("[P1] the coordinator adds no listeners and no timers", (t) => {
   cancelActiveGesture("test");
 
   assert.equal(timers, 0);
+});
+
+test("[§13.2] [§13.5] a claim keeps its pointerId and works without cancel", () => {
+  const element = makeElement();
+  const claim = claimGesture({ element, kind: "drag", pointerId: 7 });
+  assert.ok(claim);
+
+  const info = getActiveGesture();
+  assert.equal(info?.pointerId, 7);
+  assert.equal(info?.element, element);
+
+  // No cancel hook: cancelling must clear without throwing.
+  assert.equal(cancelActiveGesture("up"), true);
+  assert.equal(getActiveGesture(), null);
+});
+
+test("[§13.6] a lazy element getter is resolved on read", () => {
+  let element: HTMLElement | null = null;
+  const claim = claimGesture({ element: () => element, kind: "drag" });
+  assert.ok(claim);
+
+  // Not mounted yet: the owner is pruned because the getter resolves to null.
+  assert.equal(getActiveGesture(), null);
+  claim.release();
+
+  element = makeElement();
+  const mounted = claimGesture({ element: () => element, kind: "drag" });
+  assert.ok(mounted);
+  assert.equal(getActiveGesture()?.element, element);
+  mounted.release();
+});
+
+test("[S3] an owner with a malformed record is replaced", () => {
+  const foreign = {
+    owner: { id: "x", kind: "drag", element: null, pointerId: "nope", cancel: () => {} },
+  };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[stateKey("gestures")] = foreign;
+
+  const claim = claimGesture({ element: makeElement(), kind: "drag" });
+  assert.ok(claim);
+  assert.notEqual(store[stateKey("gestures")], foreign);
+  claim.release();
+});
+
+test("[§13.4] release after the state was replaced is a no-op", () => {
+  const claim = claimGesture({ element: makeElement(), kind: "drag" });
+  assert.ok(claim);
+  delete store[stateKey("gestures")];
+
+  assert.doesNotThrow(() => claim.release());
+  assert.equal(getActiveGesture(), null);
 });

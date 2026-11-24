@@ -1,0 +1,381 @@
+import type { LayerRecord } from "./layers.js";
+import { getLayersState } from "./layers.js";
+import { devWarn } from "./dev.js";
+import { isConnected, resolveElement } from "./element-source.js";
+import { focusElement, getFocusableElements, isFocusable } from "./focusable.js";
+import { getGlobalState } from "./global-state.js";
+import { nextId } from "./ids.js";
+import { isImeComposing } from "./ime.js";
+import { addFocusInListener, addKeydownListener } from "./listener-hub.js";
+
+declare const process: { env: Record<string, string | undefined> } | undefined;
+
+/**
+ * Options for {@link createRegion}.
+ *
+ * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ */
+export type RegionOptions = {
+  /** The region's root element (or a getter for it). */
+  element: HTMLElement | (() => HTMLElement | null) | null;
+  /** Id of the enclosing region, for portaled content (§14.2). */
+  parent?: string | null;
+  /** Accessible label, used for diagnostics only. */
+  label?: string | null;
+};
+
+/**
+ * A registered focus region.
+ *
+ * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ */
+export type RegionHandle = {
+  /** Page-unique id, `zealakit-region-<n>`. */
+  readonly id: string;
+  /** Re-resolve the element after a re-render. */
+  update(): void;
+  /** Unregister the region; idempotent. */
+  release(): void;
+};
+
+/** Protocol v1 `regions` state. */
+type RegionRecord = {
+  id: string;
+  element: HTMLElement | (() => HTMLElement | null) | null;
+  parent: string | null;
+  label: string | null;
+};
+
+type RegionsState = {
+  records: Map<string, RegionRecord>;
+  lastFocused: WeakMap<Element, Element>;
+  detach: (() => void) | null;
+};
+
+function isRegionRecord(value: unknown): value is RegionRecord {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const record = value as Partial<RegionRecord>;
+  const element = record.element;
+  return (
+    typeof record.id === "string" &&
+    (element === null || element instanceof Object || typeof element === "function") &&
+    (record.parent === null || typeof record.parent === "string") &&
+    (record.label === null || typeof record.label === "string")
+  );
+}
+
+function isRegionsState(state: RegionsState): boolean {
+  const candidate = state as Partial<RegionsState>;
+  const { records, lastFocused } = candidate;
+  if (!(records instanceof Map) || !(lastFocused instanceof WeakMap)) {
+    return false;
+  }
+  for (const record of records.values()) {
+    if (!isRegionRecord(record)) {
+      return false;
+    }
+  }
+  const detach = candidate.detach;
+  return detach === null || detach === undefined || typeof detach === "function";
+}
+
+function createRegionsState(): RegionsState {
+  return { records: new Map(), lastFocused: new WeakMap(), detach: null };
+}
+
+/**
+ * The page-wide region state.
+ *
+ * @internal
+ */
+function getRegionsState(): RegionsState {
+  return getGlobalState<RegionsState>("regions", createRegionsState, isRegionsState);
+}
+
+/** Resolve a record's element, if it is still attached. */
+function recordElement(record: RegionRecord): HTMLElement | null {
+  const element = record.element instanceof Function ? record.element() : record.element;
+  return isConnected(element) ? element : null;
+}
+
+/**
+ * E10-style pruning: a region whose element disappeared without `release()` is
+ * dropped on the next F6 or lookup, with one dev warning (E21).
+ *
+ * @param state The region state.
+ */
+function pruneDisconnectedRegions(state: RegionsState): void {
+  // oxlint-disable-next-line unicorn/no-useless-spread -- the loop deletes while iterating
+  for (const [id, record] of [...state.records]) {
+    if (recordElement(record) !== null) {
+      continue;
+    }
+    state.records.delete(id);
+    if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+      devWarn(
+        `region-disconnected:${id}`,
+        () =>
+          `Region "${id}"${record.label ? ` (${record.label})` : ""} was never released and its ` +
+          "element is gone; dropping it (E21).",
+      );
+    }
+  }
+}
+
+/** The topmost layer that is modal, or `null`. */
+function topModalLayer(): LayerRecord | null {
+  const layers = getLayersState();
+  for (let index = layers.stack.length - 1; index >= 0; index -= 1) {
+    const record = layers.stack[index];
+    if (record === undefined || record.released) {
+      continue;
+    }
+    if (record.options.modal) {
+      return record;
+    }
+  }
+  return null;
+}
+
+/** Whether `element` sits inside the top modal's region, when one is open (§14.5). */
+function isAllowedByModal(element: HTMLElement): boolean {
+  const modal = topModalLayer();
+  if (modal === null) {
+    return true;
+  }
+  const root = resolveElement(modal.options.element);
+  if (root === null) {
+    return true;
+  }
+  return root === element || root.contains(element);
+}
+
+/** Regions in document order (spatial, unlike layer order E11). */
+function orderedRegions(state: RegionsState): { record: RegionRecord; element: HTMLElement }[] {
+  const entries: { record: RegionRecord; element: HTMLElement }[] = [];
+  for (const record of state.records.values()) {
+    const element = recordElement(record);
+    if (element !== null) {
+      entries.push({ record, element });
+    }
+  }
+
+  entries.sort((left, right) => {
+    if (left.element === right.element) {
+      return 0;
+    }
+    const position = left.element.compareDocumentPosition(right.element);
+    return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  });
+
+  return entries;
+}
+
+/** §14.4: last focused element, else the first tabbable element, else the region itself. */
+function focusTargetFor(state: RegionsState, element: HTMLElement): void {
+  const remembered = state.lastFocused.get(element);
+  if (remembered !== undefined && isFocusable(remembered)) {
+    focusElement(remembered);
+    return;
+  }
+
+  const tabbable = getFocusableElements(element);
+  if (tabbable.length > 0) {
+    focusElement(tabbable[0]);
+    return;
+  }
+
+  if (element.tabIndex < 0 && element.getAttribute("tabindex") === null) {
+    element.tabIndex = -1;
+  }
+  focusElement(element);
+}
+
+/** The region that owns `target`, walking `parent` links for portaled content. */
+function owningRecord(state: RegionsState, target: Node): RegionRecord | null {
+  let match: RegionRecord | null = null;
+  let matchElement: HTMLElement | null = null;
+
+  for (const record of state.records.values()) {
+    const element = recordElement(record);
+    if (element === null || !element.contains(target)) {
+      continue;
+    }
+    // Innermost wins: prefer a region nested inside the current match.
+    if (matchElement !== null && !matchElement.contains(element)) {
+      continue;
+    }
+    match = record;
+    matchElement = element;
+  }
+
+  if (match === null) {
+    return null;
+  }
+
+  // A portaled child sits outside its parent's element, so its own containment
+  // may miss; the parent link is followed from the matched region upwards.
+  return match;
+}
+
+/**
+ * Register a focus region (§14.1).
+ *
+ * Regions form a flat document-order cycle for F6; a region inside another one
+ * is part of the same cycle. The first region attaches the shared `keydown` and
+ * `focusin` subscriptions and the last release detaches them (§14.7, P1/P2).
+ *
+ * @param options The element, optional parent id and label.
+ * @returns The region handle.
+ *
+ * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ */
+export function createRegion(options: RegionOptions): RegionHandle {
+  const state = getRegionsState();
+  const id = nextId("region");
+  const record: RegionRecord = {
+    id,
+    element: options.element,
+    parent: options.parent ?? null,
+    label: options.label ?? null,
+  };
+  state.records.set(id, record);
+  attachListeners(state);
+
+  let released = false;
+  return {
+    id,
+    update(): void {
+      if (released) {
+        return;
+      }
+      state.records.set(id, record);
+    },
+    release(): void {
+      if (released) {
+        return;
+      }
+      released = true;
+      state.records.delete(id);
+
+      // Children of a released region keep working: their parent link moves up
+      // (§14.1, same idea as D4).
+      for (const child of state.records.values()) {
+        if (child.parent === id) {
+          child.parent = record.parent;
+        }
+      }
+
+      detachIfEmpty(state);
+    },
+  };
+}
+
+/**
+ * The innermost region that owns `target` (§14.2).
+ *
+ * @param target A node inside a region.
+ * @returns The region id, or `null` when the node is outside every region.
+ *
+ * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ */
+export function getOwningRegion(target: Node | null): string | null {
+  if (target === null) {
+    return null;
+  }
+  const state = getRegionsState();
+  pruneDisconnectedRegions(state);
+  return owningRecord(state, target)?.id ?? null;
+}
+
+function attachListeners(state: RegionsState): void {
+  if (state.detach !== null) {
+    return;
+  }
+  // §14.6 is the engine's one deliberate preventDefault, so the subscription
+  // must not be passive.
+  const removeKeydown = addKeydownListener(onKeydown, { passive: false });
+  const removeFocusIn = addFocusInListener(onFocusIn);
+  state.detach = () => {
+    removeKeydown();
+    removeFocusIn();
+  };
+}
+
+function detachIfEmpty(state: RegionsState): void {
+  pruneDisconnectedRegions(state);
+  if (state.records.size > 0 || state.detach === null) {
+    return;
+  }
+  state.detach();
+  state.detach = null;
+}
+
+/**
+ * §14.3-§14.6: F6 and Shift+F6 move focus across the region cycle.
+ *
+ * @param state The region state.
+ * @param event The keydown.
+ * @param direction `1` for F6, `-1` for Shift+F6.
+ */
+function cycle(state: RegionsState, event: KeyboardEvent, direction: 1 | -1): void {
+  pruneDisconnectedRegions(state);
+
+  const entries = orderedRegions(state).filter(({ element }) => isAllowedByModal(element));
+  if (entries.length === 0) {
+    return;
+  }
+
+  const active = document.activeElement;
+  let index = -1;
+  if (active instanceof Node) {
+    // The innermost owning region is the current position; an outer region that
+    // merely contains a nested one must not win (that would ping-pong).
+    const owner = owningRecord(state, active);
+    if (owner !== null) {
+      index = entries.findIndex((entry) => entry.record === owner);
+    }
+  }
+
+  const nextIndex =
+    index === -1
+      ? direction === 1
+        ? 0
+        : entries.length - 1
+      : (index + direction + entries.length) % entries.length;
+  const next = entries[nextIndex];
+  if (next === undefined) {
+    return;
+  }
+
+  event.preventDefault();
+  focusTargetFor(state, next.element);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key !== "F6" || event.defaultPrevented || isImeComposing(event)) {
+    return;
+  }
+  const state = getRegionsState();
+  cycle(state, event, event.shiftKey ? -1 : 1);
+}
+
+function onFocusIn(event: FocusEvent): void {
+  const target = event.target as Node | null;
+  if (target === null || typeof target.nodeType !== "number") {
+    return;
+  }
+  const state = getRegionsState();
+  const owner = owningRecord(state, target);
+  if (owner === null) {
+    return;
+  }
+  const element = recordElement(owner);
+  if (element === null) {
+    return;
+  }
+  const focused = target.nodeType === 1 ? (target as Element) : (target.parentElement ?? element);
+  state.lastFocused.set(element, focused);
+}

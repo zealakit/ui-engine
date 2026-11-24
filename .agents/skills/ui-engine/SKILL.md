@@ -34,6 +34,7 @@ src/
 │   ├── ids.ts        # nextId
 │   ├── dev.ts        # devWarn (guarded at call sites for DCE)
 │   ├── gestures.ts   # page-wide gesture claim (protocol v1)
+│   ├── regions.ts    # focus regions + F6 cycle (protocol v1)
 │   ├── report.ts     # reportLayerError for throwing app code
 │   ├── ime.ts        # isImeComposing (E2, one place)
 │   └── env.d.ts      # ambient process for the inlined dev gates

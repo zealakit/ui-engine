@@ -8,3 +8,5 @@
  */
 export { cancelActiveGesture, claimGesture, getActiveGesture } from "../internal/gestures.js";
 export type { GestureClaim, GestureInfo, GestureOptions } from "../internal/gestures.js";
+export { createRegion, getOwningRegion } from "../internal/regions.js";
+export type { RegionHandle, RegionOptions } from "../internal/regions.js";

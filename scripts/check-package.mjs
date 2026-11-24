@@ -31,6 +31,10 @@ const INTERNAL_ALLOW_LIST = [
   "GestureClaim",
   "GestureInfo",
   "GestureOptions",
+  "createRegion",
+  "getOwningRegion",
+  "RegionHandle",
+  "RegionOptions",
 ];
 
 const INTERNAL_EXPORT_KEY = "./internal";
