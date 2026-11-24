@@ -30,7 +30,7 @@ when this file changes.
 | Units | the repo root only | Checker |
 | Layout | custom (section 3) | Section order |
 | Internal agent files | `.agents/**` | Never linked from the README |
-| Checker | `pnpm readme:check` (part of `pnpm check`) | Pre-flight |
+| Checker | `pnpm readme:check` (part of `pnpm check`): structure, links, switcher, heading/code-block/table-shape parity, table values, status-line version | Pre-flight |
 
 Language switcher labels: `English`, `Tiếng Việt`, `中文`.
 
@@ -113,4 +113,6 @@ code and half-width spaces around Latin words.
 - [ ] No relative links, no `TODO`, no `.agents/` links.
 - [ ] Defaults, sizes, browser list, and status line match the code, `package.json`, and
       `pnpm size` output.
+- [ ] Every fixed table cell (numbers, defaults, inline code) and the inline code in the status
+      line (the version) equal the English README — `pnpm readme:check` enforces both.
 - [ ] `pnpm readme:check` and `pnpm check` pass.

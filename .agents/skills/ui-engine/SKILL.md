@@ -165,7 +165,8 @@ pnpm check
   imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface
   (`files`, `publishConfig`, `sideEffects`, zero dependencies, `exports`).
 - `pnpm readme:check` verifies `README.md`, `README_VI.md` and `README_CN.md`: links, the
-  canonical Note, the switcher, and heading/code-block/table parity against the English source.
+  canonical Note, the switcher, heading/code-block/table-shape parity, the fixed table values
+  (numbers, defaults, inline code) and the inline code in the status line, all against English.
 - `pnpm check:publish` packs the artefact and runs `publint` + `attw` (`esm-only`) on it.
   `pnpm size` prints per-entry bytes; size never blocks a release.
 - `tests/tree-shake.test.ts` proves a one-export import keeps the other modules out.

@@ -25,6 +25,44 @@ const tableShapes = (text) =>
     .filter((line) => line.startsWith("|"))
     .map((line) => (line.match(/(?<!\\)\|/g) ?? []).length);
 
+const STATUS_LINE = /^(Status:|Trạng thái:|状态：)/;
+/** A cell is "fixed" when it holds only inline code, numbers, punctuation and spaces. */
+const FIXED_CELL = /^[\s\p{N}\p{P}]*$/u;
+const codeSpans = (text) => [...text.matchAll(/`([^`]*)`/g)].map((match) => match[1]);
+
+/** Rows and cells outside code fences, each cell reduced to what must match across languages. */
+const tableCells = (text) =>
+  strip(text)
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .map((line) => {
+      const cells = line
+        .split(/(?<!\\)\|/)
+        .slice(1, -1)
+        .map((cell) => cell.trim());
+      return cells.map((cell) => {
+        const spans = codeSpans(cell);
+        const rest = cell.replace(/`[^`]*`/g, "");
+        return FIXED_CELL.test(rest) ? { fixed: cell } : { spans };
+      });
+    });
+
+/** Inline code in the status paragraph, so the version cannot drift between languages. */
+const statusCodeSpans = (text) => {
+  const lines = strip(text).split("\n");
+  const start = lines.findIndex((line) => STATUS_LINE.test(line));
+  if (start === -1) {
+    return null;
+  }
+  const paragraph = [];
+  for (let index = start; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line === undefined || (index > start && line.trim() === "")) break;
+    paragraph.push(line);
+  }
+  return codeSpans(paragraph.join("\n"));
+};
+
 const texts = {};
 for (const file of files) {
   const path = join(root, file);
@@ -80,6 +118,26 @@ if (english) {
     same("headings", headings(strip(english)), headings(prose));
     same("code blocks", codeBlocks(english), codeBlocks(text));
     same("table shapes", tableShapes(english), tableShapes(prose));
+
+    const englishRows = tableCells(english);
+    const rows = tableCells(text);
+    for (const [index, englishRow] of englishRows.entries()) {
+      const row = rows[index];
+      if (!row) continue;
+      for (const [cellIndex, englishCell] of englishRow.entries()) {
+        const cell = row[cellIndex];
+        if (!cell) continue;
+        if (JSON.stringify(englishCell) !== JSON.stringify(cell)) {
+          fail(`${file}: table row ${index + 1} cell ${cellIndex + 1} differs from README.md`);
+        }
+      }
+    }
+
+    const englishStatus = statusCodeSpans(english);
+    const status = statusCodeSpans(text);
+    if (JSON.stringify(englishStatus) !== JSON.stringify(status)) {
+      fail(`${file}: status line inline code differs from README.md`);
+    }
   }
 }
 
