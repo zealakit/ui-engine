@@ -278,6 +278,11 @@ truyền `count` + `getItemAt` (và tùy chọn `ensureRendered`) cho `createRov
 item trước khi focus, và không quét quá `count` item cho một lần nhấn phím. Hai mode là một union
 phân biệt, nên trộn `items` với `count` sẽ không biên dịch được.
 
+`createCompositionGuard(element, { onStart, onUpdate, onEnd })` theo dõi composition IME của một
+input: `composing`, `data` đang gõ, và `justEnded(event)` — đúng cho phần còn lại của task sau
+`compositionend`, nên Enter chốt của Safari không bị coi là lệnh. `isImeComposing` được re-export
+để mọi handler dùng chung một định nghĩa (`isComposing || keyCode === 229`).
+
 ### Positioning (`/position`)
 
 ```ts

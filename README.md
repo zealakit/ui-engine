@@ -281,6 +281,11 @@ items is rendered: pass `count` + `getItemAt` (and optionally `ensureRendered`) 
 on logical indexes, render an item before focusing it, and never scan more than `count` items per
 key press. The two modes are a discriminated union, so mixing `items` with `count` does not compile.
 
+`createCompositionGuard(element, { onStart, onUpdate, onEnd })` tracks one input's IME composition:
+`composing`, the marked `data`, and `justEnded(event)`, which stays true for the rest of the task
+after `compositionend` so Safari's committing Enter is not treated as a command. `isImeComposing`
+is re-exported so every handler shares one definition (`isComposing || keyCode === 229`).
+
 ### Positioning (`/position`)
 
 ```ts

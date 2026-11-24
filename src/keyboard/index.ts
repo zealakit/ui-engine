@@ -1,4 +1,6 @@
 export { createRovingFocus } from "./roving-focus.js";
+export { createCompositionGuard, isImeComposing } from "./composition-guard.js";
+export type { CompositionGuard, CompositionGuardOptions } from "./composition-guard.js";
 export { createTypeahead } from "./typeahead.js";
 export type {
   RovingDirection,

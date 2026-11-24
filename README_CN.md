@@ -263,6 +263,11 @@ menu.addEventListener("keydown", (event) => {
 `count` + `getTextAt`。此时移动与 typeahead 基于逻辑 index 工作，先渲染再 focus，且每次按键最多
 扫描 `count` 个 item。两种 mode 是可区分联合，把 `items` 和 `count` 混用将无法编译。
 
+`createCompositionGuard(element, { onStart, onUpdate, onEnd })` 跟踪单个 input 的 IME composition：
+`composing`、正在输入的 `data`，以及 `justEnded(event)`——在 `compositionend` 之后的本轮 task 内为
+true，因此 Safari 用于确认的 Enter 不会被当成命令。`isImeComposing` 一并导出，让所有 handler 共用
+一个定义（`isComposing || keyCode === 229`）。
+
 ### Positioning (`/position`)
 
 ```ts

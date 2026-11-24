@@ -19,6 +19,21 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[createCompositionGuard(element, options)](./ui-engine.createcompositionguard.md)
+
+
+</td><td>
+
+Track composition on one element.
+
+The guard attaches element-scoped listeners only (`compositionstart`<!-- -->, `compositionupdate`<!-- -->, `compositionend`<!-- -->, `blur`<!-- -->): composition is per input, so this is a stateless utility rather than page-wide state (D20, spec §7). Every engine key path shares one definition of "composing" through `isImeComposing` (E2, E31).
+
+A blur during a composition ends it and reports the text once, so the field commits exactly once.
+
+
+</td></tr>
+<tr><td>
+
 [createRovingFocus(options)](./ui-engine.createrovingfocus.md)
 
 
@@ -51,6 +66,19 @@ Only one timer exists while a query is live (P1).
 
 
 </td></tr>
+<tr><td>
+
+[isImeComposing(event)](./ui-engine.isimecomposing.md)
+
+
+</td><td>
+
+Whether a keydown belongs to IME composition (E2).
+
+IME composition must never trigger engine shortcuts (Escape, typeahead). `isComposing` is the standard flag; Safari reports `keyCode === 229` while a composition is active.
+
+
+</td></tr>
 </tbody></table>
 
 ## Type Aliases
@@ -67,6 +95,28 @@ Description
 
 </th></tr></thead>
 <tbody><tr><td>
+
+[CompositionGuard](./ui-engine.compositionguard.md)
+
+
+</td><td>
+
+One input's composition state (E30, E31).
+
+
+</td></tr>
+<tr><td>
+
+[CompositionGuardOptions](./ui-engine.compositionguardoptions.md)
+
+
+</td><td>
+
+Options for [createCompositionGuard()](./ui-engine.createcompositionguard.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
 
 [RovingDirection](./ui-engine.rovingdirection.md)
 

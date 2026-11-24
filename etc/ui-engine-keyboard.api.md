@@ -5,10 +5,31 @@
 ```ts
 
 // @public
+export type CompositionGuard = {
+    readonly composing: boolean;
+    readonly data: string;
+    justEnded(event?: KeyboardEvent): boolean;
+    destroy(): void;
+};
+
+// @public
+export type CompositionGuardOptions = {
+    onStart?: () => void;
+    onUpdate?: (text: string) => void;
+    onEnd?: (text: string) => void;
+};
+
+// @public
+export function createCompositionGuard(element: HTMLElement, options?: CompositionGuardOptions): CompositionGuard;
+
+// @public
 export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandle;
 
 // @public
 export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle;
+
+// @public
+export function isImeComposing(event: KeyboardEvent): boolean;
 
 // @public
 export type RovingDirection = "ltr" | "rtl" | "auto";
