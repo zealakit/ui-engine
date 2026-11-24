@@ -36,11 +36,15 @@ export function computeBaseCoords(options: BaseCoordsOptions): Coords {
   const endX = rtl ? reference.x : reference.x + reference.width - floating.width;
   const alignX = align === "start" ? startX : align === "end" ? endX : centerX;
 
+  let coords: Coords;
+
   switch (side) {
     case "top":
-      return { x: alignX, y: reference.y - floating.height };
+      coords = { x: alignX, y: reference.y - floating.height };
+      break;
     case "bottom":
-      return { x: alignX, y: reference.y + reference.height };
+      coords = { x: alignX, y: reference.y + reference.height };
+      break;
     case "left": {
       const y =
         align === "start"
@@ -48,7 +52,8 @@ export function computeBaseCoords(options: BaseCoordsOptions): Coords {
           : align === "end"
             ? reference.y + reference.height - floating.height
             : centerY;
-      return { x: reference.x - floating.width, y };
+      coords = { x: reference.x - floating.width, y };
+      break;
     }
     case "right": {
       const y =
@@ -57,10 +62,14 @@ export function computeBaseCoords(options: BaseCoordsOptions): Coords {
           : align === "end"
             ? reference.y + reference.height - floating.height
             : centerY;
-      return { x: reference.x + reference.width, y };
+      coords = { x: reference.x + reference.width, y };
+      break;
     }
     default:
       // Exhaustive over `Side`; keep a safe fallback for bad runtime input.
-      return { x: centerX, y: reference.y + reference.height };
+      coords = { x: centerX, y: reference.y + reference.height };
   }
+
+  // Normalize `-0` (from multiplying by 0) so deep equality and CSS are clean.
+  return { x: coords.x === 0 ? 0 : coords.x, y: coords.y === 0 ? 0 : coords.y };
 }

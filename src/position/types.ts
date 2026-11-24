@@ -70,27 +70,74 @@ export type VirtualReference = {
 export type PositionReference = Element | VirtualReference;
 
 /**
- * Options for `computePosition`.
+ * Offset options, matching `@floating-ui/dom`'s `offset()`.
  *
- * `offset`, `alignOffset`, `flip`, `shift`, `padding`, and `boundary` are
- * accepted from part 1 but only applied once the middleware lands in part 2.
+ * A number is the main-axis gap. An object can separate the main axis from the
+ * cross axis, and `alignmentAxis` overrides the cross-axis value for `-start`
+ * / `-end` placements (negated for `end` and for RTL vertical placements).
+ */
+export type OffsetOptions =
+  | number
+  | {
+      mainAxis?: number;
+      crossAxis?: number;
+      alignmentAxis?: number | null;
+    };
+
+/**
+ * Flip options, matching the subset of `@floating-ui/dom`'s `flip()` that the
+ * consumers use.
+ */
+export type FlipOptions =
+  | boolean
+  | {
+      /** Check the placement side. Defaults to `true`. */
+      mainAxis?: boolean;
+      /** Check the alignment sides. Defaults to `true`. */
+      crossAxis?: boolean;
+      /** Placements to try after the initial one, in order. */
+      fallbackPlacements?: readonly Placement[];
+      /**
+       * What to do when nothing fits: `"bestFit"` picks the least overflow,
+       * `"initialPlacement"` keeps the preferred placement.
+       */
+      fallbackStrategy?: "bestFit" | "initialPlacement";
+      /** Boundary padding for this check. Defaults to the global padding. */
+      padding?: number;
+    };
+
+/**
+ * Shift options, matching the subset of `@floating-ui/dom`'s `shift()` that the
+ * consumers use. `limiter` is not implemented (no consumer uses it, D11).
+ */
+export type ShiftOptions =
+  | boolean
+  | {
+      /** Clamp along the placement's main axis. Defaults to `true`. */
+      mainAxis?: boolean;
+      /** Clamp along the cross axis. Defaults to `false`. */
+      crossAxis?: boolean;
+      /** Boundary padding for this check. Defaults to the global padding. */
+      padding?: number;
+    };
+
+/**
+ * Options for `computePosition`.
  */
 export type PositionOptions = {
   /** Preferred placement. Defaults to `"bottom"`. */
   placement?: Placement;
   /** CSS positioning strategy. Defaults to `"absolute"`. */
   strategy?: Strategy;
-  /** Gap on the main axis, in px. Defaults to `0`. */
-  offset?: number;
-  /** Offset on the alignment axis, in px. Defaults to `0`. */
-  alignOffset?: number;
-  /** Flip when the preferred side overflows. Defaults to `true` (part 2). */
-  flip?: boolean;
-  /** Shift along the cross axis to stay in view. Defaults to `true` (part 2). */
-  shift?: boolean;
-  /** Padding from the boundary edges, in px. Defaults to `0` (part 2). */
+  /** Gap and alignment offsets. Defaults to `0`. */
+  offset?: OffsetOptions;
+  /** Flip when the preferred placement overflows. Defaults to `true`. */
+  flip?: FlipOptions;
+  /** Shift to stay inside the boundary. Defaults to `true`. */
+  shift?: ShiftOptions;
+  /** Padding from the boundary edges, in px. Defaults to `0`. */
   padding?: number;
-  /** Collision boundary. Defaults to `"clippingAncestors"` (part 2). */
+  /** Collision boundary. Defaults to `"clippingAncestors"`. */
   boundary?: PositionBoundary;
 };
 

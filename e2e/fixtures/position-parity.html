@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>position parity</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 1000px;
+        height: 1400px;
+        font: 12px sans-serif;
+      }
+      #stage {
+        position: relative;
+        width: 1000px;
+        height: 1300px;
+      }
+      #scroller {
+        position: absolute;
+        left: 20px;
+        top: 900px;
+        width: 300px;
+        height: 200px;
+        overflow: auto;
+      }
+      #box-inner {
+        position: relative;
+        width: 600px;
+        height: 600px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="scroller"><div id="box-inner"></div></div>
+    <script src="./position-parity.bundle.js"></script>
+  </body>
+</html>

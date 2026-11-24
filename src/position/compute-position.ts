@@ -1,6 +1,12 @@
-import type { Dimensions, PositionOptions, PositionReference, PositionResult } from "./types.js";
-import { computeBaseCoords } from "./compute-coords.js";
+import type {
+  Dimensions,
+  PositionOptions,
+  PositionReference,
+  PositionResult,
+  Rect,
+} from "./types.js";
 import {
+  getClippingRect,
   getContainingBlock,
   getFloatingRect,
   getOffsetParent,
@@ -9,13 +15,13 @@ import {
   toContainingBlockCoords,
   toOffsetParentCoords,
 } from "./dom.js";
+import { runMiddleware, type MiddlewareState } from "./middleware/index.js";
 
 /**
- * Measure a reference/floating pair and compute its base coordinates.
+ * Measure a reference/floating pair and compute its position.
  *
- * Part 1 implements the placement core only: `offset`, `alignOffset`, `flip`,
- * `shift`, `padding`, and `boundary` are accepted but not applied yet (part 2
- * adds the middleware pipeline). The result is synchronous (D19).
+ * The pipeline is fixed: base placement + offset, then flip, then shift
+ * (floating-ui's recommended order). The result is synchronous (D19).
  *
  * For `"absolute"` the coordinates are relative to the floating element's
  * offset parent; for `"fixed"` they are relative to the fixed containing block
@@ -24,7 +30,7 @@ import {
  *
  * @param reference The anchor element or virtual reference.
  * @param floating The floating element (must be connected for real layout).
- * @param options Placement and strategy.
+ * @param options Placement, strategy, offset, flip, shift, padding, boundary.
  * @returns Plain-data coordinates and rects.
  */
 export function computePosition(
@@ -37,37 +43,44 @@ export function computePosition(
 
   const floatingRect = getFloatingRect(floating);
   const referenceViewport = getReferenceRect(reference);
+  const boundaryViewport = getClippingRect(floating, options.boundary ?? "clippingAncestors");
+
+  const space = strategy === "absolute" ? getOffsetParent(floating) : getContainingBlock(floating);
+  const convert = (rect: Rect): Rect => {
+    if (space === null) {
+      return rect;
+    }
+    return strategy === "absolute"
+      ? toOffsetParentCoords(rect, space)
+      : toContainingBlockCoords(rect, space);
+  };
+
   const floatingDimensions: Dimensions = {
     width: floatingRect.width,
     height: floatingRect.height,
   };
 
-  let referenceRect = referenceViewport;
-  if (strategy === "absolute") {
-    const offsetParent = getOffsetParent(floating);
-    if (offsetParent !== null) {
-      referenceRect = toOffsetParentCoords(referenceViewport, offsetParent);
-    }
-  } else {
-    const containingBlock = getContainingBlock(floating);
-    if (containingBlock !== null) {
-      referenceRect = toContainingBlockCoords(referenceViewport, containingBlock);
-    }
-  }
-
-  const coords = computeBaseCoords({
-    reference: referenceRect,
+  const state: MiddlewareState = {
+    reference: convert(referenceViewport),
     floating: floatingDimensions,
-    placement,
+    boundary: convert(boundaryViewport),
     rtl: isRtl(floating),
-  });
+    placement,
+    initialPlacement: placement,
+    offset: options.offset ?? 0,
+    flip: options.flip ?? true,
+    shift: options.shift ?? true,
+    padding: options.padding ?? 0,
+  };
+
+  const positioned = runMiddleware(state);
 
   return {
-    x: coords.x,
-    y: coords.y,
-    placement,
+    x: positioned.x,
+    y: positioned.y,
+    placement: positioned.placement,
     strategy,
     rects: { reference: referenceViewport, floating: floatingRect },
-    shift: { x: 0, y: 0 },
+    shift: positioned.shift,
   };
 }

@@ -39,7 +39,7 @@ src/
 ├── announcer/        # announce, clearAnnouncements
 ├── pointer/          # public subpath /pointer (stateless utilities)
 ├── keyboard/         # public subpath /keyboard: createRovingFocus, createTypeahead
-├── position/         # /position (part 1): types + compute-coords (DOM-free) + dom measurements
+├── position/         # /position: types + compute-coords (DOM-free), dom reads, middleware (offset/flip/shift)
 └── id/               # createId
 ```
 
@@ -160,8 +160,10 @@ pnpm check
   through `internal/`. Keep one implementation, never a copy.
 - `/position` keeps the math DOM-free: `types.ts` and `compute-coords.ts` take plain rects,
   `dom.ts` only reads (rects, offset parent, scroll, containing block, clipping ancestors,
-  direction), and `compute-position.ts` glues them. Never add DOM reads to the pure files; the
-  browser parity harness lives in plan 09-2/10.
+  direction), `middleware/` is the pure fixed pipeline (offset → flip → shift), and
+  `compute-position.ts` glues them. Never add DOM reads to the pure files. The browser parity
+  harness (`e2e/position-parity.spec.ts`, `pnpm test:e2e`) compares every case with
+  `@floating-ui/dom` on three browsers.
 - `/keyboard` ships `createRovingFocus` (one `tabindex="0"`, arrows by orientation with RTL, wrap,
   Home/End, disabled skipping, per-instance listeners) and `createTypeahead` (no listeners; a
   500 ms query buffer, accent-insensitive including Vietnamese `đ`, Space continues but never
