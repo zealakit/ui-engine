@@ -118,8 +118,27 @@ Trust note: same as `gestures`. Any same-origin script can add, remove, or relab
 validator only rejects a bad shape (a non-`Map` `records`, a malformed record) and recreates the
 state.
 
-## `listeners`
+## `interaction-lock`
 
+Page-wide cursor and text-selection lock held while a gesture runs (§13.7, X24). Reference-counted
+across every engine copy on the page, so nested drags restore the page exactly once.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `count` | `number` | yes | Reference count; `0` means the page is unlocked. |
+| `cursor` | `string \| null` | yes | The cursor value currently applied, or `null`. |
+| `saved` | `SavedInteractionStyles \| null` | yes | Page values captured at the first acquire; `null` when unlocked. |
+| `owners` | `Map<string, InteractionLockRequest>` | yes | Lock id → the request that lock currently wants. |
+
+`SavedInteractionStyles` = `{ cursor: SavedProperty; userSelect: SavedProperty;
+webkitUserSelect: SavedProperty }` using the same `SavedProperty` type as `scroll-lock`.
+`InteractionLockRequest` = `{ cursor: string | null; userSelect: string | null;
+gestureId: string | null }`.
+
+Trust note: same as `gestures`. The validator rejects a non-`Map` `owners`, a negative or
+non-finite `count`, and a malformed `saved`/request record, then recreates the state.
+
+## `listeners`
 The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document). Each entry:
 
 | Field | Type | Required | Meaning |

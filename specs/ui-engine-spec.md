@@ -336,6 +336,11 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E20 | F6 khi focus đang ở trong iframe khác nguồn | Trang cha không nhận được phím nên không có gì xảy ra; không có workaround (đã chốt) |
 | E21 | Phần tử của một region bị gỡ mà không `release()` | Bị dọn ở lần F6, `getOwningRegion` hoặc `update()` kế tiếp, dev cảnh báo một lần (kiểu E10, đã chốt); vùng chưa từng mount thì không bị dọn (chờ portal hoặc render lười) |
 | E17 | Overlay song song mở khi đang có lớp modal | Phải nằm trong cây của modal (hoặc được loại khỏi danh sách inert); nếu không vẫn tương tác được trong lúc nền bị khoá. Modal mở lên trên overlay song song thì khoá luôn nó |
+| E22 | Vùng focus nằm trong shadow root, và thứ tự F6 giữa các shadow host | Chủ sở hữu và thứ tự F6 đi theo **cây composed**. Một target nằm trong shadow root thuộc vùng trong cùng mà phần tử của nó chứa chuỗi host của target. Hai vùng ở hai shadow tree khác nhau được sắp theo host ngoài cùng mà chúng chia sẻ một tree, rồi theo vị trí trong host đó (đã chốt) |
+| E23 | `setPointerCapture` trước khi claim gesture | Chỉ capture **sau** khi `claimGesture` thành công. Session capture trước sẽ phá §13.3 vì mọi `pointermove` sau đó bị retarget về nó, nên phần tử trong không bao giờ thấy ngưỡng (đã chốt) |
+| E24 | Nơi phát hiện ngưỡng di chuyển | Nghe trên **chính phần tử của gesture** (pha bubble) hoặc trên capture target, không bao giờ trên `window`/`document`. `window` chỉ được dùng cho `blur` làm tín hiệu huỷ (đã chốt) |
+| E25 | Ưu tiên tay nắm khi gesture lồng nhau | Phần tử có `data-zealakit-gesture-handle="<owner>"` thuộc về component tên `<owner>`. Một session bỏ qua `pointerdown` mà `composedPath()` gặp tay nắm của owner khác **trước** root của chính nó. Nhờ đó thanh tiêu đề dashboard hoặc separator của pane thắng phần nội dung bên trong (đã chốt) |
+| E26 | Drag native của trình duyệt chen vào pointer session | Tay nắm kéo pointer đặt `draggable="false"` trên chính nó và trên ảnh bên trong. Một `dragstart` native xảy ra trong session thì huỷ session với lý do `"native-drag"` (đã chốt) |
 
 ## 9. Kiểm thử bắt buộc
 
@@ -461,6 +466,41 @@ Quy tắc:
 
 Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp
 tạm) và `pointercancel` thuộc về drag session trong gói.
+
+### `§13.7` Khoá tương tác toàn trang (interaction lock)
+
+Khi một gesture chạy, con trỏ và việc bôi đen văn bản là hiệu ứng **toàn trang**. Nếu mỗi gói tự
+lưu và khôi phục `body.style`, hai gesture lồng nhau (hoặc hai bản engine) sẽ ghi đè giá trị của
+nhau và để lại trang bị khoá. Vì vậy nó là trạng thái nội bộ của engine, đếm tham chiếu như scroll
+lock (D26, X24).
+
+```ts
+type InteractionLockOptions = {
+  cursor?: string | null;      // ví dụ "grabbing", "col-resize"
+  userSelect?: string | null;  // mặc định "none"
+  gestureId?: string | null;   // claim mà lock này thuộc về
+};
+type InteractionLock = {
+  readonly id: string;
+  update(options: { cursor?: string | null; userSelect?: string | null }): void;
+  release(): void;             // idempotent
+};
+export function acquireInteractionLock(options?: InteractionLockOptions): InteractionLock;
+```
+
+Quy tắc:
+
+1. `acquireInteractionLock` lần đầu lưu giá trị hiện có của `document.documentElement` (cursor) và
+   `body` (`user-select`, `-webkit-user-select`); các lần sau chỉ tăng bộ đếm. Mỗi lock giữ yêu cầu
+   của mình trong `owners`; lần `update`/`acquire` sau thắng khi ghi style.
+2. Style chỉ được ghi bằng CSSOM `style.setProperty(name, value, "important")`. Không
+   `setAttribute("style")`, không `cssText` (S2).
+3. `release()` lần cuối khôi phục **chính xác** giá trị đã lưu, kể cả giá trị rỗng và độ ưu tiên
+   ban đầu. `release()` idempotent; gọi thừa không làm bộ đếm âm.
+4. Lock có thể khai `gestureId`. Khi `cancelActiveGesture` chạy, hoặc §13.6 dọn owner, các lock của
+   gesture đó được nhả theo.
+5. Không listener, không timer (P1). SSR: không chạm `document` khi chưa có.
+6. Validator (S3) cho state đọc từ `globalThis`; state sai cấu trúc bị thay thế kèm cảnh báo dev.
 
 ## 14. Bộ điều phối nội bộ: vùng focus F6 (D26, D36)
 
