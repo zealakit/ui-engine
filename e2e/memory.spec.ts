@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test("[P4] 10,000 layers and scopes leave no retained elements", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "the heap check uses Chromium CDP");
+  test.skip(
+    browserName !== "chromium",
+    "[P4] heap measurement needs Chromium CDP; other browsers expose no heap API",
+  );
   test.setTimeout(180_000);
 
   await page.goto("/memory.html");

@@ -20,7 +20,10 @@ test("[§5.4] real Tab wraps inside the focus trap", async ({ page, browserName 
     // all; detect that and skip instead of asserting a false negative.
     await page.keyboard.press("Tab");
     const tag = await page.evaluate(() => document.activeElement?.tagName ?? "");
-    test.skip(tag === "BODY", "this WebKit build's Tab preference skips buttons");
+    test.skip(
+      tag === "BODY",
+      "[§5.4] this WebKit build's Tab preference skips buttons; nothing to assert",
+    );
     tabs = 1;
     expect(await activeInDialog(), "Tab 1 keeps focus in the dialog").toBe(true);
   }
@@ -115,7 +118,7 @@ test("[E7] a scrollbar click does not dismiss, empty page does", async ({ page }
   const scrollbar = await page.evaluate(
     () => window.innerWidth - document.documentElement.clientWidth,
   );
-  test.skip(scrollbar === 0, "overlay scrollbars: no gutter to click");
+  test.skip(scrollbar === 0, "[E7] overlay scrollbars leave no gutter to click");
 
   await page.mouse.click((await page.evaluate(() => window.innerWidth)) - 2, 150);
   await expect(page.locator("#panel")).toBeVisible();
