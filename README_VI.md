@@ -18,7 +18,7 @@ thuật và các quyết định trong quá trình triển khai nằm trong
 Được sinh từ các entry công khai và commit dưới
 [`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
 (với `pointer/`, `keyboard/`, và `position/` bên cạnh). Mọi export công khai đều có TSDoc; các
-file API report trong `etc/` được review trong pull request. Hợp đồng toàn trang giữa các bản sao
+file API report trong `etc/` được review trong pull request. Contract toàn trang giữa các bản sao
 engine được ghi lại trong
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
@@ -301,7 +301,7 @@ và WebKit, cộng với unit test trên Node dùng `happy-dom`; xem `specs/` v�
 ## Size
 
 Số byte đã minify cho mỗi entry, đo bằng `pnpm size` (bao gồm gzip/brotli). Size chỉ được báo cáo,
-không bị chặn; release không bao giờ bị chặn vì size.
+không bắt buộc; release không bao giờ bị chặn vì size.
 
 | Entry | Minified | gzip | brotli |
 | --- | ---: | ---: | ---: |
