@@ -17,6 +17,7 @@ implementation and its tests: change it here first, then change the code. The te
 | D9 | Tab-trap visibility checks (P3: no layout loop on keydown) | 2026-11-24 | Query tabbable candidates with DOM/attribute checks only; then check real visibility from each end inward and stop at the first visible element. |
 | D16 | `outsidePress` predicate returns `false` | 2026-11-23 | Means "this press is not outside me": the walk stops at that layer and lower layers stay open. Returning `true` dismisses like the default. |
 | D17 | Rules for `"virtual"` modality | 2026-11-24 | Focus with no `keydown`/`pointerdown` in the same task is virtual. Focus moved by code inside an input handler keeps the input's modality. Known limit: focus moved after an `await` reads as virtual. |
+| D18 | Overlay version when it takes the engine as a peer | 2026-11-24 | The pilot ships as an overlay prerelease on `next` once the user publishes the engine; the final semver is chosen at that overlay release. The pilot branch itself is never published (D23). |
 | D22 | Focus already inside the container on `activate()` | 2026-11-24 | Leave it there and skip `initialFocus`. |
 | D13 | README languages | 2026-11-24 | English for `1.0.0-beta.1`; EN/VI/CN (with the `readme-system` skill) arrives with `1.0.0`. |
 | D14 | Browser support statement (Q5) | 2026-11-24 | Baseline "widely available"; documented in the README, verified by plan 10's Playwright matrix. |
