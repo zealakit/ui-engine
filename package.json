@@ -69,7 +69,7 @@
     "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source",
     "clean": "rm -rf dist coverage",
     "prepack": "pnpm build",
-    "test:e2e": "node scripts/build-parity-fixture.mjs && playwright test"
+    "test:e2e": "pnpm build && node scripts/build-parity-fixture.mjs && playwright test"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

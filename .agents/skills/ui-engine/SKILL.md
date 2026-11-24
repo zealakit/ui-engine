@@ -132,6 +132,17 @@ before implementing).
 - Public ids use the `zealakit-` prefix; the counter is page-global.
 - Files and folders are `kebab-case`.
 
+## Browser-only rules
+
+Real browsers are the only place these are proven (`pnpm test:e2e`, Chromium/Firefox/WebKit):
+
+- Tab wrapping in a focus trap and focus return (§5.2/§5.4), modality after real key/mouse input.
+- IME: Escape during composition does not dismiss (E2; Chromium uses CDP, other browsers a
+  synthetic `isComposing` event and say so in the title).
+- Scrollbar presses do not dismiss (E7; skipped where the platform has overlay scrollbars).
+- Cross-origin iframe focus-outside (E8).
+- Zero CSP/Trusted Types violations with a strict header (S2).
+
 ## Verification
 
 ```bash

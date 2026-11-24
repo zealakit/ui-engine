@@ -61,9 +61,13 @@ pnpm check:source
 pnpm check:publish # pack, then publint + attw (esm-only) on the tarball
 pnpm size          # per-entry size report; never blocks a release
 pnpm check        # build + typecheck + test + lint + format + package + source checks
+pnpm test:e2e     # Playwright: real-browser rules and the /position parity matrix
 pnpm changeset    # record a change (notes only, see D23)
 pnpm clean
 ```
+
+`pnpm test:e2e` needs browsers once per machine: `pnpm exec playwright install --with-deps`
+(CI runs this and the e2e job separately; the command is not part of `pnpm check`).
 
 `pnpm-workspace.yaml` is a pnpm 12 settings file only (it approves the esbuild dev-tool
 postinstall). It has no `packages` field and does not make this a monorepo.

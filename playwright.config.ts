@@ -4,8 +4,18 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   reporter: "list",
+  retries: process.env.CI ? 2 : 0,
   use: {
+    baseURL: "http://127.0.0.1:4173",
     viewport: { width: 1000, height: 700 },
+    screenshot: "only-on-failure",
+  },
+  // Serves e2e/fixtures on :4173 and a second origin on :4174 for the E8 iframe.
+  webServer: {
+    command: "node e2e/server.mjs",
+    port: 4173,
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

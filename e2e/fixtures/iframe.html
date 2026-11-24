@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>iframe fixture</title>
+    <link rel="stylesheet" href="/fixture.css" />
+    <script src="/security.js"></script>
+  </head>
+  <body>
+    <div id="panel" class="panel" tabindex="-1" hidden>layer with focus-outside</div>
+    <p class="frame-wrap">
+      <iframe
+        id="frame"
+        title="cross-origin"
+        src="http://127.0.0.1:4174/iframe-child.html"
+        width="240"
+        height="120"
+      ></iframe>
+    </p>
+    <script type="module" src="/iframe.js"></script>
+  </body>
+</html>

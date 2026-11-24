@@ -1,0 +1,37 @@
+body {
+  font:
+    14px system-ui,
+    sans-serif;
+  margin: 0;
+  padding: 16px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hidden {
+  display: none;
+}
+
+.panel {
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  width: 220px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #444;
+}
+
+.tall {
+  height: 3000px;
+}
+
+.spacer {
+  height: 80px;
+}
+
+.frame-wrap {
+  margin: 140px 0 0 20px;
+}
