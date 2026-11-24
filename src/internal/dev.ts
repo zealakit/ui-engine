@@ -12,8 +12,6 @@
  * removed too (Q6); keep both guards.
  */
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
-
 const warned = new Set<string>();
 
 let warnOnce: (key: string, message: () => string) => void = () => {};

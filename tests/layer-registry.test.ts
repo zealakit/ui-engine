@@ -355,3 +355,21 @@ test("[§4.5] release completes even when a subscriber throws", (t) => {
   assert.equal(getTopLayer(), null);
   stop();
 });
+
+test("[S3] a listeners record with non-function handlers is replaced", () => {
+  resetGlobalState();
+  const foreign = {
+    stack: [],
+    subscribers: new Set(),
+    listeners: { keydown: 1, pointerdown: null },
+  };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: ENGINE_VERSION },
+  });
+  store[stateKey("layers")] = foreign;
+
+  const state = getLayersState();
+  assert.notEqual(state, foreign);
+  assert.equal(state.listeners.keydown, null);
+  assert.equal(state.listeners.pointerdown, null);
+});

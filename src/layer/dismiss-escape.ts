@@ -1,4 +1,9 @@
-import { dispatchDismiss, getLayersState, pruneDisconnectedLayers } from "../internal/index.js";
+import {
+  dispatchDismiss,
+  getLayersState,
+  isImeComposing,
+  pruneDisconnectedLayers,
+} from "../internal/index.js";
 
 /**
  * Escape dismissal: at most one layer per press, top first (§4.3).
@@ -31,7 +36,7 @@ export function handleEscape(event: KeyboardEvent): void {
 
   // E2: never dismiss while an IME is composing (Vietnamese Telex, Japanese).
   // `keyCode` is deprecated but still the only reliable signal for some IMEs.
-  if (event.isComposing || event.keyCode === 229) {
+  if (isImeComposing(event)) {
     return;
   }
 

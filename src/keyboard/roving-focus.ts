@@ -2,8 +2,6 @@ import type { ElementSource } from "../types/index.js";
 import { devWarn, resolveElement } from "../internal/index.js";
 import { focusElement } from "../internal/focusable.js";
 
-declare const process: { env: { NODE_ENV?: string } };
-
 /** Which arrow keys move focus. */
 export type RovingOrientation = "horizontal" | "vertical" | "both";
 

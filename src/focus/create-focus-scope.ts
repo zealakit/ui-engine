@@ -20,8 +20,6 @@ import {
 } from "./focusable.js";
 import { syncFocusListeners } from "./sync-listeners.js";
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
-
 /**
  * Create a focus scope.
  *

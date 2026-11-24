@@ -143,3 +143,44 @@ test("[S3] state written by another same-protocol copy is reused", () => {
   );
   assert.equal(store[stateKey("ids")], shared);
 });
+
+test("[S3] a cross-realm warned-versions set is reused", () => {
+  reset("layers");
+  const warnedKey = Symbol.for("@zealakit/ui-engine/state-warned");
+  const pairs = new Set<string>();
+  const warnedLike = {
+    add: (pair: string) => pairs.add(pair),
+    has: (pair: string) => pairs.has(pair),
+    delete: (pair: string) => pairs.delete(pair),
+  };
+
+  const currentVersion: string = ENGINE_VERSION;
+  const otherVersion = currentVersion === "0.0.1" ? "0.0.2" : "0.0.1";
+  const older: { stack: string[] } = { stack: [] };
+  Object.defineProperty(older, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: otherVersion },
+  });
+  Object.defineProperty(older, warnedKey, { value: warnedLike });
+  store[stateKey("layers")] = older;
+
+  const originalWarn = console.warn;
+  const warnings: unknown[][] = [];
+  console.warn = (...args: unknown[]): void => {
+    warnings.push(args);
+  };
+  try {
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      older,
+    );
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      older,
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(warnings.length, 1);
+  assert.deepEqual([...pairs], [`${otherVersion} -> ${currentVersion}`]);
+});

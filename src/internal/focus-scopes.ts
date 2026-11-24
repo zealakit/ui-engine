@@ -321,7 +321,7 @@ function markInputInTask(state: FocusScopesState): void {
   state.hadInputInTask = true;
 
   if (state.tracking.resetTimer !== null) {
-    clearTimeout(state.tracking.resetTimer);
+    return;
   }
 
   state.tracking.resetTimer = setTimeout(() => {

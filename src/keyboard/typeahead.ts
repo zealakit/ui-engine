@@ -1,3 +1,5 @@
+import { isImeComposing } from "../internal/index.js";
+
 /**
  * Options for {@link createTypeahead}.
  */
@@ -103,7 +105,7 @@ export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
   };
 
   const handleKeyDown = (event: KeyboardEvent): boolean => {
-    if (destroyed || event.defaultPrevented || event.isComposing || event.keyCode === 229) {
+    if (destroyed || event.defaultPrevented || isImeComposing(event)) {
       return false;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) {

@@ -234,3 +234,28 @@ test("[§5.5] a throwing modality subscriber does not stop the next one", (t) =>
   stopThrowing();
   stopCounting();
 });
+
+test("[P1] several inputs in one task share one reset timer", (t) => {
+  const host = globalThis as unknown as {
+    setTimeout: typeof setTimeout;
+    clearTimeout: typeof clearTimeout;
+  };
+  const originalSetTimeout = host.setTimeout;
+  const originalClearTimeout = host.clearTimeout;
+  let scheduled = 0;
+  host.setTimeout = ((callback: () => void, ms?: number) => {
+    scheduled += 1;
+    return originalSetTimeout(callback, ms);
+  }) as unknown as typeof setTimeout;
+  t.after(() => {
+    host.setTimeout = originalSetTimeout;
+    host.clearTimeout = originalClearTimeout;
+  });
+
+  const stop = subscribeModality(() => {});
+  pressKey(document.body, { key: "ArrowDown" });
+  pressKey(document.body, { key: "ArrowDown" });
+
+  assert.equal(scheduled, 1);
+  stop();
+});

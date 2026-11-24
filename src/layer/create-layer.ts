@@ -10,8 +10,6 @@ import {
 } from "../internal/index.js";
 import { syncLayerListeners } from "./sync-listeners.js";
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
-
 /**
  * Register a layer on the page-wide stack.
  *

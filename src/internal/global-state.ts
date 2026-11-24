@@ -38,8 +38,6 @@ export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
 
 const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
-
 /**
  * Rejects a state object whose protocol metadata is valid but whose value has
  * the wrong shape (for example a foreign `ids` state with `next: "x"`).
@@ -176,8 +174,14 @@ function writeMeta(state: object): void {
 /** @param state A state object that passed `isStateObject`. */
 function readWarnedVersions(state: object): Set<string> {
   const existing = (state as Record<symbol, unknown>)[STATE_WARNED_KEY];
-  if (existing instanceof Set) {
-    return existing;
+  if (
+    typeof existing === "object" &&
+    existing !== null &&
+    typeof (existing as Set<string>).add === "function" &&
+    typeof (existing as Set<string>).has === "function" &&
+    typeof (existing as Set<string>).delete === "function"
+  ) {
+    return existing as Set<string>;
   }
 
   const warned = new Set<string>();

@@ -555,3 +555,27 @@ test("[E10] a disconnected top layer does not absorb the press", (t) => {
   assert.equal(warnings.warnings.length, 1);
   assert.match(warnings.warnings[0] ?? "", /without release/);
 });
+
+test("[P3] an outside press resolves a layer's region sources once", () => {
+  const panel = makeElement();
+  const extra = makeElement();
+  const outside = makeElement();
+  let resolutions = 0;
+
+  const layer = createLayer({
+    element: panel,
+    inside: [
+      () => {
+        resolutions += 1;
+        return extra;
+      },
+    ],
+    onDismiss: () => {},
+  });
+  resolutions = 0;
+
+  pressPointer(outside);
+  assert.equal(resolutions, 1);
+
+  layer.release();
+});

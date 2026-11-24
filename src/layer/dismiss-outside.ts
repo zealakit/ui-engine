@@ -50,19 +50,22 @@ export function handleOutsidePress(event: PointerEvent): void {
       continue;
     }
 
-    const inside =
-      path.length > 0
-        ? isInsideLayer(record, path, state)
-        : isInsideLayerTarget(record, target, state);
-    if (inside) {
-      return;
-    }
+    // Resolve the region once per layer per event (P3).
+    const regions = getRegionElements(record, state);
 
     // A layer whose element and `inside` sources all resolve to null has no
     // region yet (not mounted). It is skipped rather than treated as "outside"
     // for every press, which would dismiss it before it can appear (D5).
-    if (getRegionElements(record, state).length === 0) {
+    if (regions.length === 0) {
       continue;
+    }
+
+    const inside =
+      path.length > 0
+        ? isInsideLayer(record, path, state, regions)
+        : isInsideLayerTarget(record, target, state, regions);
+    if (inside) {
+      return;
     }
 
     const outsidePress = record.options.dismiss.outsidePress;

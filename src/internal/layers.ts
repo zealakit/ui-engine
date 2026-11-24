@@ -9,7 +9,6 @@ import type {
 } from "../types/index.js";
 import { devWarn } from "./dev.js";
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
 import { reportLayerError } from "./report.js";
@@ -116,7 +115,15 @@ function isLayersState(state: LayersState): boolean {
     return false;
   }
 
-  return "keydown" in listeners && "pointerdown" in listeners;
+  if (!("keydown" in listeners) || !("pointerdown" in listeners)) {
+    return false;
+  }
+  const keydown = (listeners as { keydown: unknown }).keydown;
+  const pointerdown = (listeners as { pointerdown: unknown }).pointerdown;
+  return (
+    (keydown === null || typeof keydown === "function") &&
+    (pointerdown === null || typeof pointerdown === "function")
+  );
 }
 
 /**
@@ -194,13 +201,17 @@ export function findRecord(state: LayersState, handle: LayerHandle): LayerRecord
  */
 export function descendantsDeepestFirst(state: LayersState, record: LayerRecord): LayerRecord[] {
   const matches: { record: LayerRecord; distance: number; index: number }[] = [];
+  const recordsByHandle = new Map<LayerHandle, LayerRecord>();
+  for (const candidate of state.stack) {
+    recordsByHandle.set(candidate.handle, candidate);
+  }
 
   for (const [index, candidate] of state.stack.entries()) {
     if (candidate.released || candidate === record) {
       continue;
     }
 
-    const distance = distanceFromAncestor(state, candidate, record.handle);
+    const distance = distanceFromAncestor(recordsByHandle, candidate, record.handle);
     if (distance !== null) {
       matches.push({ record: candidate, distance, index });
     }
@@ -211,7 +222,7 @@ export function descendantsDeepestFirst(state: LayersState, record: LayerRecord)
 }
 
 function distanceFromAncestor(
-  state: LayersState,
+  recordsByHandle: ReadonlyMap<LayerHandle, LayerRecord>,
   record: LayerRecord,
   ancestor: LayerHandle,
 ): number | null {
@@ -228,7 +239,7 @@ function distanceFromAncestor(
       return null;
     }
     seen.add(current);
-    const parentRecord = findRecord(state, current);
+    const parentRecord = recordsByHandle.get(current) ?? null;
     current = parentRecord === null ? null : parentRecord.options.parent;
   }
 
@@ -431,15 +442,27 @@ export function isInsideLayer(
   record: LayerRecord,
   path: readonly EventTarget[],
   state: LayersState,
+  regions: readonly Element[] = getRegionElements(record, state),
 ): boolean {
-  const regions = getRegionElements(record, state);
   return regions.some((element) => pathContainsElement(path, element));
 }
 
+/**
+ * Whether a target node is inside a layer's region (D6).
+ *
+ * Prefer the composed-path variant during events; this one serves callers that
+ * only have a target node (focus-outside checks).
+ *
+ * @param record The layer to test.
+ * @param target The event target (or focused node).
+ * @param state The registry the layer belongs to.
+ * @param regions Precomputed region elements, to avoid resolving twice.
+ */
 export function isInsideLayerTarget(
   record: LayerRecord,
   target: EventTarget | null,
   state: LayersState,
+  regions: readonly Element[] = getRegionElements(record, state),
 ): boolean {
   if (target === null) {
     return false;
@@ -450,5 +473,5 @@ export function isInsideLayerTarget(
     return false;
   }
 
-  return getRegionElements(record, state).some((element) => element.contains(node));
+  return regions.some((element) => element.contains(node));
 }

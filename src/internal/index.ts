@@ -27,6 +27,7 @@ export {
 } from "./focusable.js";
 export { getComposedPath, isPrimaryPointer, pathContainsElement } from "./pointer.js";
 export { devWarn } from "./dev.js";
+export { isImeComposing } from "./ime.js";
 export { reportLayerError } from "./report.js";
 export {
   DEFAULT_CLEAR_AFTER_MS,
