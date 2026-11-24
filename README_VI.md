@@ -218,14 +218,13 @@ chặn menu của trình duyệt.
 ```ts
 import { createRovingFocus, createTypeahead } from "@zealakit/ui-engine/keyboard";
 
-const roving = createRovingFocus({
-  container: menu,
-  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
-});
+const getItems = () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+const roving = createRovingFocus({ container: menu, items: getItems });
 
 const typeahead = createTypeahead({
-  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
-  getActiveIndex: () => items.indexOf(document.activeElement as HTMLElement),
+  items: getItems,
+  getActiveIndex: () => getItems().indexOf(document.activeElement as HTMLElement),
   onMatch: (item) => item.focus(),
 });
 
