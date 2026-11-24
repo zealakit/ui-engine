@@ -7,6 +7,12 @@ Zero runtime dependencies, no framework runtime, no styling.
 Status: **`1.0.0-beta.1`, not yet on npm — the API may change until `1.0.0`.** The technical spec
 and the decisions taken while implementing it live in [`specs/`](specs/).
 
+## API reference
+
+Generated from the public entries and committed under [`docs/api/root/index.md`](docs/api/root/index.md)
+(with `pointer/`, `keyboard/`, and `position/` next to it). Every public export carries TSDoc; the
+API report files in `etc/` are reviewed in pull requests.
+
 ## Install
 
 In an app, install the engine once next to the Zealakit packages it powers:

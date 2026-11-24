@@ -160,6 +160,18 @@ pnpm check
   `pnpm size` prints per-entry bytes; size never blocks a release.
 - `tests/tree-shake.test.ts` proves a one-export import keeps the other modules out.
 
+## API lock and quality gates
+
+- `pnpm api:check` runs API Extractor for the root and each subpath; reports live in `etc/` and are
+  committed. An intended API change needs `pnpm api:update`, `pnpm api:docs`, and a changeset
+  (`check:api-changeset` enforces the changeset on PRs).
+- `docs/api/` is generated Markdown (D21) — never hand-edit it.
+- `knip` (`check:unused`) fails on unused files, exports, and dependencies. Keep internal barrels
+  trimmed rather than suppressing.
+- `check:spec` parses the spec and fails when a decided E/§ rule has no test with its code.
+- `test:coverage` gates kernel lines at the D24 threshold; subpaths are excluded because e2e/parity
+  covers them.
+
 ## Subpaths
 
 - A subpath is public only through `package.json` `exports` (`types` then `import`), with its own

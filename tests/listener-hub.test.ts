@@ -108,7 +108,7 @@ test("[P1] the hub detaches after the last unsubscribe", (t) => {
   assert.equal(calls, 1);
 });
 
-test("[P2] one keydown and one pointerdown listener serve every subscriber", (t) => {
+test("[§3.5] [P2] one keydown and one pointerdown listener serve every subscriber", (t) => {
   const spy = watchDocumentListeners();
   t.after(spy.restore);
 

@@ -94,7 +94,7 @@ test("[S3] valid metadata with the wrong shape is replaced by the validator", ()
   assert.equal(store[stateKey("focus-scopes")], state);
 });
 
-test("[E14] two versions on the same protocol warn once in dev", () => {
+test("[§3.6] [E14] two versions on the same protocol warn once in dev", () => {
   reset("layers");
 
   const currentVersion: string = ENGINE_VERSION;

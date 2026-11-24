@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/*.mjs", "e2e/fixtures/**/*.js"],
+  "project": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.ts", "e2e/**/*.ts", "e2e/**/*.js"],
+  "ignoreExportsUsedInFile": true,
+  "ignore": ["dist/**", "docs/**", "etc/**", "temp/**", "coverage/**"],
+  "ignoreDependencies": [
+    "@microsoft/api-extractor",
+    "@microsoft/api-documenter",
+    "@arethetypeswrong/cli",
+    "publint"
+  ]
+}

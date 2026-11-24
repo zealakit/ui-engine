@@ -184,13 +184,6 @@ export function findRecord(state: LayersState, handle: LayerHandle): LayerRecord
   return null;
 }
 
-/** Direct children of a record that are still registered. */
-export function childrenOf(state: LayersState, record: LayerRecord): LayerRecord[] {
-  return state.stack.filter(
-    (candidate) => !candidate.released && candidate.options.parent === record.handle,
-  );
-}
-
 /**
  * Descendants of a record, deepest first (§4.6).
  *
@@ -462,14 +455,6 @@ export function isInsideLayer(
   return regions.some((element) => pathContainsElement(path, element));
 }
 
-/**
- * Node-based variant of {@link isInsideLayer}, for callers that have a target
- * rather than a composed path (focus-outside in plan 02).
- *
- * @param record The layer to test.
- * @param target The node to test, usually a focus target.
- * @param state The registry the layer belongs to.
- */
 export function isInsideLayerTarget(
   record: LayerRecord,
   target: EventTarget | null,

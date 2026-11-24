@@ -34,6 +34,23 @@ jobs:
       - run: pnpm check
       - run: pnpm check:publish
       - run: pnpm size
+      - run: pnpm api:check
+      - run: pnpm api:docs:check
+      - if: matrix.node == '24'
+        run: pnpm test:coverage
+
+  api-changeset:
+    name: API changeset guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require a changeset when etc/ changes
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/check-api-changeset.mjs
 
   e2e:
     name: e2e (chromium, firefox, webkit)

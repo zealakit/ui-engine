@@ -39,7 +39,6 @@ export type { AnnouncerPendingSlot, AnnouncerRegions, AnnouncerState } from "./a
 export { createScrollLockState, getScrollLockState } from "./scroll-lock.js";
 export type { SavedProperty, SavedScrollLockStyles, ScrollLockState } from "./scroll-lock.js";
 export {
-  childrenOf,
   createLayersState,
   descendantsDeepestFirst,
   dispatchDismiss,

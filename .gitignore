@@ -29,3 +29,6 @@ test-results/
 
 # Generated e2e engine copies
 e2e/fixtures/copies/
+
+# API Extractor scratch
+temp/

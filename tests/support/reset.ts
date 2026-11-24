@@ -84,16 +84,6 @@ function detachFocusScopeListeners(): void {
   }
 }
 
-/**
- * Reset the page-global id counter.
- *
- * Kept separate from {@link resetGlobalState} so dev-warning keys stay unique
- * across tests; id-focused tests call this themselves.
- */
-export function resetIds(): void {
-  delete store[stateKey("ids")];
-}
-
 function detachLayerListeners(): void {
   const state = store[stateKey("layers")] as LayersLike | undefined;
   const listeners = state?.listeners;

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -7,6 +9,39 @@ const globalStateEntry = fileURLToPath(
   new URL("../dist/internal/global-state.js", import.meta.url),
 );
 const publicEntry = fileURLToPath(new URL("../dist/index.js", import.meta.url));
+const root = fileURLToPath(new URL("..", import.meta.url));
+
+const publicEntries = [
+  publicEntry,
+  fileURLToPath(new URL("../dist/pointer/index.js", import.meta.url)),
+  fileURLToPath(new URL("../dist/keyboard/index.js", import.meta.url)),
+  fileURLToPath(new URL("../dist/position/index.js", import.meta.url)),
+];
+
+function collectDevWarnings(): string[] {
+  const warnings = new Set<string>();
+  const walk = (directory: string): void => {
+    for (const name of readdirSync(directory)) {
+      const path = join(directory, name);
+      if (statSync(path).isDirectory()) {
+        walk(path);
+        continue;
+      }
+      if (!path.endsWith(".ts")) {
+        continue;
+      }
+      const source = readFileSync(path, "utf8");
+      for (const match of source.matchAll(/devWarn\(\s*(?:`([^`$]+)|"([^"]+)"|'([^']+)')/g)) {
+        const message = match[1] ?? match[2] ?? match[3];
+        if (message) {
+          warnings.add(message);
+        }
+      }
+    }
+  };
+  walk(join(root, "src"));
+  return [...warnings];
+}
 
 async function bundleFor(
   entryPoint: string,
@@ -39,24 +74,16 @@ test("[Q6] production bundles drop the version-mismatch warning", async () => {
   assert.ok(development.includes("Two engine versions share protocol"));
 });
 
-test("[Q6] the public entry ships no dev warning strings in production", async () => {
-  const warnings = [
-    "Two engine versions share protocol",
-    "was removed from the DOM without release",
-    'ignored "parent-dismissed"',
-    "update() was called on released layer",
-    "could not resolve its container",
-    "has no tabbable element and its container is not focusable",
-  ];
+test("[Q6] every public entry drops all dev warnings in production", async () => {
+  const warnings = collectDevWarnings();
+  assert.ok(warnings.length > 0, "no devWarn call sites found");
 
-  const production = await bundleFor(publicEntry, "production");
-
-  assert.ok(production.includes("createLayer"));
-  assert.ok(production.includes("createFocusScope"));
-  assert.ok(production.includes("createScrollLock"));
-  assert.equal(production.includes("console.warn"), false);
-  for (const warning of warnings) {
-    assert.equal(production.includes(warning), false, `production kept: ${warning}`);
+  for (const entry of publicEntries) {
+    const production = await bundleFor(entry, "production");
+    assert.equal(production.includes("console.warn"), false, `${entry} kept console.warn`);
+    for (const warning of warnings) {
+      assert.equal(production.includes(warning), false, `${entry} production kept: ${warning}`);
+    }
   }
 
   const development = await bundleFor(publicEntry, "development");
