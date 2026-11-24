@@ -1,0 +1,318 @@
+# @zealakit/ui-engine
+
+[English](https://github.com/zealakit/ui-engine/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/README_VI.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/README_CN.md)
+
+Kernel không phụ thuộc framework, được các gói Zealakit UI dùng chung: một runtime duy nhất cho
+cả trang, điều phối layer dismissal, focus scope, scroll lock và id cho mọi bản sao engine trên
+trang. Không có runtime dependency, không có framework runtime, không có styling.
+
+Trạng thái: **`1.0.0-beta.1`, chưa có trên npm — API có thể thay đổi cho đến `1.0.0`.** Đặc tả kỹ
+thuật và các quyết định trong quá trình triển khai nằm trong
+[`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
+
+> **Note**
+> `@zealakit/ui-engine` là kernel và bộ tiện ích không phụ thuộc framework để xây dựng overlay, menu và các UI phân lớp khác. Đây không phải thư viện component: gói không có component, CSS hay adapter framework nào. Chỉ cần cài một lần cho mỗi trang; các gói Zealakit dùng nó như peer dependency.
+
+## API reference
+
+Được sinh từ các entry công khai và commit dưới
+[`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
+(với `pointer/`, `keyboard/`, và `position/` bên cạnh). Mọi export công khai đều có TSDoc; các
+file API report trong `etc/` được review trong pull request. Hợp đồng toàn trang giữa các bản sao
+engine được ghi lại trong
+[`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
+
+## Install
+
+Trong ứng dụng, cài engine một lần cạnh các gói Zealakit mà nó hỗ trợ:
+
+```bash
+npm install @zealakit/ui-engine @zealakit/overlay-react
+```
+
+Trong một gói dùng engine, khai báo nó là peer **và** dev dependency, không bao giờ là dependency
+thường:
+
+```json
+{
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1" }
+}
+```
+
+Ứng dụng sở hữu bản cài duy nhất. Không gói nào được đưa engine vào `dependencies` hoặc bundle nó
+vào `dist` của mình.
+
+**Thử trước khi có trên npm:** trỏ consumer vào thư mục này bằng `"@zealakit/ui-engine":
+"link:../ui-engine"`, hoặc build tarball với `pnpm pack` rồi cài file `.tgz` đó. Giữ tối đa một
+bản cài; xem phần tiếp theo.
+
+## One engine per page
+
+State toàn trang nằm trên `globalThis` dưới các key `Symbol.for` có version, không nằm trong biến
+module. Vì vậy hai bản sao engine (cài trùng, hai micro-frontend) dùng chung một layer stack, một
+focus stack, một scroll-lock count và một id counter.
+
+`v1` trong mỗi key là version **protocol**. Các bản sao dùng chung protocol cũng dùng chung state;
+shape của state chỉ thêm field tùy chọn. Protocol chỉ tăng version khi có major mới của engine, và
+khi đó bản cũ và bản mới không còn thấy nhau. Nếu hai version engine dùng chung `v1`, engine cảnh
+báo một lần trong development để dễ phát hiện bản cài bị trộn.
+
+## Trust model
+
+State toàn trang dưới `Symbol.for("@zealakit/ui-engine/v1/...")` có thể bị mọi script cùng origin
+ghi vào. Các validator bảo vệ engine khỏi shape thiếu hoặc sai — kể cả state do bản sao khác hoặc
+version cũ ghi — chứ không chống lại code độc hại. Vì vậy protocol giả định code cùng origin là
+đáng tin cậy; không chạy script không tin cậy trên cùng origin.
+
+## API overview
+
+Mọi thứ bên dưới được export từ package root, với TSDoc và ví dụ trong phần khai báo type.
+
+```ts
+import {
+  announce,
+  clearAnnouncements,
+  createFocusScope,
+  createId,
+  createLayer,
+  createScrollLock,
+  focusElement,
+  getFocusableElements,
+  getModality,
+  getTopLayer,
+  isFocusable,
+  subscribeLayers,
+  subscribeModality,
+} from "@zealakit/ui-engine";
+```
+
+### Layer stack
+
+Mọi bề mặt nổi — popover, menu, dialog, một ô grid đang được edit — đều đăng ký một layer trên
+một stack duy nhất của cả trang. Chỉ stack quyết định Escape và outside press đóng gì, nên component
+không bao giờ tự gắn document listener.
+
+```ts
+const layer = createLayer({
+  element: () => panel,       // resolved lazily; the panel may mount later
+  inside: [trigger],          // the trigger counts as "inside" (E4)
+  parent: parentMenuLayer,    // logical parent, also when portaled (E12)
+  onDismiss: (reason, event) => {
+    closePanel(reason);
+    layer.release();
+  },
+});
+
+// on unmount, close, or cleanup
+layer.release();
+```
+
+`onDismiss` là tín hiệu duy nhất: engine không bao giờ tự đóng layer thay bạn (§4 rule 5). Escape
+đóng tối đa một layer mỗi lần nhấn; một outside press có thể đóng nhiều layer, dừng ở layer dưới con
+trỏ hoặc ở layer modal.
+
+Tùy chọn dismissal và công thức cho overlay song song (không modal):
+
+| Tùy chọn | Mặc định | Overlay song song |
+| --- | --- | --- |
+| `modal` | `false` (dialog truyền `true`) | `false` |
+| Background inert | việc của overlay, theo `modal` | không áp dụng |
+| `trap` trên focus scope được liên kết | `false`; dialog bật nó | `false` |
+| `dismiss.outsidePress` | `true` | `false` |
+| `dismiss.escapeKey` | `true` | `"ignore"` (hoặc `true` để đóng bằng Escape) |
+| `dismiss.focusOutside` | `false` | `false` |
+
+Ba quy tắc giữ cho overlay song song không phá layer khác: `escapeKey: false` nuốt Escape (E1)
+trong khi `"ignore"` chuyển nó xuống dưới (E15); `outsidePress: false` bị bỏ qua, không phải điểm
+dừng (E16); một modal mở phía trên overlay song song sẽ khóa overlay đó (E17).
+
+### Focus scope
+
+Focus scope đưa focus vào khi activate, tùy chọn trap Tab, và trả focus khi deactivate.
+
+```ts
+const unlock = createScrollLock();
+
+const scope = createFocusScope({
+  container: dialog,
+  trap: true,
+  initialFocus: "first",
+  returnFocus: true,
+});
+
+scope.activate();   // pauses the scope below and focuses the first tabbable element
+// ...
+scope.deactivate(); // resumes the scope below and returns focus (E9 fallbacks)
+unlock();
+```
+
+Việc trả focus bị bỏ qua khi người dùng đã di chuyển ra ngoài scope (§5 rule 3). `getModality()`
+báo loại input gần nhất (`"keyboard"`, `"pointer"`, `"virtual"`) để style focus ring;
+`subscribeModality` theo dõi thay đổi.
+
+### Scroll lock
+
+```ts
+const unlock = createScrollLock();
+unlock(); // idempotent; the page unlocks when the last lock is released
+```
+
+Đếm reference trên toàn trang và trên mọi bản sao engine: lock đầu tiên ẩn overflow trên
+`documentElement` và bù scrollbar, unlock cuối cùng khôi phục đúng `overflow` và `padding-right`
+inline trước đó (kể cả `!important`).
+
+### Ids
+
+```ts
+input.id = createId("field");   // "zealakit-field-1", page-unique
+```
+
+### Announcements
+
+```ts
+import { announce, clearAnnouncements } from "@zealakit/ui-engine";
+
+announce("Settings saved");
+announce("Upload failed", { politeness: "assertive", clearAfterMs: 10000 });
+
+clearAnnouncements(); // both regions, no timers left behind
+```
+
+Một cặp live region ẩn trực quan được tạo lazy cho toàn trang và dùng chung cho mọi bản sao engine.
+Message chỉ được ghi bằng `textContent` (markup không bao giờ được diễn giải), một message giống hệt
+được xóa và ghi lại ở frame tiếp theo để được đọc lại, và region tự xóa sau 7 giây mặc định (D10).
+`announce` không bao giờ di chuyển focus; dùng component thật cho nội dung tương tác. Hạn chế đã
+biết: một số screen reader bỏ qua live region được render ngoài dialog `aria-modal` (kiểm tra thủ
+công trong browser test plan).
+
+### Pointer utilities (`/pointer`)
+
+```ts
+import {
+  createLongPress,
+  isPointerInside,
+  isPrimaryPointer,
+  onContextMenu,
+} from "@zealakit/ui-engine/pointer";
+
+const stopPress = createLongPress(cell, {
+  onLongPress: (event) => openMenuAt(event.clientX, event.clientY),
+});
+
+const stopMenu = onContextMenu(grid, ({ clientX, clientY, pointerType }) => {
+  openMenu({ x: clientX, y: clientY, source: pointerType });
+});
+
+stopPress();
+stopMenu();
+```
+
+`/pointer` là stateless: nó thêm listener cho từng element và trả về cleanup. Long press mặc định
+là 500 ms và 10 px di chuyển, chỉ cho touch và pen. `onContextMenu` chuẩn hóa chuột phải, phím
+ContextMenu / Shift+F10 của bàn phím (giữa element), và long press bằng touch (iOS Safari), đồng thời
+chặn menu của trình duyệt.
+
+### Keyboard utilities (`/keyboard`)
+
+```ts
+import { createRovingFocus, createTypeahead } from "@zealakit/ui-engine/keyboard";
+
+const roving = createRovingFocus({
+  container: menu,
+  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
+});
+
+const typeahead = createTypeahead({
+  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
+  getActiveIndex: () => items.indexOf(document.activeElement as HTMLElement),
+  onMatch: (item) => item.focus(),
+});
+
+menu.addEventListener("keydown", (event) => {
+  if (typeahead.handleKeyDown(event)) event.preventDefault();
+});
+```
+
+`createRovingFocus` giữ đúng một item có thể tab, di chuyển focus bằng phím mũi tên (theo
+orientation và RTL), wrap, hỗ trợ Home/End, và bỏ qua item bị disabled. `createTypeahead` là bộ đệm
+type-to-find 500 ms, không gắn listener nào (bạn truyền từng `keydown` cho nó), bắt đầu sau item
+đang active và wrap, xoay vòng ký tự lặp lại, và so khớp không phân biệt hoa/thường và dấu, kể cả
+tiếng Việt `đ` (`"dau"` tìm thấy `"Đậu"`). Space tiếp tục query nhưng không bao giờ bắt đầu query.
+
+### Positioning (`/position`)
+
+```ts
+import { autoUpdate, computePosition } from "@zealakit/ui-engine/position";
+
+const update = () => {
+  const { x, y, placement } = computePosition(trigger, panel, {
+    placement: "bottom-start",
+    offset: 8,
+    flip: true,
+    shift: true,
+  });
+  panel.style.transform = `translate(${x}px, ${y}px)`;
+  panel.dataset.side = placement.split("-")[0];
+};
+
+const stop = autoUpdate(trigger, panel, update);
+stop();
+```
+
+`computePosition` là synchronous (D19) và trả về `x`, `y`, `placement` cuối cùng, `strategy`,
+`rects` đã đo, và `shift` đã áp dụng. Placement là 12 giá trị của floating-ui với alignment nhận
+biết RTL; tùy chọn gồm `offset` (`number | { mainAxis, crossAxis, alignmentAxis }`), `flip`,
+`shift`, `padding`, `boundary`, và `strategy`. Nó không có middleware array:
+
+| `@floating-ui/dom` | `@zealakit/ui-engine/position` |
+| --- | --- |
+| `computePosition(ref, el, { middleware: [offset(8), flip(), shift()] })` | `computePosition(ref, el, { offset: 8, flip: true, shift: true })` |
+| `autoUpdate(ref, el, update)` | `autoUpdate(ref, el, update)` |
+| `middlewareData.arrow` / custom arrow middleware | compute from `result.rects` and `result.shift` (D11) |
+
+`autoUpdate` sở hữu listener và observer cho từng instance (D20), gộp update thành một lần mỗi frame,
+và dọn sạch mọi thứ trong cleanup. Parity harness của engine so sánh nó với `@floating-ui/dom` trên
+Chromium, Firefox, và WebKit.
+
+## Server rendering
+
+Import package không có side effect: không có `window`, `document`, listener hay timer nào bị chạm
+cho đến khi một API được gọi. State của trang được tạo lazy và không giữ tham chiếu DOM khi rảnh.
+
+`createId` dùng một counter toàn trang và **không** hứa trả cùng giá trị trên server và client. Khi
+SSR, dùng cơ chế của framework (ví dụ `useId` của React) cho markup và chỉ dùng `createId` cho code
+client-only hoặc vanilla.
+
+## Browser support
+
+Baseline "widely available". Ma trận release chạy test trên trình duyệt thật với Chromium, Firefox,
+và WebKit, cộng với unit test trên Node dùng `happy-dom`; xem `specs/` và các workflow CI.
+
+## Security
+
+- Không có `innerHTML`, `outerHTML`, hay `insertAdjacentHTML`; nội dung được ghi qua node và
+  `textContent`.
+- Không có `eval`, `new Function`, hay phần tử `<style>` được inject, và không có
+  `setAttribute("style")`. Style được ghi qua CSSOM (`element.style.setProperty`), nên CSP nghiêm
+  ngặt không cần `unsafe-inline`, và Trusted Types không bị ảnh hưởng.
+- Không có gì nhạy cảm được lưu trên `globalThis`: mọi script trên trang có thể đọc các key
+  `Symbol.for`.
+
+## Size
+
+Số byte đã minify cho mỗi entry, đo bằng `pnpm size` (bao gồm gzip/brotli). Size chỉ được báo cáo,
+không bị chặn; release không bao giờ bị chặn vì size.
+
+| Entry | Minified | gzip | brotli |
+| --- | ---: | ---: | ---: |
+| `createId` | 878 | 497 | 433 |
+| `createLayer` | 7,419 | 2,748 | 2,481 |
+| `createFocusScope` | 12,575 | 4,154 | 3,746 |
+| `createScrollLock` | 2,183 | 966 | 851 |
+| `announce` | 2,568 | 1,115 | 991 |
+| full root entry | 20,316 | 6,488 | 5,845 |
+
+## License
+
+MIT
