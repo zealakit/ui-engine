@@ -304,3 +304,54 @@ test("[D2] a throwing onDismiss is reported, not propagated", () => {
   assert.equal(errors.length, 1);
   assert.equal((errors[0] as Error).message, "boom");
 });
+
+function captureReportedErrors(t: { after: (fn: () => void) => void }): unknown[] {
+  const host = globalThis as unknown as { reportError?: (error: unknown) => void };
+  const original = host.reportError;
+  const errors: unknown[] = [];
+  host.reportError = (error) => {
+    errors.push(error);
+  };
+  t.after(() => {
+    if (original === undefined) {
+      Reflect.deleteProperty(host, "reportError");
+    } else {
+      host.reportError = original;
+    }
+  });
+  return errors;
+}
+
+test("[§4.5] a throwing subscriber does not stop the next subscriber", (t) => {
+  captureReportedErrors(t);
+  const seen: number[] = [];
+  const stopThrowing = subscribeLayers(() => {
+    throw new Error("subscriber failed");
+  });
+  const stopCounting = subscribeLayers((layers) => {
+    seen.push(layers.length);
+  });
+
+  const layer = createLayer({ element: makeElement(), onDismiss: () => {} });
+  assert.deepEqual(seen, [1]);
+
+  layer.release();
+  assert.deepEqual(seen, [1, 0]);
+
+  stopThrowing();
+  stopCounting();
+});
+
+test("[§4.5] release completes even when a subscriber throws", (t) => {
+  captureReportedErrors(t);
+  const stop = subscribeLayers(() => {
+    throw new Error("subscriber failed");
+  });
+
+  const layer = createLayer({ element: makeElement(), onDismiss: () => {} });
+  layer.release();
+
+  assert.equal(layer.isTopmost(), false);
+  assert.equal(getTopLayer(), null);
+  stop();
+});

@@ -1,5 +1,6 @@
 import type { Cleanup } from "../types/index.js";
 import { getGlobalState } from "./global-state.js";
+import { reportLayerError } from "./report.js";
 
 /**
  * Options for a listener-hub subscription.
@@ -162,7 +163,15 @@ function sync(documentRef: Document, type: ListenerType, hub: ListenerHub): void
 
   const listener: Listener = (event) => {
     for (const subscription of [...hub.subscriptions]) {
-      subscription.handler(event);
+      // A handler may unsubscribe itself or another handler during dispatch.
+      if (!hub.subscriptions.has(subscription)) {
+        continue;
+      }
+      try {
+        subscription.handler(event);
+      } catch (error) {
+        reportLayerError(error);
+      }
     }
   };
 

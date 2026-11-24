@@ -12,6 +12,7 @@ import { devWarn } from "./dev.js";
 declare const process: { env: Record<string, string | undefined> } | undefined;
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
+import { reportLayerError } from "./report.js";
 import { pathContainsElement } from "./pointer.js";
 
 /**
@@ -244,7 +245,11 @@ function distanceFromAncestor(
 export function notifyLayerSubscribers(state: LayersState): void {
   const snapshot = Object.freeze(state.stack.map((record) => record.handle));
   for (const subscriber of [...state.subscribers]) {
-    subscriber(snapshot);
+    try {
+      subscriber(snapshot);
+    } catch (error) {
+      reportLayerError(error);
+    }
   }
 }
 
@@ -269,30 +274,6 @@ export function dispatchDismiss(record: LayerRecord, reason: DismissReason, even
   } catch (error) {
     reportLayerError(error);
   }
-}
-
-type ReportErrorHost = {
-  reportError?: (error: unknown) => void;
-};
-
-/**
- * Report an error thrown by application code so the engine keeps running.
- *
- * `globalThis.reportError` is the browser's own channel; without it the error is
- * rethrown on a later task so it still reaches the console and `error` handlers.
- *
- * @param error The caught value.
- */
-export function reportLayerError(error: unknown): void {
-  const host = globalThis as unknown as ReportErrorHost;
-  if (typeof host.reportError === "function") {
-    host.reportError(error);
-    return;
-  }
-
-  setTimeout(() => {
-    throw error;
-  });
 }
 
 /**

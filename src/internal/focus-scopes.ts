@@ -8,6 +8,7 @@ import type {
   Modality,
 } from "../types/index.js";
 import { getGlobalState } from "./global-state.js";
+import { reportLayerError } from "./report.js";
 import { addFocusInListener, addKeydownListener, addPointerdownListener } from "./listener-hub.js";
 
 /**
@@ -215,7 +216,11 @@ export function setModality(state: FocusScopesState, modality: Modality): void {
 
   state.modality = modality;
   for (const subscriber of [...state.modalitySubscribers]) {
-    subscriber(modality);
+    try {
+      subscriber(modality);
+    } catch (error) {
+      reportLayerError(error);
+    }
   }
 }
 

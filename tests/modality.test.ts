@@ -203,3 +203,34 @@ test("[S3] a wrong-shaped focus-scopes global is replaced", () => {
 
   stop();
 });
+
+test("[§5.5] a throwing modality subscriber does not stop the next one", (t) => {
+  const host = globalThis as unknown as { reportError?: (error: unknown) => void };
+  const original = host.reportError;
+  const errors: unknown[] = [];
+  host.reportError = (error) => {
+    errors.push(error);
+  };
+  t.after(() => {
+    if (original === undefined) {
+      Reflect.deleteProperty(host, "reportError");
+    } else {
+      host.reportError = original;
+    }
+  });
+
+  const seen: string[] = [];
+  const stopThrowing = subscribeModality(() => {
+    throw new Error("subscriber failed");
+  });
+  const stopCounting = subscribeModality((modality) => {
+    seen.push(modality);
+  });
+
+  pressPointer(document);
+  assert.deepEqual(seen, ["pointer"]);
+  assert.equal(errors.length, 1);
+
+  stopThrowing();
+  stopCounting();
+});

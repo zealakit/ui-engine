@@ -336,3 +336,61 @@ test("[§3.2] a listeners entry from an older copy gains focus hubs in place", (
   stopKeydown();
   stopFocusIn();
 });
+
+function captureReportedErrors(t: { after: (fn: () => void) => void }): unknown[] {
+  const host = globalThis as unknown as { reportError?: (error: unknown) => void };
+  const original = host.reportError;
+  const errors: unknown[] = [];
+  host.reportError = (error) => {
+    errors.push(error);
+  };
+  t.after(() => {
+    if (original === undefined) {
+      Reflect.deleteProperty(host, "reportError");
+    } else {
+      host.reportError = original;
+    }
+  });
+  return errors;
+}
+
+test("[P1] a throwing hub handler does not stop the other handlers", (t) => {
+  const errors = captureReportedErrors(t);
+  const order: string[] = [];
+  const stops = [
+    addKeydownListener(() => {
+      order.push("first");
+    }),
+    addKeydownListener(() => {
+      throw new Error("boom");
+    }),
+    addKeydownListener(() => {
+      order.push("third");
+    }),
+  ];
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown"));
+
+  assert.deepEqual(order, ["first", "third"]);
+  assert.equal(errors.length, 1);
+  for (const stop of stops) {
+    stop();
+  }
+});
+
+test("[P1] a subscription removed during dispatch is not called", () => {
+  let removedCalls = 0;
+  let stopSecond = () => {};
+  const stopFirst = addKeydownListener(() => {
+    stopSecond();
+  });
+  stopSecond = addKeydownListener(() => {
+    removedCalls += 1;
+  });
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown"));
+
+  assert.equal(removedCalls, 0);
+  stopFirst();
+  stopSecond();
+});
