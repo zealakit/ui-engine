@@ -39,10 +39,12 @@ function sameRect(left: DOMRect, right: DOMRect): boolean {
  * A no-op cleanup is returned without a `window` (SSR). Cleanup is idempotent
  * and removes every listener/observer and cancels the pending frame (P1/P4).
  *
- * Scroll is watched with one capture listener on `window`; only scrolls of the
- * reference/floating subtree (or the document) schedule an update. For a virtual
- * reference, "the reference subtree" is its `contextElement` (the editor or
- * field the caret sits in), so a scrolled ancestor still follows it.
+ * Scroll is watched with one capture listener on the anchor's window; only
+ * scrolls of the reference/floating subtree, the document, or the window itself
+ * schedule an update. For a virtual reference, "the reference subtree" is its
+ * `contextElement` (the editor or field the caret sits in), so a scrolled
+ * ancestor still follows it, and that element's own window is the one watched
+ * when it lives in a same-origin iframe (AUD-POS-1).
  * `visualViewport` `scroll` and `resize` are watched too (pinch-zoom pan, iOS
  * keyboard). Layout shifts use an `IntersectionObserver` with fine-grained
  * thresholds and a root margin reduced to the reference rect; the observer is
@@ -119,13 +121,22 @@ export function autoUpdate(
   // its `contextElement` is what scrolls and resizes around it (A.1).
   const anchor = referenceElement ?? (reference as VirtualReference).contextElement ?? null;
 
+  // AUD-POS-1: follow the window that owns the anchor. When a virtual reference's
+  // context element sits in a same-origin iframe, scroll and resize happen in
+  // that iframe's window, not in the page that called `autoUpdate`.
+  const ownerDocument = (anchor ?? floating).ownerDocument ?? document;
+  const view: Window = ownerDocument.defaultView ?? window;
+
   if (ancestorScroll) {
     const onScroll = (event: Event): void => {
       const target = event.target as Node | null;
       if (target === null) {
         return;
       }
-      if (target === document) {
+      // A page scroll reaches a capture listener on `window` with the document
+      // as its target, and a synthetic/dispatched scroll arrives with `window`
+      // itself as the target. Both mean "the page moved" (floating-ui parity).
+      if (target === ownerDocument || (target as unknown) === view) {
         schedule();
         return;
       }
@@ -138,15 +149,15 @@ export function autoUpdate(
       }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    cleanups.push(() => window.removeEventListener("scroll", onScroll, { capture: true }));
+    view.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    cleanups.push(() => view.removeEventListener("scroll", onScroll, { capture: true }));
   }
 
   if (ancestorResize) {
-    window.addEventListener("resize", schedule);
-    cleanups.push(() => window.removeEventListener("resize", schedule));
+    view.addEventListener("resize", schedule);
+    cleanups.push(() => view.removeEventListener("resize", schedule));
 
-    const visualViewport = window.visualViewport;
+    const visualViewport = view.visualViewport;
     if (visualViewport) {
       visualViewport.addEventListener("resize", schedule);
       visualViewport.addEventListener("scroll", schedule);
@@ -184,7 +195,7 @@ export function autoUpdate(
         return;
       }
 
-      const root = document.documentElement;
+      const root = reference.ownerDocument.documentElement;
       const rootMargin = `${Math.floor(-rect.top)}px ${Math.floor(
         -(root.clientWidth - rect.right),
       )}px ${Math.floor(-(root.clientHeight - rect.bottom))}px ${Math.floor(-rect.left)}px`;

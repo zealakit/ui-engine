@@ -186,12 +186,16 @@ export function toOffsetParentCoords(rect: Rect, space: Element): Rect {
   const spaceRect = rectOfElement(space);
   const scroll = scrollOf(space, view);
   const element = space as HTMLElement;
+  // AUD-POS-3: convert into the offset parent's *untransformed* space, so the
+  // CSS `left`/`top` written from these numbers are correct inside a scaled
+  // widget, and an offset is added in the same space the browser uses.
+  const scale = getScale(space);
 
   return {
-    x: rect.x - spaceRect.x - (element.clientLeft ?? 0) + scroll.x,
-    y: rect.y - spaceRect.y - (element.clientTop ?? 0) + scroll.y,
-    width: rect.width,
-    height: rect.height,
+    x: (rect.x - spaceRect.x) / scale.x - (element.clientLeft ?? 0) + scroll.x,
+    y: (rect.y - spaceRect.y) / scale.y - (element.clientTop ?? 0) + scroll.y,
+    width: rect.width / scale.x,
+    height: rect.height / scale.y,
   };
 }
 
@@ -257,4 +261,30 @@ export function getClippingRect(
   }
 
   return rect;
+}
+
+/**
+ * The visual scale applied by `transform` or CSS `zoom` on an ancestor
+ * (AUD-POS-3).
+ *
+ * An absolutely positioned element's `left`/`top` are written in the offset
+ * parent's **untransformed** coordinate space, but every measurement
+ * (`getBoundingClientRect`) is in visual space. Dividing the final coordinates
+ * by this scale is what `@floating-ui/dom` does, and it keeps a floating element
+ * aligned when a dashboard widget or a split pane is scaled down.
+ *
+ * @param element The offset parent, or `null` for the viewport.
+ * @returns The scale factor per axis; `1` when unmeasurable.
+ */
+export function getScale(element: Element | null): { x: number; y: number } {
+  if (element === null || !(element instanceof HTMLElement)) {
+    return { x: 1, y: 1 };
+  }
+  const rect = element.getBoundingClientRect();
+  const width = element.offsetWidth;
+  const height = element.offsetHeight;
+  return {
+    x: width === 0 || rect.width === 0 ? 1 : rect.width / width,
+    y: height === 0 || rect.height === 0 ? 1 : rect.height / height,
+  };
 }
