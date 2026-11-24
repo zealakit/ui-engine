@@ -35,6 +35,7 @@ async function bundleEntry(source: string): Promise<string> {
 const LAYER_MARKERS = ["createLayer", "escape-key", "outside-press"];
 const FOCUS_MARKERS = ["createFocusScope", "focus-scope"];
 const SCROLL_LOCK_MARKERS = ["createScrollLock", "scrollbar-gutter", "scroll-lock"];
+const ANNOUNCER_MARKERS = ["aria-live", "zealakit-announcer"];
 
 function assertAbsent(code: string, markers: readonly string[], label: string): void {
   for (const marker of markers) {
@@ -49,6 +50,7 @@ test("[P5] importing createId pulls in no layer, focus, or scroll-lock code", as
   assertAbsent(code, LAYER_MARKERS, "createId");
   assertAbsent(code, FOCUS_MARKERS, "createId");
   assertAbsent(code, SCROLL_LOCK_MARKERS, "createId");
+  assertAbsent(code, ANNOUNCER_MARKERS, "createId");
 });
 
 test("[P5] importing createScrollLock pulls in no layer or focus code", async () => {
@@ -59,6 +61,7 @@ test("[P5] importing createScrollLock pulls in no layer or focus code", async ()
   assert.ok(code.includes("createScrollLock"));
   assertAbsent(code, LAYER_MARKERS, "createScrollLock");
   assertAbsent(code, FOCUS_MARKERS, "createScrollLock");
+  assertAbsent(code, ANNOUNCER_MARKERS, "createScrollLock");
 });
 
 test("[P5] importing createLayer pulls in no focus-scope or scroll-lock code", async () => {
@@ -69,4 +72,5 @@ test("[P5] importing createLayer pulls in no focus-scope or scroll-lock code", a
   assert.ok(code.includes("createLayer"));
   assertAbsent(code, FOCUS_MARKERS, "createLayer");
   assertAbsent(code, SCROLL_LOCK_MARKERS, "createLayer");
+  assertAbsent(code, ANNOUNCER_MARKERS, "createLayer");
 });

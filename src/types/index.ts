@@ -25,5 +25,6 @@ export type DismissReason = "escape-key" | "outside-press" | "focus-outside" | "
  */
 export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T | null);
 
+export * from "./announcer.js";
 export * from "./layer.js";
 export * from "./focus.js";

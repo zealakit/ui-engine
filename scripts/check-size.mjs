@@ -32,6 +32,7 @@ const entries = {
     'import { createFocusScope } from "./dist/index.js"; export { createFocusScope };',
   createScrollLock:
     'import { createScrollLock } from "./dist/index.js"; export { createScrollLock };',
+  announce: 'import { announce } from "./dist/index.js"; export { announce };',
   root: 'export * from "./dist/index.js";',
 };
 

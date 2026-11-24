@@ -50,6 +50,8 @@ declarations.
 
 ```ts
 import {
+  announce,
+  clearAnnouncements,
   createFocusScope,
   createId,
   createLayer,
@@ -146,6 +148,24 @@ inline `overflow` and `padding-right` (including `!important`).
 input.id = createId("field");   // "zealakit-field-1", page-unique
 ```
 
+### Announcements
+
+```ts
+import { announce, clearAnnouncements } from "@zealakit/ui-engine";
+
+announce("Settings saved");
+announce("Upload failed", { politeness: "assertive", clearAfterMs: 10000 });
+
+clearAnnouncements(); // both regions, no timers left behind
+```
+
+One pair of visually hidden live regions is created lazily for the whole page and shared by every
+engine copy. Messages are written with `textContent` only (markup is never interpreted), an
+identical message is cleared and written again on the next frame so it is re-announced, and the
+region clears itself after 7 seconds by default (D10). `announce` never moves focus; use real
+components for interactive content. Known limitation: some screen readers ignore live regions
+rendered outside an `aria-modal` dialog (checked manually in the browser test plan).
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are
@@ -181,7 +201,8 @@ enforced; a release is never blocked on it.
 | `createLayer` | 7,064 | 2,658 | 2,404 |
 | `createFocusScope` | 12,370 | 4,098 | 3,686 |
 | `createScrollLock` | 2,183 | 967 | 855 |
-| full root entry | 17,715 | 5,673 | 5,115 |
+| `announce` | 2,568 | 1,115 | 994 |
+| full root entry | 20,016 | 6,408 | 5,766 |
 
 ## License
 

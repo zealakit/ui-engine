@@ -1,3 +1,4 @@
+export { announce, clearAnnouncements } from "./announcer/index.js";
 export { createId } from "./id/index.js";
 export { createLayer, getTopLayer, subscribeLayers } from "./layer/index.js";
 export { createScrollLock } from "./scroll-lock/index.js";
@@ -12,6 +13,7 @@ export {
 export type { FocusScopeHandle, FocusScopeOptions, Modality } from "./focus/types.js";
 export type {
   Cleanup,
+  Politeness,
   DismissReason,
   ElementSource,
   LayerDismissOptions,

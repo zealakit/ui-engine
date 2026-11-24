@@ -46,6 +46,8 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
   assert.deepEqual(result.addedNames, []);
   assert.deepEqual(result.addedSymbols, []);
   assert.deepEqual(result.exports, [
+    "announce",
+    "clearAnnouncements",
     "createFocusScope",
     "createId",
     "createLayer",

@@ -17,6 +17,15 @@ export { isConnected, resolveElement } from "./element-source.js";
 export { nextId } from "./ids.js";
 export { getComposedPath, isPrimaryPress } from "./pointer.js";
 export { devWarn } from "./dev.js";
+export {
+  DEFAULT_CLEAR_AFTER_MS,
+  cancelPending,
+  ensureRegion,
+  getAnnouncerState,
+  scheduleClear,
+  scheduleWrite,
+} from "./announcer.js";
+export type { AnnouncerPendingSlot, AnnouncerRegions, AnnouncerState } from "./announcer.js";
 export { createScrollLockState, getScrollLockState } from "./scroll-lock.js";
 export type { SavedProperty, SavedScrollLockStyles, ScrollLockState } from "./scroll-lock.js";
 export {

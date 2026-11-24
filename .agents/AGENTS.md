@@ -30,6 +30,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/` | Public: `createFocusScope`, focus helpers, modality |
 | Focus helpers | `src/focus/` | `getFocusableElements`, `isFocusable`, `focusElement`, modality |
 | Scroll lock | `src/internal/scroll-lock.ts`, `src/scroll-lock/` | Public: `createScrollLock` (reference-counted) |
+| Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public: `announce`, `clearAnnouncements` (shared live regions) |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
@@ -38,8 +39,8 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
 The beta.1 kernel (state protocol, layer stack, focus scope, scroll lock, id) is complete and
-public. Later plans add the announcer and the `/pointer`, `/keyboard`, `/position` subpaths; do not
-create them ahead of their implementation.
+public, and the announcer is public too. Later plans add the `/pointer`, `/keyboard`, `/position`
+subpaths; do not create them ahead of their implementation.
 
 ## Commands
 

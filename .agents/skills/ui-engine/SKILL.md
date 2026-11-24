@@ -28,12 +28,14 @@ src/
 │   ├── layers.ts     # layer registry state (protocol v1), regions, cascade
 │   ├── focus-scopes.ts # focus scope state, modality tracking (protocol v1)
 │   ├── scroll-lock.ts # scroll lock state (protocol v1)
+│   ├── announcer.ts  # live-region state (protocol v1)
 │   ├── pointer.ts    # isPrimaryPress, getComposedPath
 │   ├── ids.ts        # nextId
 │   └── dev.ts        # devWarn (guarded at call sites for DCE)
 ├── layer/            # createLayer, handles, Esc and outside-press dismissal
 ├── focus/            # focus helpers, modality, createFocusScope, trap
 ├── scroll-lock/      # createScrollLock
+├── announcer/        # announce, clearAnnouncements
 └── id/               # createId
 ```
 
@@ -95,6 +97,9 @@ The engine only gets logic that **two or more packages** use with **the same sem
 - Return focus on `deactivate()`: skip if the user moved outside the scope (§5 rule 3); otherwise try
   the saved/explicit target, then the scope below's container, then the linked layer's parent
   layer element, then blur to `body` (E9). Out-of-order deactivation is allowed.
+- Announcements use one pair of lazily created live regions for the page, written only with
+  `textContent`; the region is cleared and rewritten on the next frame, and auto-clears after 7s by
+  default (D10). `announce` never moves focus and is not for interactive content (§6).
 - Scroll lock is reference-counted across copies: the first lock saves
   `documentElement`'s inline `overflow`/`padding-right` (value + priority) and the last unlock
   restores them; scrollbar width is `innerWidth - clientWidth`, added to the computed

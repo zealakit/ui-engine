@@ -38,6 +38,7 @@ const store = globalThis as unknown as Record<symbol, unknown>;
 export function resetGlobalState(): void {
   detachLayerListeners();
   detachFocusScopeListeners();
+  delete store[stateKey("announcer")];
   delete store[stateKey("layers")];
   delete store[stateKey("focus-scopes")];
   delete store[stateKey("scroll-lock")];
