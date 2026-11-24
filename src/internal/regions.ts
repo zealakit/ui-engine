@@ -152,12 +152,24 @@ function isAllowedByModal(element: HTMLElement): boolean {
   return root === element || root.contains(element);
 }
 
-/** Regions in document order (spatial, unlike layer order E11). */
-function orderedRegions(state: RegionsState): { record: RegionRecord; element: HTMLElement }[] {
+/**
+ * Regions of one document in document order (spatial, unlike layer order E11).
+ *
+ * §14.8: a cycle belongs to a single `Document`; regions from another document
+ * (for example an element moved in from a same-origin iframe) are ignored, so
+ * F6 in one document never focuses a region in another.
+ *
+ * @param state The region state.
+ * @param ownerDocument The document whose regions to return.
+ */
+function orderedRegions(
+  state: RegionsState,
+  ownerDocument: Document,
+): { record: RegionRecord; element: HTMLElement }[] {
   const entries: { record: RegionRecord; element: HTMLElement }[] = [];
   for (const record of state.records.values()) {
     const element = recordElement(record);
-    if (element !== null) {
+    if (element !== null && element.ownerDocument === ownerDocument) {
       entries.push({ record, element });
     }
   }
@@ -193,7 +205,7 @@ function focusTargetFor(state: RegionsState, element: HTMLElement): void {
   focusElement(element);
 }
 
-/** The region that owns `target`, walking `parent` links for portaled content. */
+/** The innermost registered region whose element contains `target` (§14.2). */
 function owningRecord(state: RegionsState, target: Node): RegionRecord | null {
   let match: RegionRecord | null = null;
   let matchElement: HTMLElement | null = null;
@@ -211,21 +223,18 @@ function owningRecord(state: RegionsState, target: Node): RegionRecord | null {
     matchElement = element;
   }
 
-  if (match === null) {
-    return null;
-  }
-
-  // A portaled child sits outside its parent's element, so its own containment
-  // may miss; the parent link is followed from the matched region upwards.
   return match;
 }
 
 /**
  * Register a focus region (§14.1).
  *
- * Regions form a flat document-order cycle for F6; a region inside another one
- * is part of the same cycle. The first region attaches the shared `keydown` and
- * `focusin` subscriptions and the last release detaches them (§14.7, P1/P2).
+ * Regions form a flat document-order cycle for F6 within their own document; a
+ * region inside another one is part of the same cycle. The first region attaches
+ * the shared `keydown` and `focusin` subscriptions on the document of the realm
+ * that created it, and the last release detaches them (§14.7, P1/P2). A
+ * same-origin iframe therefore cycles its own regions through its own engine
+ * copy; the parent page never sees its keys (§14.8, E20).
  *
  * @param options The element, optional parent id and label.
  * @returns The region handle.
@@ -323,12 +332,23 @@ function detachIfEmpty(state: RegionsState): void {
 function cycle(state: RegionsState, event: KeyboardEvent, direction: 1 | -1): void {
   pruneDisconnectedRegions(state);
 
-  const entries = orderedRegions(state).filter(({ element }) => isAllowedByModal(element));
+  // §14.8: the cycle is per document. Use the document of the focused element
+  // when it is in a region, otherwise the document that produced the key event.
+  const eventDocument = (event.target as Node | null)?.ownerDocument ?? document;
+  const activeInEventDocument = eventDocument.activeElement;
+  const activeOwner =
+    activeInEventDocument instanceof Node ? owningRecord(state, activeInEventDocument) : null;
+  const cycleDocument =
+    (activeOwner === null ? null : recordElement(activeOwner)?.ownerDocument) ?? eventDocument;
+
+  const entries = orderedRegions(state, cycleDocument).filter(({ element }) =>
+    isAllowedByModal(element),
+  );
   if (entries.length === 0) {
     return;
   }
 
-  const active = document.activeElement;
+  const active = cycleDocument.activeElement;
   let index = -1;
   if (active instanceof Node) {
     // The innermost owning region is the current position; an outer region that

@@ -224,7 +224,7 @@ test("[§14.7] [P1] [P2] one keydown and one focusin subscription, none after th
   assert.equal(active.get("focusin"), 0);
 });
 
-test("[§14.8] two copies share the cycle", () => {
+test("[§3.3] two copies share the cycle", () => {
   // Two real module instances in a child process (no DOM needed for the state
   // lookup); see gestures.test.ts for why it is a child.
   const script = `
@@ -245,6 +245,80 @@ test("[§14.8] two copies share the cycle", () => {
   assert.equal(result.distinct, true);
   assert.match(result.id, /^zealakit-region-/);
   assert.equal(result.seen, result.id);
+});
+
+test("[§14.8] F6 in one document never focuses a region in another", () => {
+  const mainOne = makeRegion("main-one");
+  const mainTwo = makeRegion("main-two");
+
+  const other = document.implementation.createHTMLDocument("other");
+  const otherElement = other.createElement("section");
+  otherElement.id = "other-region";
+  otherElement.tabIndex = 0;
+  other.body.append(otherElement);
+  const otherRegion = createRegion({ element: otherElement });
+
+  pressF6();
+  assert.equal(document.activeElement, mainOne.element);
+  pressF6();
+  assert.equal(document.activeElement, mainTwo.element);
+  pressF6();
+  assert.equal(document.activeElement, mainOne.element);
+
+  assert.notEqual(other.activeElement, otherElement);
+  otherRegion.release();
+  mainTwo.release();
+  mainOne.release();
+});
+
+test("[§14.8] a document with a single region keeps focus in it", () => {
+  const only = makeRegion("only");
+  pressF6();
+  assert.equal(document.activeElement, only.element);
+  pressF6();
+  assert.equal(document.activeElement, only.element);
+  only.release();
+});
+
+test("[§14.8] F6 in a second document cycles only that document", () => {
+  // A fresh realm (happy-dom Window) with its own document, like an iframe.
+  const script = `
+    import { Window } from "happy-dom";
+    const w = new Window({ url: "http://localhost/" });
+    const globals = {
+      window: w,
+      document: w.document,
+      Element: w.Element,
+      HTMLElement: w.HTMLElement,
+      Node: w.Node,
+      getComputedStyle: w.getComputedStyle.bind(w),
+      requestAnimationFrame: w.requestAnimationFrame.bind(w),
+    };
+    for (const [key, value] of Object.entries(globals)) globalThis[key] = value;
+    const { createRegion } = await import("./dist/internal/regions.js");
+    const outer = w.document.createElement("section");
+    outer.id = "b-outer";
+    outer.tabIndex = 0;
+    w.document.body.append(outer);
+    const button = w.document.createElement("button");
+    button.id = "b-button";
+    outer.append(button);
+    const region = createRegion({ element: outer, label: "b" });
+    w.document.body.dispatchEvent(
+      new w.KeyboardEvent("keydown", { key: "F6", bubbles: true, cancelable: true }),
+    );
+    const first = w.document.activeElement?.id ?? "";
+    w.document.body.dispatchEvent(
+      new w.KeyboardEvent("keydown", { key: "F6", bubbles: true, cancelable: true }),
+    );
+    const second = w.document.activeElement?.id ?? "";
+    region.release();
+    console.log(JSON.stringify({ first, second, id: region.id }));
+  `;
+  const result = runIsolatedModule<{ first: string; second: string; id: string }>(script);
+  assert.match(result.id, /^zealakit-region-/);
+  assert.equal(result.first, "b-button");
+  assert.equal(result.second, "b-button");
 });
 
 test("[E21] a removed region is pruned on the next F6 with one dev warning", (t) => {

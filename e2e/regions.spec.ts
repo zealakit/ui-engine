@@ -51,3 +51,26 @@ test("[E20] F6 inside a cross-origin iframe never reaches the parent page", asyn
     expect(active).not.toBe(regionId);
   }
 });
+
+test("[§14.8] a same-origin iframe cycles its own region, never the parent's", async ({ page }) => {
+  await page.goto("/regions.html");
+  await page.keyboard.press("F6");
+  const parentActive = await page.evaluate(() => window.__regions.active());
+  expect(parentActive).toBe("one-button");
+
+  const frame = page.frameLocator("#same-frame");
+  await frame.locator("#frame-button").click();
+  // The iframe has its own engine copy and its own document, so F6 there cycles
+  // its region; the parent page never sees the key (§14.8, E20).
+  await page.keyboard.press("F6");
+  // The exact target inside the region is §14.4's business (WebKit does not
+  // focus buttons on click); the point here is that the iframe document cycles
+  // its own region and the parent's cycle does not move.
+  const frameActive = await frame.locator("body").evaluate(() => window.__frame.active());
+  expect(["frame-button", "frame-region"]).toContain(frameActive);
+
+  // The parent's active element is the iframe element itself, never a parent
+  // region: its cycle did not move.
+  expect(await page.evaluate(() => window.__regions.active())).toBe("same-frame");
+  expect(parentActive).toBe("one-button");
+});
