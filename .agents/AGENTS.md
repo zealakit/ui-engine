@@ -98,8 +98,11 @@ postinstall). It has no `packages` field and does not make this a monorepo.
 3. **One page-wide state.** Everything shared across copies goes through `getGlobalState` only;
    never a bare module-level variable. Shared collections keyed by page objects are `Map` or
    `WeakMap`.
-4. **Subpath isolation.** `internal/` never appears in `exports`. Public subpaths import only
-   their own files, `types/`, and `internal/`; `types/` is a leaf.
+4. **Subpath isolation.** `src/internal/` never appears in `exports`. The one exception is
+   `./internal` (D36): it maps to `src/internal-api/`, exports only allow-listed page-wide
+   coordinators tagged `@internal`, stays out of the root barrel, README and `docs/api`, and has
+   no SemVer promise. Public subpaths import only their own files, `types/`, and `internal/`;
+   `types/` is a leaf.
 5. **CSP-safe DOM.** No `innerHTML` family, `document.write`, `srcdoc`,
    `createContextualFragment`, `new DOMParser`, `eval` / `new Function`, injected `<style>`,
    `setAttribute("style")`, or `style.cssText`.

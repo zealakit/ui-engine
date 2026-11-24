@@ -118,7 +118,7 @@ Quy tắc:
 
 - Engine không có `dependencies`. CI fail nếu trường này khác rỗng.
 - Chỉ những gì nằm trong `exports` mới là API công khai. Không import sâu kiểu `@zealakit/ui-engine/dist/layer/manager.js`.
-- `internal/` không bao giờ xuất hiện trong `exports`.
+- `internal/` không bao giờ xuất hiện trong `exports`. Ngoại lệ duy nhất (D36): subpath `./internal` trỏ tới thư mục mỏng `src/internal-api/`, chỉ export các bộ điều phối toàn trang (kéo thả, vùng focus F6) theo danh sách cho phép, gắn `@internal`, không nằm trong barrel gốc và tài liệu công khai, không có cam kết SemVer. Thư mục `src/internal/` vẫn không bao giờ được export.
 - Các subpath không import lẫn nhau, trừ `types/` và `internal/`.
 
 ## 3. Giao thức trạng thái toàn trang
@@ -335,7 +335,7 @@ Test là tài liệu sống của đặc tả này: mỗi quy tắc ở mục 4,
 | Trình duyệt thật | Playwright: Chromium, Firefox, WebKit | Focus, Tab trap, IME (E2), thanh cuộn (E7), iframe (E8) — những thứ happy-dom mô phỏng không đúng |
 | Giao thức | Unit | Hai bản engine nạp riêng (hai module instance) cùng dùng một stack; `v1` và `v2` không thấy nhau |
 | SSR | Node không có DOM | Import mọi entry không ném lỗi, không ghi gì vào `globalThis` |
-| Package | Script CI | `dependencies` rỗng; `exports` không lộ `internal/`; ngân sách dung lượng từng entry; không có export không ai dùng (knip) |
+| Package | Script CI | `dependencies` rỗng; `exports` không lộ `src/internal/` (chỉ `./internal` → `src/internal-api/` theo D36); ngân sách dung lượng từng entry; không có export không ai dùng (knip) |
 | Tree-shake | Bundle thử bằng esbuild | Chỉ import `createId` thì bundle không chứa layer hay focus |
 
 Kịch bản tích hợp (chạy ở repo engine bằng component giả lập, không phụ thuộc gói thật):
