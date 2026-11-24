@@ -31,7 +31,7 @@ src/
 │   ├── ids.ts        # nextId
 │   └── dev.ts        # devWarn (guarded at call sites for DCE)
 ├── layer/            # createLayer, handles, Esc and outside-press dismissal
-├── focus/            # focus helpers, modality (public from 02-3)
+├── focus/            # focus helpers, modality, createFocusScope, trap
 └── id/               # createId
 ```
 
@@ -93,6 +93,9 @@ The engine only gets logic that **two or more packages** use with **the same sem
 - Return focus on `deactivate()`: skip if the user moved outside the scope (§5 rule 3); otherwise try
   the saved/explicit target, then the scope below's container, then the linked layer's parent
   layer element, then blur to `body` (E9). Out-of-order deactivation is allowed.
+- Only the top scope traps. The trap's `keydown` subscription is the single non-passive engine
+  listener; focus-outside (`dismiss.focusOutside`) runs after the trap guard and never from a
+  trapping scope. E8 iframes are detected one task after a `focusout` with no `relatedTarget`.
 
 ## Spec-first workflow
 

@@ -45,11 +45,14 @@ test("[Q6] the public entry ships no dev warning strings in production", async (
     "was removed from the DOM without release",
     'ignored "parent-dismissed"',
     "update() was called on released layer",
+    "could not resolve its container",
+    "has no tabbable element and its container is not focusable",
   ];
 
   const production = await bundleFor(publicEntry, "production");
 
   assert.ok(production.includes("createLayer"));
+  assert.ok(production.includes("createFocusScope"));
   assert.equal(production.includes("console.warn"), false);
   for (const warning of warnings) {
     assert.equal(production.includes(warning), false, `production kept: ${warning}`);

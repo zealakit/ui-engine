@@ -180,6 +180,38 @@ export function getFocusableElements(container: Element): HTMLElement[] {
 }
 
 /**
+ * First candidate that passes the visibility check (D9).
+ *
+ * Walks from the start and stops at the first visible element, so a keydown does
+ * not check layout for the whole subtree (P3).
+ *
+ * @param candidates Tab-order candidates from {@link getFocusableCandidates}.
+ */
+export function firstVisibleElement(candidates: readonly HTMLElement[]): HTMLElement | null {
+  for (const candidate of candidates) {
+    if (isElementVisible(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * Last candidate that passes the visibility check (D9), walking from the end.
+ *
+ * @param candidates Tab-order candidates from {@link getFocusableCandidates}.
+ */
+export function lastVisibleElement(candidates: readonly HTMLElement[]): HTMLElement | null {
+  for (let index = candidates.length - 1; index >= 0; index -= 1) {
+    const candidate = candidates[index];
+    if (candidate !== undefined && isElementVisible(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
  * Focus an element when it can receive focus.
  *
  * @param element The target; `null`, `undefined`, detached, hidden, or

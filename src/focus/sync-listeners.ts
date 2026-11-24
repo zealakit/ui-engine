@@ -1,13 +1,76 @@
 import type { FocusScopesState } from "../internal/index.js";
+import {
+  addFocusInListener,
+  addFocusOutListener,
+  addKeydownListener,
+  getTopScope,
+} from "../internal/index.js";
+import { handleFocusIn, handleFocusOut } from "./focus-events.js";
+import { handleTabKey } from "./trap.js";
 
 /**
  * Attach or detach the shared focus listeners to match the scope stack.
  *
- * Part 2 of the focus plan leaves this a no-op so the registry and lifecycle land
- * first. Part 3 fills it in for the Tab trap, the focus guard, and
- * focus-outside. The hook exists from the start so every stack change already
- * calls it.
+ * Three listeners at most (P1, P2):
+ * - `keydown` while the top scope traps. This is the only **non-passive** engine
+ *   listener: `preventDefault()` is the only way to keep Tab inside (§5.4).
+ * - `focusin` / `focusout` while any scope is active. Capture phase, passive.
  *
- * @param _state The page-wide focus scope registry that just changed.
+ * Called after every activation and deactivation.
+ *
+ * @param state The page-wide focus scope registry that just changed.
  */
-export function syncFocusListeners(_state: FocusScopesState): void {}
+export function syncFocusListeners(state: FocusScopesState): void {
+  syncTrapKeydown(state);
+  syncFocusEvents(state);
+}
+
+function syncTrapKeydown(state: FocusScopesState): void {
+  const top = getTopScope(state);
+  const shouldListen = top !== null && !top.paused && top.options.trap === true;
+
+  if (shouldListen) {
+    if (state.listeners.keydown === null) {
+      // The single non-passive engine listener (see the TSDoc above).
+      state.listeners.keydown = addKeydownListener(
+        (event) => {
+          handleTabKey(event);
+        },
+        { passive: false },
+      );
+    }
+    return;
+  }
+
+  if (state.listeners.keydown !== null) {
+    const cleanup = state.listeners.keydown;
+    state.listeners.keydown = null;
+    cleanup();
+  }
+}
+
+function syncFocusEvents(state: FocusScopesState): void {
+  const shouldListen = state.stack.length > 0;
+
+  if (shouldListen) {
+    state.listeners.focusin ??= addFocusInListener((event) => {
+      handleFocusIn(event);
+    });
+    state.listeners.focusout ??= addFocusOutListener((event) => {
+      handleFocusOut(event);
+    });
+    return;
+  }
+
+  if (state.listeners.focusin !== null) {
+    const cleanup = state.listeners.focusin;
+    state.listeners.focusin = null;
+    cleanup();
+  }
+
+  if (state.listeners.focusout !== null) {
+    const cleanup = state.listeners.focusout;
+    state.listeners.focusout = null;
+    cleanup();
+  }
+}

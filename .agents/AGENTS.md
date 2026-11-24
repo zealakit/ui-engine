@@ -27,7 +27,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Layer API | `src/layer/` | Public: `createLayer`, `getTopLayer`, `subscribeLayers` |
 | Listener hub | `src/internal/listener-hub.ts` | One shared listener per type: `keydown`, `pointerdown`, `focusin`, `focusout` |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
-| Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/create-focus-scope.ts` | Protocol v1 stack, activation, return focus (public API from 02-3) |
+| Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/` | Public: `createFocusScope`, focus helpers, modality |
 | Focus helpers | `src/focus/` | `getFocusableElements`, `isFocusable`, `focusElement`, modality |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
@@ -36,8 +36,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
-The layer stack is public. Focus scopes are implemented but stay out of `src/index.ts` until
-plan 02 part 3 finishes the public API. Later plans add scroll lock (`scroll-lock/`); do not
+The layer stack and focus scopes are public. Later plans add scroll lock (`scroll-lock/`); do not
 create it ahead of its implementation.
 
 ## Commands

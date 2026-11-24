@@ -45,7 +45,18 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
   assert.equal(result.documentType, "undefined");
   assert.deepEqual(result.addedNames, []);
   assert.deepEqual(result.addedSymbols, []);
-  assert.deepEqual(result.exports, ["createId", "createLayer", "getTopLayer", "subscribeLayers"]);
+  assert.deepEqual(result.exports, [
+    "createFocusScope",
+    "createId",
+    "createLayer",
+    "focusElement",
+    "getFocusableElements",
+    "getModality",
+    "getTopLayer",
+    "isFocusable",
+    "subscribeLayers",
+    "subscribeModality",
+  ]);
 });
 
 test("[P2] listener subscriptions are inert without a document", () => {
