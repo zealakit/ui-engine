@@ -109,6 +109,11 @@ Focus regions and the F6 cycle (§14).
 mounted?: boolean }`. `mounted` is additive and optional: it is set once the element has resolved
 to a connected node, so E21 pruning never drops a region that has not mounted yet.
 
+`parent` never decides ownership (that is containment in `getOwningRegion`); it only orders the F6
+cycle, visiting a registered child right after its parent instead of at its own document position.
+A cycle only includes regions whose element belongs to the cycled document; the shared listeners
+live on the document where the engine copy runs, so an iframe cycles its own regions.
+
 Trust note: same as `gestures`. Any same-origin script can add, remove, or relabel a region; the
 validator only rejects a bad shape (a non-`Map` `records`, a malformed record) and recreates the
 state.

@@ -334,7 +334,7 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E18 | Hai chỗ cùng vượt ngưỡng di chuyển trên một `pointermove` | Listener chạy trước thắng (§13.3); chỗ còn lại nhận `null` và không được bắt đầu kéo (đã chốt) |
 | E19 | Phần tử của chủ gesture bị gỡ giữa lúc kéo mà không `release()` | Bị dọn theo §13.6; lần claim sau thành công, dev cảnh báo một lần (đã chốt) |
 | E20 | F6 khi focus đang ở trong iframe khác nguồn | Trang cha không nhận được phím nên không có gì xảy ra; không có workaround (đã chốt) |
-| E21 | Phần tử của một region bị gỡ mà không `release()` | Bị dọn ở lần F6 hoặc `getOwningRegion` kế tiếp, dev cảnh báo một lần (kiểu E10, đã chốt) |
+| E21 | Phần tử của một region bị gỡ mà không `release()` | Bị dọn ở lần F6, `getOwningRegion` hoặc `update()` kế tiếp, dev cảnh báo một lần (kiểu E10, đã chốt); vùng chưa từng mount thì không bị dọn (chờ portal hoặc render lười) |
 | E17 | Overlay song song mở khi đang có lớp modal | Phải nằm trong cây của modal (hoặc được loại khỏi danh sách inert); nếu không vẫn tương tác được trong lúc nền bị khoá. Modal mở lên trên overlay song song thì khoá luôn nó |
 
 ## 9. Kiểm thử bắt buộc
@@ -485,12 +485,20 @@ Quy tắc:
 
 1. **`§14.1` `createRegion({ element, parent?, label? })` đăng ký một vùng và trả về
    `{ id, update(), release() }`.** `release()` idempotent và chuyển liên kết `parent` của các
-   vùng con lên vùng cha của vùng bị gỡ (cùng ý D4).
-2. **`§14.2` `getOwningRegion(target)` trả về vùng trong cùng chứa `target`, đi theo liên kết
-   `parent` cho nội dung được portal** (cùng ý E12). `null` khi không có.
+   vùng con lên vùng cha của vùng bị gỡ (cùng ý D4). `update()` phân giải lại `element` (gọi getter
+   một lần): nếu vùng đã từng kết nối mà phần tử giờ mất thì vùng bị gỡ kèm một cảnh báo dev
+   (E21); vùng chưa từng mount thì được giữ; `update()` là no-op sau `release()` và sau khi vùng đã
+   bị gỡ.
+2. **`§14.2` `getOwningRegion(target)` trả về vùng đã đăng ký trong cùng nhất mà phần tử của nó
+   chứa `target`.** Vùng con được portal vẫn được tìm thấy nhờ chính phần tử của nó, nên `parent`
+   không tham gia vào việc xác định chủ. `null` khi không có.
 3. **`§14.3` F6 chuyển focus tới vùng kế tiếp, Shift+F6 tới vùng trước, theo thứ tự tài liệu của
    phần tử vùng** (theo không gian, khác thứ tự lớp E11), có wrap. Vùng lồng nhau nằm trong cùng
-   một vòng lặp phẳng.
+   một vòng lặp phẳng. Ngoại lệ: vùng khai báo `parent` (khi vùng cha đã đăng ký và cùng document)
+   được thăm ngay sau vùng cha, theo thứ tự tài liệu giữa các vùng con của cùng cha đó, thay vì
+   theo vị trí tài liệu của chính nó; nhờ vậy vùng được portal ra `body` vẫn nằm cạnh vùng đã mở
+   nó. Khi vùng cha bị `release()`, liên kết `parent` của vùng con chuyển lên (§14.1), và nếu không
+   còn cha thì vùng con trở lại theo thứ tự tài liệu.
 4. **`§14.4` Đích focus trong một vùng là phần tử được focus gần nhất nếu còn focusable, nếu không
    là phần tử tabbable đầu tiên, nếu không là chính phần tử vùng** (cần `tabindex="-1"`).
 5. **`§14.5` Khi có lớp modal đang mở, F6 chỉ lặp trong các vùng nằm trong phần tử của modal trên
@@ -502,3 +510,6 @@ Quy tắc:
    `lastFocused`), gắn từ vùng đầu tiên và gỡ ở vùng cuối cùng** (P1, P2). Không đổi protocol của
    `listeners`.
 8. **`§14.8` Vùng ở các document khác nhau (iframe) độc lập: mỗi `Document` có vòng lặp riêng.**
+   Hub chỉ nghe trên document nơi bản engine đang chạy, nên iframe tự lặp vùng của nó qua bản engine
+   trong iframe và trang cha không bao giờ thấy phím đó (khớp E20). Vùng có phần tử thuộc document
+   khác bị bỏ qua khi lặp.
