@@ -35,7 +35,12 @@ export type RegionOptions = {
 export type RegionHandle = {
   /** Page-unique id, `zealakit-region-<n>`. */
   readonly id: string;
-  /** Re-resolve the element after a re-render. */
+  /**
+   * Re-resolve the element after a re-render. If the region had been connected
+   * and its element is now gone, the region is dropped (E21) with one dev
+   * warning; a region that has not mounted yet is kept. A no-op after
+   * `release()`.
+   */
   update(): void;
   /** Unregister the region; idempotent. */
   release(): void;
@@ -47,6 +52,12 @@ type RegionRecord = {
   element: HTMLElement | (() => HTMLElement | null) | null;
   parent: string | null;
   label: string | null;
+  /**
+   * Set the first time the element resolves to a connected node, so E21 pruning
+   * only drops a region that really mounted (an unmounted region may still be
+   * waiting for a portal or a lazy render).
+   */
+  mounted?: boolean;
 };
 
 type RegionsState = {
@@ -65,7 +76,8 @@ function isRegionRecord(value: unknown): value is RegionRecord {
     typeof record.id === "string" &&
     (element === null || element instanceof Object || typeof element === "function") &&
     (record.parent === null || typeof record.parent === "string") &&
-    (record.label === null || typeof record.label === "string")
+    (record.label === null || typeof record.label === "string") &&
+    (record.mounted === undefined || typeof record.mounted === "boolean")
   );
 }
 
@@ -97,10 +109,17 @@ function getRegionsState(): RegionsState {
   return getGlobalState<RegionsState>("regions", createRegionsState, isRegionsState);
 }
 
-/** Resolve a record's element, if it is still attached. */
+/**
+ * Resolve a record's element, if it is still attached; remembers that it had
+ * been connected so E21 only prunes regions that really mounted.
+ */
 function recordElement(record: RegionRecord): HTMLElement | null {
   const element = record.element instanceof Function ? record.element() : record.element;
-  return isConnected(element) ? element : null;
+  if (isConnected(element)) {
+    record.mounted = true;
+    return element;
+  }
+  return null;
 }
 
 /**
@@ -111,19 +130,15 @@ function recordElement(record: RegionRecord): HTMLElement | null {
  */
 function pruneDisconnectedRegions(state: RegionsState): void {
   // oxlint-disable-next-line unicorn/no-useless-spread -- the loop deletes while iterating
-  for (const [id, record] of [...state.records]) {
+  for (const record of [...state.records.values()]) {
     if (recordElement(record) !== null) {
       continue;
     }
-    state.records.delete(id);
-    if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
-      devWarn(
-        `region-disconnected:${id}`,
-        () =>
-          `Region "${id}"${record.label ? ` (${record.label})` : ""} was never released and its ` +
-          "element is gone; dropping it (E21).",
-      );
+    // Never mounted: it may still mount later (portal, lazy render).
+    if (record.mounted !== true) {
+      continue;
     }
+    dropRegion(state, record);
   }
 }
 
@@ -283,6 +298,7 @@ export function createRegion(options: RegionOptions): RegionHandle {
     element: options.element,
     parent: options.parent ?? null,
     label: options.label ?? null,
+    mounted: isConnected(resolveElement(options.element)),
   };
   state.records.set(id, record);
   attachListeners(state);
@@ -291,10 +307,17 @@ export function createRegion(options: RegionOptions): RegionHandle {
   return {
     id,
     update(): void {
-      if (released) {
+      if (released || !state.records.has(id)) {
         return;
       }
-      state.records.set(id, record);
+      // Re-resolve once; a getter that now points at a new element is picked up
+      // by the next F6 automatically. A connected region that lost its element
+      // is dropped like E21.
+      const element = recordElement(record);
+      if (element === null && record.mounted === true) {
+        dropRegion(state, record);
+        detachIfEmpty(state);
+      }
     },
     release(): void {
       if (released) {
@@ -331,6 +354,24 @@ export function getOwningRegion(target: Node | null): string | null {
   const state = getRegionsState();
   pruneDisconnectedRegions(state);
   return owningRecord(state, target)?.id ?? null;
+}
+
+/**
+ * Remove a region and warn once (E21). Shared by the prune pass and `update()`.
+ *
+ * @param state The region state.
+ * @param record The region to drop.
+ */
+function dropRegion(state: RegionsState, record: RegionRecord): void {
+  state.records.delete(record.id);
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+    devWarn(
+      `region-disconnected:${record.id}`,
+      () =>
+        `Region "${record.id}"${record.label ? ` (${record.label})` : ""} was never released and ` +
+        "its element is gone; dropping it (E21).",
+    );
+  }
 }
 
 function attachListeners(state: RegionsState): void {

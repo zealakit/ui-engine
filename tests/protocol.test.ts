@@ -125,7 +125,13 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   });
   const regions = store[stateKey("regions")] as { records: Map<string, unknown> };
   const records = [...regions.records.values()] as Record<string, unknown>[];
-  assert.deepEqual(Object.keys(records[0] ?? {}).sort(), ["element", "id", "label", "parent"]);
+  assert.deepEqual(Object.keys(records[0] ?? {}).sort(), [
+    "element",
+    "id",
+    "label",
+    "mounted",
+    "parent",
+  ]);
 
   region.release();
   gesture?.release();

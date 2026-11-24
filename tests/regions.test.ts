@@ -483,3 +483,63 @@ test("[§14.1] releasing the parent re-links the child to document order", () =>
   portalRegion.release();
   two.release();
 });
+
+test("[§14.1] update() follows a getter that points at a new element", () => {
+  let element = document.createElement("section");
+  element.tabIndex = 0;
+  document.body.append(element);
+  const region = createRegion({ element: () => element, label: "moving" });
+
+  pressF6();
+  assert.equal(document.activeElement, element);
+
+  const replacement = document.createElement("section");
+  replacement.id = "replacement";
+  replacement.tabIndex = 0;
+  document.body.append(replacement);
+  element.remove();
+  element = replacement;
+
+  region.update();
+  document.body.focus();
+  pressF6();
+  assert.equal(document.activeElement, replacement);
+
+  region.release();
+});
+
+test("[§14.1] update() after release() does nothing", () => {
+  const element = document.createElement("section");
+  element.tabIndex = 0;
+  document.body.append(element);
+  const region = createRegion({ element, label: "released" });
+
+  region.release();
+  assert.doesNotThrow(() => region.update());
+  assert.equal(getOwningRegion(element), null);
+});
+
+test("[E21] update() prunes a connected-then-removed region with one warning", (t) => {
+  const originalWarn = console.warn;
+  const warnings: string[] = [];
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args.map(String).join(" "));
+  };
+  t.after(() => {
+    console.warn = originalWarn;
+  });
+
+  const element = document.createElement("section");
+  element.tabIndex = 0;
+  document.body.append(element);
+  const region = createRegion({ element, label: "gone" });
+
+  element.remove();
+  region.update();
+  region.update();
+
+  assert.equal(warnings.length, 1);
+  const state = store[stateKey("regions")] as { records: Map<string, unknown> };
+  assert.equal(state.records.size, 0);
+  assert.doesNotThrow(() => region.release());
+});
