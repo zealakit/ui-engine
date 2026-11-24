@@ -42,7 +42,8 @@ function sameRect(left: DOMRect, right: DOMRect): boolean {
  * Scroll is watched with one capture listener on `window`; only scrolls of the
  * reference/floating subtree (or the document) schedule an update. Layout shifts
  * use an `IntersectionObserver` with fine-grained thresholds and a root margin
- * reduced to the reference rect, so movement inside the viewport is observed.
+ * reduced to the reference rect; the observer is rebuilt after each shift so
+ * its margin tracks the new position.
  *
  * @param reference The anchor element or virtual reference.
  * @param floating The floating element.
@@ -159,15 +160,57 @@ export function autoUpdate(
 
   if (layoutShift && typeof IntersectionObserver === "function" && referenceElement !== null) {
     // Fine-grained thresholds plus a root margin around the reference make the
-    // observer fire for movement without scroll/resize (floating-ui's approach).
+    // observer fire for movement without scroll/resize. Rebuild it after every
+    // shift so the margin follows the reference (floating-ui's approach).
     const thresholds = Array.from({ length: 11 }, (_, index) => index / 10);
-    const rect = referenceElement.getBoundingClientRect();
-    const rootMargin = `${-rect.top}px ${-(window.innerWidth - rect.right)}px ${-(
-      window.innerHeight - rect.bottom
-    )}px ${-rect.left}px`;
-    const observer = new IntersectionObserver(schedule, { threshold: thresholds, rootMargin });
-    observer.observe(referenceElement);
-    cleanups.push(() => observer.disconnect());
+    const reference = referenceElement;
+    let layoutObserver: IntersectionObserver | null = null;
+
+    const observeLayoutShift = (): void => {
+      if (destroyed) {
+        return;
+      }
+
+      const rect = reference.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        return;
+      }
+
+      const root = document.documentElement;
+      const rootMargin = `${Math.floor(-rect.top)}px ${Math.floor(
+        -(root.clientWidth - rect.right),
+      )}px ${Math.floor(-(root.clientHeight - rect.bottom))}px ${Math.floor(-rect.left)}px`;
+
+      let firstCallback = true;
+      const observer: IntersectionObserver = new IntersectionObserver(
+        () => {
+          if (destroyed) {
+            return;
+          }
+          if (firstCallback) {
+            firstCallback = false;
+            if (sameRect(reference.getBoundingClientRect(), rect)) {
+              return;
+            }
+          }
+          observer.disconnect();
+          if (layoutObserver === observer) {
+            layoutObserver = null;
+          }
+          schedule();
+          observeLayoutShift();
+        },
+        { threshold: thresholds, rootMargin },
+      );
+      layoutObserver = observer;
+      observer.observe(reference);
+    };
+
+    observeLayoutShift();
+    cleanups.push(() => {
+      layoutObserver?.disconnect();
+      layoutObserver = null;
+    });
   }
 
   if (animationFrame) {

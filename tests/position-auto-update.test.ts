@@ -40,6 +40,7 @@ class FakeIntersectionObserver {
   disconnected = false;
   callback: () => void;
   options: IntersectionObserverInit | undefined;
+  observed: Element[] = [];
 
   constructor(callback: () => void, options?: IntersectionObserverInit) {
     this.callback = callback;
@@ -47,7 +48,9 @@ class FakeIntersectionObserver {
     FakeIntersectionObserver.instances.push(this);
   }
 
-  observe(): void {}
+  observe(element: Element): void {
+    this.observed.push(element);
+  }
 
   disconnect(): void {
     this.disconnected = true;
@@ -248,6 +251,7 @@ test("[§7] animationFrame mode updates only when the rect changes", () => {
 test("[P1] [P4] cleanup removes listeners, observers, and frames; it is idempotent", () => {
   const container = document.createElement("div");
   const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
   container.append(reference);
   document.body.append(container);
 
@@ -351,5 +355,176 @@ test("[§7] layoutShift uses thresholds and a reference-sized root margin", () =
   assert.ok(Array.isArray(thresholds));
   assert.ok(thresholds.length > 2);
   assert.match(String(observer.options?.rootMargin), /px/);
+  stop();
+});
+
+function pinRootClientSize(width: number, height: number): () => void {
+  const root = document.documentElement;
+  Object.defineProperty(root, "clientWidth", { configurable: true, value: width });
+  Object.defineProperty(root, "clientHeight", { configurable: true, value: height });
+  return () => {
+    Reflect.deleteProperty(root, "clientWidth");
+    Reflect.deleteProperty(root, "clientHeight");
+  };
+}
+
+function setRect(element: HTMLElement, x: number, y: number, width: number, height: number): void {
+  element.getBoundingClientRect = () =>
+    ({
+      x,
+      y,
+      width,
+      height,
+      top: y,
+      left: x,
+      right: x + width,
+      bottom: y + height,
+    }) as DOMRect;
+}
+
+const liveIntersectionObservers = (): FakeIntersectionObserver[] =>
+  FakeIntersectionObserver.instances.filter((observer) => !observer.disconnected);
+
+test("[P1] the layout-shift observer uses documentElement size and thresholds", (t) => {
+  const restore = pinRootClientSize(800, 600);
+  t.after(restore);
+  const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
+
+  const stop = autoUpdate(reference, floating, () => {}, {
+    ancestorScroll: false,
+    ancestorResize: false,
+    elementResize: false,
+    layoutShift: true,
+  });
+
+  const observer = FakeIntersectionObserver.instances[0];
+  assert.ok(observer);
+  assert.equal(observer.options?.rootMargin, "-20px -760px -540px -10px");
+  const thresholds = observer.options?.threshold as number[] | undefined;
+  assert.ok(Array.isArray(thresholds));
+  assert.equal(thresholds.length, 11);
+  assert.deepEqual(observer.observed, [reference]);
+
+  stop();
+});
+
+test("[§7] a shift rebuilds the layout-shift observer with a new margin", (t) => {
+  const restore = pinRootClientSize(800, 600);
+  t.after(restore);
+  const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
+
+  let calls = 0;
+  const stop = autoUpdate(
+    reference,
+    floating,
+    () => {
+      calls += 1;
+    },
+    {
+      ancestorScroll: false,
+      ancestorResize: false,
+      elementResize: false,
+      layoutShift: true,
+    },
+  );
+
+  const first = FakeIntersectionObserver.instances[0];
+  assert.ok(first);
+  setRect(reference, 10, 100, 30, 40);
+  first.trigger();
+
+  assert.equal(first.disconnected, true);
+  assert.equal(pendingFrames.length, 1);
+
+  const second = FakeIntersectionObserver.instances[1];
+  assert.ok(second);
+  assert.equal(second.options?.rootMargin, "-100px -760px -460px -10px");
+
+  flushNextFrame();
+  assert.equal(calls, 2);
+  stop();
+});
+
+test("[P4] repeated shifts keep exactly one live layout-shift observer", (t) => {
+  const restore = pinRootClientSize(800, 600);
+  t.after(restore);
+  const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
+
+  const stop = autoUpdate(reference, floating, () => {}, {
+    ancestorScroll: false,
+    ancestorResize: false,
+    elementResize: false,
+    layoutShift: true,
+  });
+
+  for (let step = 1; step <= 3; step += 1) {
+    const observer = FakeIntersectionObserver.instances[step - 1];
+    assert.ok(observer);
+    setRect(reference, 10, 20 + step * 10, 30, 40);
+    observer.trigger();
+    assert.equal(liveIntersectionObservers().length, 1);
+  }
+
+  stop();
+});
+
+test("[P1] cleanup disconnects the rebuilt observer and old callbacks create none", (t) => {
+  const restore = pinRootClientSize(800, 600);
+  t.after(restore);
+  const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
+
+  const stop = autoUpdate(reference, floating, () => {}, {
+    ancestorScroll: false,
+    ancestorResize: false,
+    elementResize: false,
+    layoutShift: true,
+  });
+
+  const first = FakeIntersectionObserver.instances[0];
+  assert.ok(first);
+  setRect(reference, 10, 100, 30, 40);
+  first.trigger();
+  const rebuilt = FakeIntersectionObserver.instances[1];
+  assert.ok(rebuilt);
+
+  stop();
+  assert.equal(liveIntersectionObservers().length, 0);
+  const created = FakeIntersectionObserver.instances.length;
+  rebuilt.trigger();
+  assert.equal(FakeIntersectionObserver.instances.length, created);
+});
+
+test("[§7] the first callback with an unchanged rect does not update", (t) => {
+  const restore = pinRootClientSize(800, 600);
+  t.after(restore);
+  const { reference, floating } = makePair();
+  setRect(reference, 10, 20, 30, 40);
+
+  let calls = 0;
+  const stop = autoUpdate(
+    reference,
+    floating,
+    () => {
+      calls += 1;
+    },
+    {
+      ancestorScroll: false,
+      ancestorResize: false,
+      elementResize: false,
+      layoutShift: true,
+    },
+  );
+
+  const observer = FakeIntersectionObserver.instances[0];
+  assert.ok(observer);
+  observer.trigger();
+
+  assert.equal(calls, 1);
+  assert.equal(pendingFrames.length, 0);
+  assert.equal(FakeIntersectionObserver.instances.length, 1);
   stop();
 });
