@@ -437,3 +437,49 @@ test("[§14.1] release prunes other disconnected regions", (t) => {
   assert.equal(state.records.size, 0);
   assert.equal(warnings.length, 1);
 });
+
+test("[§14.3] a portaled child follows its parent in the F6 cycle", () => {
+  const one = makeRegion("one");
+  const two = makeRegion("two");
+  const three = makeRegion("three");
+
+  // `portal` is last in the DOM but declared as one's child.
+  const portal = document.createElement("section");
+  portal.tabIndex = 0;
+  document.body.append(portal);
+  const portalRegion = createRegion({ element: portal, parent: one.id });
+
+  pressF6();
+  assert.equal(document.activeElement, one.element);
+  pressF6();
+  assert.equal(document.activeElement, portal);
+  pressF6();
+  assert.equal(document.activeElement, two.element);
+  pressF6();
+  assert.equal(document.activeElement, three.element);
+
+  portalRegion.release();
+  three.release();
+  two.release();
+  one.release();
+});
+
+test("[§14.1] releasing the parent re-links the child to document order", () => {
+  const one = makeRegion("one");
+  const two = makeRegion("two");
+  const portal = document.createElement("section");
+  portal.tabIndex = 0;
+  document.body.append(portal);
+  const portalRegion = createRegion({ element: portal, parent: one.id });
+
+  one.release();
+
+  // Without a parent, the child is ordered by its own document position (last).
+  pressF6();
+  assert.equal(document.activeElement, two.element);
+  pressF6();
+  assert.equal(document.activeElement, portal);
+
+  portalRegion.release();
+  two.release();
+});

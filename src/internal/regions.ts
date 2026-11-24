@@ -18,7 +18,10 @@ declare const process: { env: Record<string, string | undefined> } | undefined;
 export type RegionOptions = {
   /** The region's root element (or a getter for it). */
   element: HTMLElement | (() => HTMLElement | null) | null;
-  /** Id of the enclosing region, for portaled content (§14.2). */
+  /**
+   * Id of the enclosing region. A child whose element is portaled out of its
+   * parent is still visited right after it in the F6 cycle (§14.3).
+   */
   parent?: string | null;
   /** Accessible label, used for diagnostics only. */
   label?: string | null;
@@ -182,7 +185,38 @@ function orderedRegions(
     return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
   });
 
-  return entries;
+  // §14.3: a child declared with `parent` is visited right after its parent, so
+  // a region portaled to `body` stays next to the region that opened it instead
+  // of jumping to the end of the cycle.
+  const byId = new Map(entries.map((entry) => [entry.record.id, entry]));
+  const children = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const parentId = entry.record.parent;
+    if (parentId === null || !byId.has(parentId)) {
+      continue;
+    }
+    const siblings = children.get(parentId) ?? [];
+    siblings.push(entry);
+    children.set(parentId, siblings);
+  }
+
+  const ordered: typeof entries = [];
+  const emitted = new Set<string>();
+  const emit = (entry: (typeof entries)[number]): void => {
+    if (emitted.has(entry.record.id)) {
+      return;
+    }
+    emitted.add(entry.record.id);
+    ordered.push(entry);
+    for (const child of children.get(entry.record.id) ?? []) {
+      emit(child);
+    }
+  };
+  for (const entry of entries) {
+    emit(entry);
+  }
+
+  return ordered;
 }
 
 /** §14.4: last focused element, else the first tabbable element, else the region itself. */
