@@ -22,6 +22,10 @@ file API report trong `etc/` được review trong pull request. Contract toàn 
 engine được ghi lại trong
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
+Các entry công khai: `@zealakit/ui-engine`, `/pointer`, `/keyboard` và `/position`. Entry
+`@zealakit/ui-engine/internal` chỉ dành cho các gói Zealakit: không có cam kết SemVer và không
+được tài liệu hóa ở đây.
+
 ## Install
 
 Trong ứng dụng, cài engine một lần cạnh các gói Zealakit mà nó hỗ trợ:

@@ -19,6 +19,9 @@ layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 fr
 API report 文件在 pull request 中审查。engine 副本之间的页面级契约写在
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md) 中。
 
+公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard` 和 `/position`。
+`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：没有 SemVer 承诺，也不在此处文档化。
+
 ## Install
 
 在应用中，将 engine 安装一次，放在它支持的 Zealakit 包旁边：

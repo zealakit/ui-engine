@@ -24,7 +24,14 @@ const failures = [];
  * in pull requests; a coordinator leaves the list when it moves to a public
  * subpath.
  */
-const INTERNAL_ALLOW_LIST = [];
+const INTERNAL_ALLOW_LIST = [
+  "cancelActiveGesture",
+  "claimGesture",
+  "getActiveGesture",
+  "GestureClaim",
+  "GestureInfo",
+  "GestureOptions",
+];
 
 const INTERNAL_EXPORT_KEY = "./internal";
 

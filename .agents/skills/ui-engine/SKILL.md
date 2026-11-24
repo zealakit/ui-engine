@@ -33,6 +33,7 @@ src/
 │   ├── pointer.ts    # isPrimaryPointer, pathContainsElement, getComposedPath
 │   ├── ids.ts        # nextId
 │   ├── dev.ts        # devWarn (guarded at call sites for DCE)
+│   ├── gestures.ts   # page-wide gesture claim (protocol v1)
 │   ├── report.ts     # reportLayerError for throwing app code
 │   ├── ime.ts        # isImeComposing (E2, one place)
 │   └── env.d.ts      # ambient process for the inlined dev gates
@@ -43,7 +44,8 @@ src/
 ├── pointer/          # public subpath /pointer (stateless utilities)
 ├── keyboard/         # public subpath /keyboard: createRovingFocus, createTypeahead
 ├── position/         # public subpath /position: sync computePosition + per-instance autoUpdate
-└── id/               # createId
+├── id/               # createId
+└── internal-api/     # /internal entry (D36): allow-listed @internal exports only
 ```
 
 ## Where does this belong?

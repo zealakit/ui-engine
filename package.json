@@ -50,6 +50,10 @@
     "./position": {
       "types": "./dist/position/index.d.ts",
       "import": "./dist/position/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal-api/index.d.ts",
+      "import": "./dist/internal-api/index.js"
     }
   },
   "scripts": {

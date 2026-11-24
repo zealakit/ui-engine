@@ -1,0 +1,10 @@
+/**
+ * Internal entry for Zealakit packages (D36).
+ *
+ * Nothing here is public API: it has no SemVer guarantee, is not part of the
+ * root barrel or the README API overview, and is not in the generated docs.
+ * Packages import it by name (`@zealakit/ui-engine/internal`) so they share one
+ * typed contract instead of reading `globalThis`.
+ */
+export { cancelActiveGesture, claimGesture, getActiveGesture } from "../internal/gestures.js";
+export type { GestureClaim, GestureInfo, GestureOptions } from "../internal/gestures.js";

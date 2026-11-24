@@ -77,6 +77,22 @@ assumes same-origin code is trusted; do not run untrusted scripts on the same or
 
 `slot` = `{ frame: number \| Timeout \| null; clear: Timeout \| null }`.
 
+## `gestures`
+
+One active page-wide gesture (drag, resize, block move), claimed by the innermost listener that
+crosses its movement threshold (§13).
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `owner` | `GestureRecord \| null` | yes | The current claimant, or `null` when the page is idle. |
+
+`GestureRecord` = `{ id: string; kind: string; element: ElementSource; pointerId: number \| null;
+cancel: (reason: string) => void }`.
+
+Trust note: like every v1 state, this is writable by any same-origin script. The validator rejects
+a bad shape (a non-record owner, a missing `cancel`) and the state is recreated, but it cannot stop
+hostile code from taking the claim.
+
 ## `listeners`
 
 The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document). Each entry:

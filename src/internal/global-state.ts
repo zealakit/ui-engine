@@ -22,7 +22,9 @@ export type StateName =
   | "scroll-lock"
   | "ids"
   | "announcer"
-  | "listeners";
+  | "listeners"
+  | "gestures"
+  | "regions";
 
 /** Shape protocol version. Bump only with an engine major release. */
 export const PROTOCOL = 1;

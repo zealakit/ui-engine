@@ -22,6 +22,10 @@ API report files in `etc/` are reviewed in pull requests. The page-global contra
 copies is written down in
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
+Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard` and `/position`. The
+`@zealakit/ui-engine/internal` entry is for Zealakit packages only: it has no SemVer promise and
+is not documented here.
+
 ## Install
 
 In an app, install the engine once next to the Zealakit packages it powers:

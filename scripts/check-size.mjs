@@ -36,6 +36,7 @@ const entries = {
   pointer: 'export * from "./dist/pointer/index.js";',
   keyboard: 'export * from "./dist/keyboard/index.js";',
   position: 'export * from "./dist/position/index.js";',
+  internal: 'export * from "./dist/internal-api/index.js";',
   root: 'export * from "./dist/index.js";',
 };
 

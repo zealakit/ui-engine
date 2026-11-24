@@ -11,6 +11,14 @@ const entries = [
   { name: "ui-engine-pointer", dts: "dist/pointer/index.d.ts", dir: "api/pointer" },
   { name: "ui-engine-keyboard", dts: "dist/keyboard/index.d.ts", dir: "api/keyboard" },
   { name: "ui-engine-position", dts: "dist/position/index.d.ts", dir: "api/position" },
+  // D36: internal API report only; never generated into docs/api.
+  {
+    name: "ui-engine-internal",
+    dts: "dist/internal-api/index.d.ts",
+    dir: "api/internal",
+    docs: false,
+    internal: true,
+  },
 ];
 
 const temp = join(root, "temp");
@@ -45,6 +53,8 @@ function writeConfig(entry) {
         "ae-forgotten-export": { logLevel: "error" },
         // Release tags are a changesets/versioning concern here, not TSDoc.
         "ae-missing-release-tag": { logLevel: "none" },
+        // D36: the /internal entry is @internal on purpose.
+        "ae-internal-missing-underscore": { logLevel: entry.internal ? "none" : "error" },
       },
       tsdocMessageReporting: {
         // Prose braces and `@param name` without a hyphen are style, not gaps.
@@ -110,11 +120,12 @@ if (mode === "update" || mode === "check") {
     runExtractor(entry, mode === "update");
   }
 } else if (mode === "docs" || mode === "docs-check") {
-  for (const entry of entries) {
+  const documented = entries.filter((entry) => entry.docs !== false);
+  for (const entry of documented) {
     runExtractor(entry, true);
   }
   const allDifferent = [];
-  for (const entry of entries) {
+  for (const entry of documented) {
     const output =
       mode === "docs"
         ? join(docs, entry.dir.replace(/^api\/?/, ""))

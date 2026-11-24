@@ -45,6 +45,11 @@
       "minified": 7744,
       "gzip": 2900,
       "brotli": 2586
+    },
+    "internal": {
+      "minified": 2083,
+      "gzip": 911,
+      "brotli": 824
     }
   }
 }

@@ -135,7 +135,15 @@ export function getGlobalState<T>(name: StateName, create: () => T): T {
   return (store[key] ??= create()) as T;
 }
 
-type StateName = "layers" | "focus-scopes" | "scroll-lock" | "ids" | "announcer" | "listeners";
+type StateName =
+  | "layers"
+  | "focus-scopes"
+  | "scroll-lock"
+  | "ids"
+  | "announcer"
+  | "listeners"
+  | "gestures"
+  | "regions";
 ```
 
 Quy tắc:
@@ -323,6 +331,8 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E14 | Hai bản engine khác version nhưng cùng `v1` | Dùng chung trạng thái; cảnh báo ở dev (mục 3) |
 | E15 | Lớp trên cùng có escapeKey: "ignore" (overlay song song) | Lớp bị bỏ qua khi xét Esc; Esc đi xuống lớp kế tiếp nhận Esc. Khác E1: không nuốt |
 | E16 | Lớp trên cùng có outsidePress: false | Bị bỏ qua khi duyệt click ngoài, không làm điểm dừng; lớp bên dưới vẫn nhận outside-press nếu điểm nhấn nằm ngoài vùng của nó |
+| E18 | Hai chỗ cùng vượt ngưỡng di chuyển trên một `pointermove` | Listener chạy trước thắng (§13.3); chỗ còn lại nhận `null` và không được bắt đầu kéo (đã chốt) |
+| E19 | Phần tử của chủ gesture bị gỡ giữa lúc kéo mà không `release()` | Bị dọn theo §13.6; lần claim sau thành công, dev cảnh báo một lần (đã chốt) |
 | E17 | Overlay song song mở khi đang có lớp modal | Phải nằm trong cây của modal (hoặc được loại khỏi danh sách inert); nếu không vẫn tương tác được trong lúc nền bị khoá. Modal mở lên trên overlay song song thì khoá luôn nó |
 
 ## 9. Kiểm thử bắt buộc
@@ -413,3 +423,37 @@ Mỗi yêu cầu có cách kiểm tra cụ thể để CI tự chặn. Con số 
 | Dung lượng | Càng nhỏ càng tốt, nhưng ưu tiên chất lượng và ít lỗi. Đo và theo dõi, không chặn release vì dung lượng | Đã chốt |
 | Tên hàm | Thống nhất tiền tố `create*` cho hàm tạo tài nguyên cần giải phóng: `createLayer`, `createFocusScope`, `createScrollLock`, `createId`. Hàm hành động hoặc truy vấn giữ động từ: `announce`, `getTopLayer`, `subscribeLayers` | Đã chốt |
 | Background inert cho modal | Để trong overlay, có đếm tham chiếu nội bộ, vì hiện chỉ overlay tạo modal (quy tắc từ 2 gói trở lên). Chuyển vào engine khi gói thứ hai cần modal; đó là thay đổi cộng thêm ở minor, không phá API. Inert chỉ áp dụng cho lớp modal | Đã chốt |
+
+## 13. Bộ điều phối nội bộ: gesture (D26, D36)
+
+`@zealakit/ui-engine/internal` giữ trạng thái `gestures` để cả trang chỉ có một gesture đang hoạt
+động (kéo thả, resize cột, kéo block). Gói dùng nó qua subpath nội bộ, không đọc `globalThis`.
+
+```ts
+type GestureRecord = {
+  id: string;
+  kind: string;
+  element: ElementSource;
+  pointerId: number | null;
+  cancel: (reason: string) => void;
+};
+type GesturesState = { owner: GestureRecord | null };
+```
+
+Quy tắc:
+
+1. **`§13.1` Một chủ mỗi trang.** Trạng thái nằm trên `globalThis` dưới key protocol `v1`, nên mọi
+   bản engine trên trang dùng chung một chủ.
+2. **`§13.2` `claimGesture(options)` trả về claim khi chưa có chủ, ngược lại `null`.** Ai claim
+   trước thắng; không có preemption.
+3. **`§13.3` Claim ở sự kiện đã vượt ngưỡng di chuyển, từ listener bubble.** Nhờ vậy phần tử
+   tương tác trong cùng (tay nắm resize trong một block của editor) claim trước, gesture ngoài
+   nhận `null`.
+4. **`§13.4` `claim.release()` idempotent.** Release một claim cũ (chủ đã đổi) không làm gì.
+5. **`§13.5` `cancelActiveGesture(reason)` gọi `cancel` của chủ đúng một lần rồi xóa chủ.** Nếu
+   `cancel` ném lỗi thì báo qua `reportLayerError` và chủ vẫn bị xóa.
+6. **`§13.6` Claim có `element` không còn kết nối bị dọn ở lần `claimGesture` hoặc
+   `getActiveGesture` kế tiếp** (kiểu E10, dev cảnh báo một lần).
+
+Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp
+tạm) và `pointercancel` thuộc về drag session trong gói.

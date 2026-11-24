@@ -62,6 +62,34 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
   ]);
 });
 
+test("[NFR-5] importing /internal without a DOM is inert until a claim is made", () => {
+  const script = `
+    const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
+    const internal = await import("./dist/internal-api/index.js");
+    const addedAtImport = Object.getOwnPropertySymbols(globalThis)
+      .filter((key) => !beforeSymbols.includes(key));
+    const active = internal.getActiveGesture();
+    console.log(JSON.stringify({
+      windowType: typeof window,
+      exports: Object.keys(internal).sort(),
+      addedAtImport,
+      active,
+    }));
+  `;
+
+  const result = runWithoutDom<{
+    windowType: string;
+    exports: string[];
+    addedAtImport: unknown[];
+    active: unknown;
+  }>(script);
+
+  assert.equal(result.windowType, "undefined");
+  assert.deepEqual(result.addedAtImport, []);
+  assert.equal(result.active, null);
+  assert.deepEqual(result.exports, ["cancelActiveGesture", "claimGesture", "getActiveGesture"]);
+});
+
 test("[P2] listener subscriptions are inert without a document", () => {
   const script = `
     const beforeSymbols = Object.getOwnPropertySymbols(globalThis);

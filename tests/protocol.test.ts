@@ -3,6 +3,7 @@ import { test } from "node:test";
 import * as primary from "../dist/index.js";
 import { stateKey } from "../dist/internal/index.js";
 import type { StateName } from "../dist/internal/index.js";
+import { claimGesture } from "../dist/internal/gestures.js";
 
 // A query suffix creates a second module instance of `createId` while the rest
 // of the engine stays shared. A module-level counter would now be split in two.
@@ -73,6 +74,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   scope.activate();
   const unlock = primary.createScrollLock();
   primary.announce("shape");
+  const gesture = claimGesture({ element, kind: "drag" });
 
   assert.deepEqual(topShape("layers"), {
     listeners: "object",
@@ -91,6 +93,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   assert.deepEqual(topShape("scroll-lock"), { count: "number", saved: "object" });
   assert.deepEqual(topShape("ids"), { next: "number" });
   assert.deepEqual(topShape("announcer"), { pending: "object", regions: "object" });
+  assert.deepEqual(topShape("gestures"), { owner: "object" });
 
   const announcer = store[stateKey("announcer")] as {
     regions: Record<string, unknown>;
@@ -100,6 +103,16 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   assert.deepEqual(Object.keys(announcer.pending).sort(), ["assertive", "polite"]);
   const politeSlot = announcer.pending.polite as Record<string, unknown>;
   assert.deepEqual(Object.keys(politeSlot).sort(), ["clear", "frame"]);
+
+  const gestures = store[stateKey("gestures")] as { owner: Record<string, unknown> };
+  assert.deepEqual(Object.keys(gestures.owner).sort(), [
+    "cancel",
+    "element",
+    "id",
+    "kind",
+    "pointerId",
+  ]);
+  gesture?.release();
 
   const listeners = store[stateKey("listeners")] as WeakMap<Document, Record<string, unknown>>;
   assert.equal(kind(listeners), "weakmap");
