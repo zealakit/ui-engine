@@ -222,6 +222,15 @@ function subpathOf(file) {
 
 /** @param {string | null} from @param {string | null} to */
 function isAllowedImport(from, to) {
+  // D36: only `src/internal-api/` may be imported by `src/internal-api/`, and it
+  // may reach only `internal/` and `types/`. Nothing else may import it, and the
+  // root barrel never re-exports it.
+  if (to === "internal-api") {
+    return from === "internal-api";
+  }
+  if (from === "internal-api") {
+    return to === "internal" || to === "types";
+  }
   if (from === null) {
     return true;
   }
@@ -268,7 +277,8 @@ function checkImports(file, sourceFile) {
               line + 1,
               "§2.3",
               `Import \`${value}\` crosses into \`${targetSubpath ?? "the root entry"}\`; ` +
-                "subpaths may only import their own files, `types/` and `internal/`.",
+                "subpaths may only import their own files, `types/` and `internal/` " +
+                "(and `internal-api/` for that entry only, D36).",
             );
           }
         }

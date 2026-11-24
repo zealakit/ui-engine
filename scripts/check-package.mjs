@@ -5,7 +5,9 @@
  * version constant that cannot drift from the manifest.
  *
  * Codes match the technical spec: NFR-1 (zero dependencies), S4 (no install
- * scripts), §2.3 (`internal/` is never exported), §11 (release version).
+ * scripts), §2.3 (`src/internal/` is never exported; the single D36 exception is
+ * `./internal` → `dist/internal-api/` with an allow-listed, @internal surface),
+ * §11 (release version).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +18,15 @@ const manifestPath = path.join(rootDir, "package.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 const failures = [];
+
+/**
+ * D36: the only export names `@zealakit/ui-engine/internal` may expose. Reviewed
+ * in pull requests; a coordinator leaves the list when it moves to a public
+ * subpath.
+ */
+const INTERNAL_ALLOW_LIST = [];
+
+const INTERNAL_EXPORT_KEY = "./internal";
 
 /** @param {string} code @param {string} message */
 function fail(code, message) {
@@ -89,10 +100,117 @@ if (!exportsField || typeof exportsField !== "object") {
   fail("§2.3", "package.json must define an `exports` object.");
 } else {
   for (const [key, value] of Object.entries(exportsField)) {
+    if (key === INTERNAL_EXPORT_KEY) {
+      checkInternalTarget(key, value);
+      continue;
+    }
     if (key.includes("internal")) {
-      fail("§2.3", `\`internal/\` must never be exported; found export key \`${key}\`.`);
+      fail(
+        "§2.3",
+        `\`src/internal/\` must never be exported; the only exception is \`${INTERNAL_EXPORT_KEY}\` ` +
+          `(D36); found export key \`${key}\`.`,
+      );
+      continue;
     }
     checkTarget(key, value);
+  }
+}
+
+/**
+ * D36: `./internal` may only point into `dist/internal-api/`, and only through
+ * the two subpath keys (`types`, `import`).
+ *
+ * @param {string} exportKey
+ * @param {unknown} target
+ */
+function checkInternalTarget(exportKey, target) {
+  if (!target || typeof target !== "object" || Array.isArray(target)) {
+    fail(
+      "§2.3",
+      `Export \`${exportKey}\` must map to { types, import } under \`dist/internal-api/\`.`,
+    );
+    return;
+  }
+  for (const [condition, value] of Object.entries(target)) {
+    if (condition !== "types" && condition !== "import") {
+      fail("§2.3", `Export \`${exportKey}\` has an unexpected condition \`${condition}\`.`);
+      continue;
+    }
+    if (typeof value !== "string" || !value.startsWith("./dist/internal-api/")) {
+      fail(
+        "§2.3",
+        `Export \`${exportKey}\` condition \`${condition}\` must point under ./dist/internal-api/.`,
+      );
+      continue;
+    }
+    if (!existsSync(path.resolve(rootDir, value))) {
+      fail("§2.3", `Export \`${exportKey}\` target \`${value}\` does not exist; run the build.`);
+    }
+  }
+}
+
+const internalApiDir = path.join(rootDir, "src", "internal-api");
+const internalApiEntry = path.join(internalApiDir, "index.ts");
+if (existsSync(internalApiDir)) {
+  if (!existsSync(internalApiEntry)) {
+    fail("§2.3", "src/internal-api/ exists without an index.ts.");
+  } else {
+    checkInternalSurface(internalApiEntry);
+  }
+}
+
+/**
+ * Every name exported from `src/internal-api/index.ts` must be on the allow-list
+ * and re-exported explicitly (never `export *`).
+ *
+ * @param {string} file
+ */
+function checkInternalSurface(file) {
+  const source = readFileSync(file, "utf8");
+  if (/export\s*\*/.test(source)) {
+    fail("§2.3", "src/internal-api/index.ts must not use `export *` (D36).");
+  }
+
+  const names = [];
+  for (const match of source.matchAll(
+    /export\s+(?:async\s+)?(?:function|const|let|var|type|class|enum)\s+(\w+)/g,
+  )) {
+    names.push(match[1]);
+  }
+  for (const match of source.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)) {
+    for (const part of (match[1] ?? "").split(",")) {
+      const name = part
+        .trim()
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim();
+      if (name) names.push(name);
+    }
+  }
+
+  for (const name of names) {
+    if (!INTERNAL_ALLOW_LIST.includes(name)) {
+      fail("§2.3", `src/internal-api exports \`${name}\`, which is not on the allow-list (D36).`);
+    }
+  }
+}
+
+const PUBLIC_ENTRY_FILES = [
+  "src/index.ts",
+  "src/pointer/index.ts",
+  "src/keyboard/index.ts",
+  "src/position/index.ts",
+  "src/layer/index.ts",
+  "src/focus/index.ts",
+  "src/scroll-lock/index.ts",
+  "src/announcer/index.ts",
+  "src/id/index.ts",
+];
+for (const entry of PUBLIC_ENTRY_FILES) {
+  const entryPath = path.join(rootDir, entry);
+  if (!existsSync(entryPath)) continue;
+  if (/internal-api/.test(readFileSync(entryPath, "utf8"))) {
+    fail("§2.3", `${entry} must not import or re-export \`internal-api/\` (D36).`);
   }
 }
 
@@ -104,7 +222,11 @@ function checkTarget(exportKey, target) {
   if (typeof target === "string") {
     const targetPath = path.resolve(rootDir, target);
     if (target.includes("internal")) {
-      fail("§2.3", `Export \`${exportKey}\` exposes \`internal/\` through \`${target}\`.`);
+      fail(
+        "§2.3",
+        `Export \`${exportKey}\` exposes \`src/internal/\` through \`${target}\`; ` +
+          `only \`${INTERNAL_EXPORT_KEY}\` → \`dist/internal-api/\` is allowed (D36).`,
+      );
       return;
     }
     if (target.startsWith("src/") || target.startsWith("./src/")) {
