@@ -6,15 +6,12 @@
 
 Options for [createTypeahead()](./ui-engine.createtypeahead.md)<!-- -->.
 
+Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getTextAt` (`exactOptionalPropertyTypes` rejects mixing them).
+
 **Signature:**
 
 ```typescript
-export type TypeaheadOptions = {
-    items: () => readonly HTMLElement[];
-    getText?: (item: HTMLElement) => string;
-    getActiveIndex: () => number;
-    onMatch: (item: HTMLElement, index: number) => void;
-    timeout?: number;
-    isDisabled?: (item: HTMLElement) => boolean;
-};
+export type TypeaheadOptions = TypeaheadItemOptions | TypeaheadIndexOptions;
 ```
+**References:** [TypeaheadItemOptions](./ui-engine.typeaheaditemoptions.md)<!-- -->, [TypeaheadIndexOptions](./ui-engine.typeaheadindexoptions.md)
+

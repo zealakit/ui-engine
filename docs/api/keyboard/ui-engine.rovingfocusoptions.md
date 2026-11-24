@@ -6,19 +6,12 @@
 
 Options for [createRovingFocus()](./ui-engine.createrovingfocus.md)<!-- -->.
 
+Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getItemAt` (`exactOptionalPropertyTypes` rejects mixing them).
+
 **Signature:**
 
 ```typescript
-export type RovingFocusOptions = {
-    container: ElementSource;
-    items: () => readonly HTMLElement[];
-    orientation?: RovingOrientation;
-    wrap?: boolean;
-    dir?: RovingDirection;
-    homeEnd?: boolean;
-    isDisabled?: (item: HTMLElement) => boolean;
-    onActiveChange?: (item: HTMLElement, index: number) => void;
-};
+export type RovingFocusOptions = RovingFocusItemOptions | RovingFocusIndexOptions;
 ```
-**References:** [RovingOrientation](./ui-engine.rovingorientation.md)<!-- -->, [RovingDirection](./ui-engine.rovingdirection.md)
+**References:** [RovingFocusItemOptions](./ui-engine.rovingfocusitemoptions.md)<!-- -->, [RovingFocusIndexOptions](./ui-engine.rovingfocusindexoptions.md)
 

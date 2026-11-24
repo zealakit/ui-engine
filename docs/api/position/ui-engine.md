@@ -30,7 +30,7 @@ Per-instance listeners and observers (D20); utilities are stateless (spec §7), 
 
 A no-op cleanup is returned without a `window` (SSR). Cleanup is idempotent and removes every listener/observer and cancels the pending frame (P1/P4).
 
-Scroll is watched with one capture listener on `window`<!-- -->; only scrolls of the reference/floating subtree (or the document) schedule an update. For a virtual reference, "the reference subtree" is its `contextElement` (the editor or field the caret sits in), so a scrolled ancestor still follows it. `visualViewport` `scroll` and `resize` are watched too (pinch-zoom pan, iOS keyboard). Layout shifts use an `IntersectionObserver` with fine-grained thresholds and a root margin reduced to the reference rect; the observer is rebuilt after each shift so its margin tracks the new position, and it is only created for an element reference (a virtual rect has nothing to observe).
+Scroll is watched with one capture listener on the anchor's window; only scrolls of the reference/floating subtree, the document, or the window itself schedule an update. For a virtual reference, "the reference subtree" is its `contextElement` (the editor or field the caret sits in), so a scrolled ancestor still follows it, and that element's own window is the one watched when it lives in a same-origin iframe (AUD-POS-1). `visualViewport` `scroll` and `resize` are watched too (pinch-zoom pan, iOS keyboard). Layout shifts use an `IntersectionObserver` with fine-grained thresholds and a root margin reduced to the reference rect; the observer is rebuilt after each shift so its margin tracks the new position, and it is only created for an element reference (a virtual rect has nothing to observe).
 
 
 </td></tr>

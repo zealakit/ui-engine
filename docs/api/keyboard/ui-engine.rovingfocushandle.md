@@ -14,6 +14,7 @@ export type RovingFocusHandle = {
         focus?: boolean;
     }): void;
     getActive(): HTMLElement | null;
+    getActiveIndex(): number;
     refresh(): void;
     destroy(): void;
 };

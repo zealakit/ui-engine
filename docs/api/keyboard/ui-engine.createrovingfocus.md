@@ -8,6 +8,8 @@ Manage a roving tabindex over a one-dimensional list.
 
 Exactly one enabled item has `tabindex="0"`<!-- -->; arrow keys move focus to the next enabled item (optionally wrapping), Home/End jump to the ends, and a pointer focus updates the active item. Stateless: one `keydown` and one `focusin` listener on the container, removed by `destroy()`<!-- -->.
 
+\*\*Index mode\*\* drives a virtualized collection by logical index. `setActive` and every keyboard move call `ensureRendered(index)` first and focus the item on the next frame, and a newer move cancels the pending focus (E27). When the active item is scrolled out, the container keeps `tabindex="0"` so Tab can re-enter the list (E29). A `count` that shrinks clamps the active index to the last enabled item (E28).
+
 Grid navigation (two dimensions) is out of scope (spec §7).
 
 **Signature:**
@@ -46,7 +48,7 @@ options
 
 </td><td>
 
-Container, item getter, and keyboard behaviour.
+Container, items (or count + getItemAt), and keyboard behaviour.
 
 
 </td></tr>
@@ -57,7 +59,11 @@ Container, item getter, and keyboard behaviour.
 
 The controller handle.
 
-## Example
+## Example 1
 
 const roving = createRovingFocus(<!-- -->{ container: menu, items: () =<!-- -->&gt; \[...menu.querySelectorAll<HTMLElement>('\[role="menuitem"\]')\], }<!-- -->);
+
+## Example 2
+
+const virtual = createRovingFocus(<!-- -->{ container: list, count: () =<!-- -->&gt; nodeCount, getItemAt: (index) =<!-- -->&gt; list.querySelector<HTMLElement>(`[data-index="${index}"]`<!-- -->), ensureRendered: (index) =<!-- -->&gt; virtualizer.scrollToIndex(index), }<!-- -->);
 

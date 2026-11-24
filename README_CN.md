@@ -21,6 +21,8 @@ API report 文件在 pull request 中审查。engine 副本之间的页面级契
 
 公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard` 和 `/position`。
 `@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：没有 SemVer 承诺，也不在此处文档化。
+它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；引入它的包声明 peer 为 `~<minor>`
+（beta 期间为精确的 `1.0.0-beta.1`）。
 
 ## Install
 
@@ -255,6 +257,11 @@ menu.addEventListener("keydown", (event) => {
 不绑定任何 listener（每次 `keydown` 传给它），从当前 active item 之后开始并 wrap，循环重复字符，
 匹配不区分大小写和重音，包括越南语 `đ`（`"dau"` 可找到 `"Đậu"`）。Space 会延续查询，但从不启动
 查询。
+
+两个 helper 还提供面向虚拟化集合的 **index mode**：只有一部分 item 被渲染时，给
+`createRovingFocus` 传 `count` + `getItemAt`（可选 `ensureRendered`），或给 `createTypeahead` 传
+`count` + `getTextAt`。此时移动与 typeahead 基于逻辑 index 工作，先渲染再 focus，且每次按键最多
+扫描 `count` 个 item。两种 mode 是可区分联合，把 `items` 和 `count` 混用将无法编译。
 
 ### Positioning (`/position`)
 

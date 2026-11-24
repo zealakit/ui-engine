@@ -272,6 +272,12 @@ type-to-find 500 ms, không gắn listener nào (bạn truyền từng `keydown`
 đang active và wrap, xoay vòng ký tự lặp lại, và so khớp không phân biệt hoa/thường và dấu, kể cả
 tiếng Việt `đ` (`"dau"` tìm thấy `"Đậu"`). Space tiếp tục query nhưng không bao giờ bắt đầu query.
 
+Cả hai helper còn có **index mode** cho bộ sưu tập ảo hóa, nơi chỉ một cửa sổ item được render:
+truyền `count` + `getItemAt` (và tùy chọn `ensureRendered`) cho `createRovingFocus`, hoặc `count` +
+`getTextAt` cho `createTypeahead`. Di chuyển và typeahead khi đó làm việc trên index logic, render
+item trước khi focus, và không quét quá `count` item cho một lần nhấn phím. Hai mode là một union
+phân biệt, nên trộn `items` với `count` sẽ không biên dịch được.
+
 ### Positioning (`/position`)
 
 ```ts

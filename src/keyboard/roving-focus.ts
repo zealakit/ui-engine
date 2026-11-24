@@ -8,14 +8,10 @@ export type RovingOrientation = "horizontal" | "vertical" | "both";
 /** How horizontal arrows map to visual direction. */
 export type RovingDirection = "ltr" | "rtl" | "auto";
 
-/**
- * Options for {@link createRovingFocus}.
- */
-export type RovingFocusOptions = {
+/** Options shared by both modes. */
+type RovingFocusBase = {
   /** The element that owns the items and receives the keydown/focusin events. */
   container: ElementSource;
-  /** Returns the current items, in visual order. The caller decides membership. */
-  items: () => readonly HTMLElement[];
   /** Which arrow keys move. Defaults to `"vertical"`. */
   orientation?: RovingOrientation;
   /** Whether movement wraps at the ends. Defaults to `true`. */
@@ -27,14 +23,56 @@ export type RovingFocusOptions = {
   dir?: RovingDirection;
   /** Whether Home/End jump to the first/last item. Defaults to `true`. */
   homeEnd?: boolean;
+  /** Called when the active item changes. */
+  onActiveChange?: (item: HTMLElement | null, index: number) => void;
+};
+
+/** Element mode: every item is rendered (the original API). */
+export type RovingFocusItemOptions = RovingFocusBase & {
+  /** Returns the current items, in visual order. The caller decides membership. */
+  items: () => readonly HTMLElement[];
   /**
    * Whether an item is skipped by keyboard movement. Defaults to
    * `aria-disabled="true"` or a `disabled` attribute.
    */
   isDisabled?: (item: HTMLElement) => boolean;
-  /** Called when the active item changes. */
-  onActiveChange?: (item: HTMLElement, index: number) => void;
+  count?: never;
+  getItemAt?: never;
+  ensureRendered?: never;
+  isDisabledAt?: never;
 };
+
+/**
+ * Index mode: a virtualized collection. Only a window of the items is rendered,
+ * so movement is expressed as a logical index (E27–E29).
+ */
+export type RovingFocusIndexOptions = RovingFocusBase & {
+  /** Number of logical items. */
+  count: () => number;
+  /** The rendered element for an index, or `null` when it is scrolled out. */
+  getItemAt: (index: number) => HTMLElement | null;
+  /**
+   * Render the item for an index before it is focused. Called by `setActive`
+   * and by keyboard movement; the focus happens on the next frame, after the
+   * promise settles.
+   */
+  ensureRendered?: (index: number) => void | Promise<void>;
+  /**
+   * Whether a logical item is skipped. Defaults to `false` (nothing known about
+   * unrendered items).
+   */
+  isDisabledAt?: (index: number) => boolean;
+  items?: never;
+  isDisabled?: never;
+};
+
+/**
+ * Options for {@link createRovingFocus}.
+ *
+ * Exactly one mode is accepted: `items` **or** `count` + `getItemAt`
+ * (`exactOptionalPropertyTypes` rejects mixing them).
+ */
+export type RovingFocusOptions = RovingFocusItemOptions | RovingFocusIndexOptions;
 
 /**
  * A roving-tabindex controller for one-dimensional lists.
@@ -42,16 +80,28 @@ export type RovingFocusOptions = {
 export type RovingFocusHandle = {
   /** Make an item (or index) active; focuses it unless `focus: false`. */
   setActive(item: HTMLElement | number, options?: { focus?: boolean }): void;
-  /** The current active item, or `null` when there is none. */
+  /** The current active item, or `null` when there is none or it is unrendered. */
   getActive(): HTMLElement | null;
+  /** The current active logical index, or `-1` when there is none. */
+  getActiveIndex(): number;
   /** Re-read the items and re-apply `tabindex` after the item list changes. */
   refresh(): void;
-  /** Remove both listeners. Does not reset `tabindex` values. */
+  /** Remove both listeners and cancel a pending focus. Does not reset `tabindex`. */
   destroy(): void;
 };
 
 function defaultIsDisabled(item: HTMLElement): boolean {
   return item.getAttribute("aria-disabled") === "true" || item.hasAttribute("disabled");
+}
+
+/** Schedule a one-shot callback on the next frame (or next macrotask). */
+function nextFrame(callback: () => void): () => void {
+  if (typeof requestAnimationFrame === "function") {
+    const handle = requestAnimationFrame(callback);
+    return () => cancelAnimationFrame(handle);
+  }
+  const handle = setTimeout(callback, 0);
+  return () => clearTimeout(handle);
 }
 
 /**
@@ -62,9 +112,16 @@ function defaultIsDisabled(item: HTMLElement): boolean {
  * pointer focus updates the active item. Stateless: one `keydown` and one
  * `focusin` listener on the container, removed by `destroy()`.
  *
+ * **Index mode** drives a virtualized collection by logical index. `setActive`
+ * and every keyboard move call `ensureRendered(index)` first and focus the item
+ * on the next frame, and a newer move cancels the pending focus (E27). When the
+ * active item is scrolled out, the container keeps `tabindex="0"` so Tab can
+ * re-enter the list (E29). A `count` that shrinks clamps the active index to the
+ * last enabled item (E28).
+ *
  * Grid navigation (two dimensions) is out of scope (spec §7).
  *
- * @param options Container, item getter, and keyboard behaviour.
+ * @param options Container, items (or count + getItemAt), and keyboard behaviour.
  * @returns The controller handle.
  *
  * @example
@@ -72,79 +129,225 @@ function defaultIsDisabled(item: HTMLElement): boolean {
  *   container: menu,
  *   items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
  * });
+ *
+ * @example
+ * const virtual = createRovingFocus({
+ *   container: list,
+ *   count: () => nodeCount,
+ *   getItemAt: (index) => list.querySelector<HTMLElement>(`[data-index="${index}"]`),
+ *   ensureRendered: (index) => virtualizer.scrollToIndex(index),
+ * });
  */
 export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandle {
   const orientation = options.orientation ?? "vertical";
   const wrap = options.wrap ?? true;
   const dir = options.dir ?? "auto";
   const homeEnd = options.homeEnd ?? true;
-  const isDisabled = options.isDisabled ?? defaultIsDisabled;
+
+  const indexMode = isIndexMode(options);
+  const readCount = (): number => (indexMode ? options.count() : options.items().length);
+  const getItemAt = (index: number): HTMLElement | null => {
+    if (index < 0 || index >= readCount()) {
+      return null;
+    }
+    if (!indexMode) {
+      const item = options.items()[index];
+      return item !== undefined && item.isConnected ? item : null;
+    }
+    const item = options.getItemAt(index);
+    return item !== null && item.isConnected ? item : null;
+  };
+  const isDisabledAt = (index: number): boolean => {
+    if (!indexMode) {
+      const item = getItemAt(index);
+      return item === null ? true : (options.isDisabled ?? defaultIsDisabled)(item);
+    }
+    const check = options.isDisabledAt;
+    if (check !== undefined) {
+      return check(index);
+    }
+    const item = getItemAt(index);
+    return item === null ? false : defaultIsDisabled(item);
+  };
+  const ensureRendered = (index: number): void | Promise<void> => {
+    if (!indexMode) {
+      return;
+    }
+    return options.ensureRendered?.(index);
+  };
+
+  /** Every rendered element, element mode only: used to re-apply `tabindex`. */
+  const renderedItems = (): readonly HTMLElement[] =>
+    indexMode ? [] : options.items().filter((item) => item.isConnected);
 
   let container = resolveElement(options.container);
   let attachedContainer: Element | null = null;
-  let active: HTMLElement | null = null;
+  let activeIndex = -1;
   let destroyed = false;
+  let focusToken = 0;
+  let cancelPendingFocus: (() => void) | null = null;
 
-  const readItems = (): HTMLElement[] => options.items().filter((item) => item.isConnected);
+  const firstEnabledIndex = (): number => {
+    const count = readCount();
+    for (let index = 0; index < count; index += 1) {
+      if (!isDisabledAt(index)) {
+        return index;
+      }
+    }
+    return -1;
+  };
 
-  const applyTabindex = (items: readonly HTMLElement[]): void => {
-    for (const item of items) {
-      item.tabIndex = item === active ? 0 : -1;
+  const clampIndex = (): number => {
+    const count = readCount();
+    if (count === 0) {
+      return -1;
+    }
+    if (activeIndex < 0) {
+      return firstEnabledIndex();
+    }
+    if (activeIndex >= count) {
+      // E28: a shrunken collection clamps to the last enabled item.
+      for (let index = count - 1; index >= 0; index -= 1) {
+        if (!isDisabledAt(index)) {
+          return index;
+        }
+      }
+      return -1;
+    }
+    return activeIndex;
+  };
+
+  const lastEnabledIndex = (): number => {
+    for (let index = readCount() - 1; index >= 0; index -= 1) {
+      if (!isDisabledAt(index)) {
+        return index;
+      }
+    }
+    return -1;
+  };
+
+  /** The first enabled index at or after `from`, scanning in `step` direction. */
+  const scan = (from: number, step: 1 | -1): number => {
+    const count = readCount();
+    if (count === 0) {
+      return -1;
+    }
+    let candidate = from;
+    for (let guard = 0; guard < count; guard += 1) {
+      if (candidate < 0 || candidate >= count) {
+        return -1;
+      }
+      if (!isDisabledAt(candidate)) {
+        return candidate;
+      }
+      candidate += step;
+    }
+    return -1;
+  };
+
+  const applyTabindex = (): void => {
+    if (!indexMode) {
+      const items = renderedItems();
+      for (const item of items) {
+        item.tabIndex = item === getItemAt(activeIndex) ? 0 : -1;
+      }
+      return;
+    }
+    // Index mode: keep exactly one rendered item tabbable, and keep the
+    // container itself tabbable when the active item is unrendered (E29).
+    const activeItem = getItemAt(activeIndex);
+    for (const item of renderedItems()) {
+      item.tabIndex = item === activeItem ? 0 : -1;
+    }
+    if (container === null || !(container instanceof HTMLElement)) {
+      return;
+    }
+    if (activeItem === null) {
+      if (container.getAttribute("tabindex") === null) {
+        container.tabIndex = 0;
+      }
+    } else if (container.getAttribute("tabindex") === null && container.tabIndex === 0) {
+      container.tabIndex = -1;
     }
   };
 
-  const enabledItems = (items: readonly HTMLElement[]): HTMLElement[] =>
-    items.filter((item) => !isDisabled(item));
-
-  const selectInitial = (items: readonly HTMLElement[]): HTMLElement | null => {
-    const enabled = enabledItems(items);
-    return enabled.find((item) => item.tabIndex === 0) ?? enabled[0] ?? null;
+  const focusItemAt = (index: number, token: number): void => {
+    cancelPendingFocus = null;
+    if (token !== focusToken || destroyed) {
+      return;
+    }
+    const item = getItemAt(index);
+    if (item !== null) {
+      focusElement(item);
+      applyTabindex();
+    }
   };
 
-  const setActiveInternal = (item: HTMLElement, index: number, moveFocus: boolean): void => {
-    const changed = item !== active;
-    active = item;
-    applyTabindex(readItems());
+  const focusAt = (index: number): void => {
+    focusToken += 1;
+    cancelPendingFocus?.();
+    cancelPendingFocus = null;
+    const token = focusToken;
+    if (indexMode) {
+      // Render first, then focus. A newer move bumps the token and wins (E27).
+      const pending = ensureRendered(index);
+      if (pending instanceof Promise) {
+        void pending.then(() => {
+          if (token === focusToken && !destroyed) {
+            focusItemAt(index, token);
+            return;
+          }
+        });
+        return;
+      }
+    }
+    const item = getItemAt(index);
+    if (item !== null) {
+      focusElement(item);
+      return;
+    }
+    cancelPendingFocus = nextFrame(() => focusItemAt(index, token));
+  };
+
+  const setActiveIndex = (index: number, moveFocus: boolean): void => {
+    const changed = index !== activeIndex;
+    activeIndex = index;
+    applyTabindex();
     if (changed) {
-      options.onActiveChange?.(item, index);
+      options.onActiveChange?.(getItemAt(index), index);
     }
     if (moveFocus) {
-      focusElement(item);
+      focusAt(index);
     }
   };
 
   const move = (delta: 1 | -1): void => {
-    const items = readItems();
-    const enabled = enabledItems(items);
-    if (enabled.length === 0) {
+    const count = readCount();
+    if (count === 0) {
       return;
     }
-
-    const current = active !== null ? enabled.indexOf(active) : -1;
-    let nextIndex: number;
+    const current = clampIndex();
+    let next: number;
     if (current === -1) {
-      nextIndex = delta > 0 ? 0 : enabled.length - 1;
+      next = delta > 0 ? firstEnabledIndex() : lastEnabledIndex();
     } else {
-      nextIndex = current + delta;
-      if (nextIndex < 0) {
-        nextIndex = wrap ? enabled.length - 1 : 0;
-      } else if (nextIndex >= enabled.length) {
-        nextIndex = wrap ? 0 : enabled.length - 1;
+      next = scan(current + delta, delta);
+      if (next === -1 && wrap) {
+        next = delta > 0 ? firstEnabledIndex() : lastEnabledIndex();
+      }
+      if (next === -1) {
+        next = current;
       }
     }
-
-    const next = enabled[nextIndex];
-    if (next !== undefined) {
-      setActiveInternal(next, items.indexOf(next), true);
+    if (next !== -1) {
+      setActiveIndex(next, true);
     }
   };
 
   const jump = (edge: "first" | "last"): void => {
-    const items = readItems();
-    const enabled = enabledItems(items);
-    const next = edge === "first" ? enabled[0] : enabled[enabled.length - 1];
-    if (next !== undefined) {
-      setActiveInternal(next, items.indexOf(next), true);
+    const next = edge === "first" ? firstEnabledIndex() : lastEnabledIndex();
+    if (next !== -1) {
+      setActiveIndex(next, true);
     }
   };
 
@@ -229,13 +432,29 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     }
     const element = target as Element;
 
-    const items = readItems();
-    const item = items.find((candidate) => candidate === element || candidate.contains(element));
-    if (item === undefined || isDisabled(item)) {
+    if (!indexMode) {
+      const items = options.items();
+      const item = items.find((candidate) => candidate === element || candidate.contains(element));
+      if (item === undefined) {
+        return;
+      }
+      const index = items.indexOf(item);
+      if (item === getItemAt(activeIndex)) {
+        return;
+      }
+      if (isDisabledAt(index)) {
+        return;
+      }
+      setActiveIndex(index, false);
       return;
     }
 
-    setActiveInternal(item, items.indexOf(item), false);
+    // Index mode: confirm a focus that landed on the active rendered item; the
+    // caller owns the index otherwise (there is no way to map 100k items).
+    const activeItem = getItemAt(clampIndex());
+    if (activeItem !== null && (activeItem === element || activeItem.contains(element))) {
+      return;
+    }
   };
 
   const warnMissingContainer = (): void => {
@@ -258,9 +477,25 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     next?.addEventListener("focusin", onFocusIn as EventListener);
   };
 
-  const initialItems = readItems();
-  active = selectInitial(initialItems);
-  applyTabindex(initialItems);
+  const selectInitial = (): number => {
+    if (indexMode) {
+      // Keep an existing active index when it is still valid.
+      if (activeIndex >= 0 && activeIndex < readCount() && !isDisabledAt(activeIndex)) {
+        return activeIndex;
+      }
+      return firstEnabledIndex();
+    }
+    const items = renderedItems();
+    const enabled = items.filter((item) => !isDisabledAt(items.indexOf(item)));
+    if (enabled.length === 0) {
+      return -1;
+    }
+    const preferred = enabled.find((item) => item.tabIndex === 0) ?? enabled[0];
+    return preferred === undefined ? -1 : items.indexOf(preferred);
+  };
+
+  activeIndex = selectInitial();
+  applyTabindex();
   if (container === null) {
     warnMissingContainer();
   }
@@ -271,16 +506,31 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
       if (destroyed) {
         return;
       }
-      const items = readItems();
-      const item = typeof target === "number" ? items[target] : target;
-      if (item === undefined || !items.includes(item) || isDisabled(item)) {
+      let index: number;
+      if (typeof target === "number") {
+        index = target;
+      } else {
+        if (indexMode) {
+          return;
+        }
+        const items = options.items();
+        index = items.indexOf(target);
+        if (index === -1) {
+          return;
+        }
+      }
+      if (index < 0 || index >= readCount() || isDisabledAt(index)) {
         return;
       }
-      setActiveInternal(item, items.indexOf(item), setOptions.focus ?? true);
+      setActiveIndex(index, setOptions.focus ?? true);
     },
 
     getActive() {
-      return active !== null && readItems().includes(active) ? active : null;
+      return getItemAt(activeIndex);
+    },
+
+    getActiveIndex() {
+      return clampIndex();
     },
 
     refresh() {
@@ -292,11 +542,17 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
         warnMissingContainer();
       }
       attachContainer(container);
-      const items = readItems();
-      if (active === null || !items.includes(active) || isDisabled(active)) {
-        active = selectInitial(items);
+      if (indexMode) {
+        // E28: a shrunken collection clamps to the last enabled item before
+        // any "pick a starting item" logic runs.
+        activeIndex = clampIndex();
+        if (activeIndex === -1) {
+          activeIndex = firstEnabledIndex();
+        }
+      } else {
+        activeIndex = selectInitial();
       }
-      applyTabindex(items);
+      applyTabindex();
     },
 
     destroy() {
@@ -304,9 +560,17 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
         return;
       }
       destroyed = true;
+      focusToken += 1;
+      cancelPendingFocus?.();
+      cancelPendingFocus = null;
       attachedContainer?.removeEventListener("keydown", onKeyDown as EventListener);
       attachedContainer?.removeEventListener("focusin", onFocusIn as EventListener);
       attachedContainer = null;
     },
   };
+}
+
+/** @param options The discriminated options. */
+function isIndexMode(options: RovingFocusOptions): options is RovingFocusIndexOptions {
+  return typeof (options as RovingFocusIndexOptions).count === "function";
 }

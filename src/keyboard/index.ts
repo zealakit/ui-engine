@@ -3,7 +3,14 @@ export { createTypeahead } from "./typeahead.js";
 export type {
   RovingDirection,
   RovingFocusHandle,
+  RovingFocusIndexOptions,
+  RovingFocusItemOptions,
   RovingFocusOptions,
   RovingOrientation,
 } from "./roving-focus.js";
-export type { TypeaheadHandle, TypeaheadOptions } from "./typeahead.js";
+export type {
+  TypeaheadHandle,
+  TypeaheadIndexOptions,
+  TypeaheadItemOptions,
+  TypeaheadOptions,
+} from "./typeahead.js";

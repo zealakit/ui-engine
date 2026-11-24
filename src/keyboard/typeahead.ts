@@ -1,9 +1,7 @@
 import { isImeComposing } from "../internal/index.js";
 
-/**
- * Options for {@link createTypeahead}.
- */
-export type TypeaheadOptions = {
+/** Element mode: every item is rendered (the original API). */
+export type TypeaheadItemOptions = {
   /** Returns the items to search, in visual order. */
   items: () => readonly HTMLElement[];
   /** Text used for matching. Defaults to the trimmed `textContent`. */
@@ -19,7 +17,43 @@ export type TypeaheadOptions = {
    * `disabled` attribute.
    */
   isDisabled?: (item: HTMLElement) => boolean;
+  count?: never;
+  getTextAt?: never;
+  isDisabledAt?: never;
 };
+
+/**
+ * Index mode: a virtualized collection. Text comes from the data, so unrendered
+ * items still match (E29).
+ */
+export type TypeaheadIndexOptions = {
+  /** Number of logical items. */
+  count: () => number;
+  /** Text for a logical index; called for the items the search reaches. */
+  getTextAt: (index: number) => string;
+  /** Index of the currently active item (or `-1` when there is none). */
+  getActiveIndex: () => number;
+  /**
+   * Called with the matched logical index. `item` is `null` in index mode
+   * because the element may not be rendered yet; render and focus it yourself.
+   */
+  onMatch: (item: HTMLElement | null, index: number) => void;
+  /** How long the query survives without a key, in milliseconds. Defaults to `500`. */
+  timeout?: number;
+  /** Whether a logical item can match. Defaults to `false` (nothing known). */
+  isDisabledAt?: (index: number) => boolean;
+  items?: never;
+  getText?: never;
+  isDisabled?: never;
+};
+
+/**
+ * Options for {@link createTypeahead}.
+ *
+ * Exactly one mode is accepted: `items` **or** `count` + `getTextAt`
+ * (`exactOptionalPropertyTypes` rejects mixing them).
+ */
+export type TypeaheadOptions = TypeaheadItemOptions | TypeaheadIndexOptions;
 
 /**
  * A stateless typeahead controller.
@@ -37,6 +71,40 @@ export type TypeaheadHandle = {
 };
 
 const COMBINING_MARKS = /\p{M}/gu;
+
+/** Printable ASCII, the fast path for typeahead text. */
+const ASCII_ONLY = /^[\u0020-\u007e]*$/;
+
+/**
+ * Whether a logical item's first character can still match `first`.
+ *
+ * Normalizing a long collection for every key press is too expensive, so the
+ * first character is compared cheaply and only survivors are normalized fully.
+ *
+ * @param text The item's raw text.
+ * @param first The first character of the normalized query ("" means match all).
+ * @param asciiOnly Whether the query is plain ASCII.
+ */
+function firstCharMayMatch(
+  text: string,
+  first: string,
+  asciiOnly: boolean,
+  firstCode: number,
+): boolean {
+  if (first === "") {
+    return true;
+  }
+  const code = text.charCodeAt(0);
+  if (Number.isNaN(code)) {
+    return false;
+  }
+  // ASCII fast path: compare code units, no string allocation per item.
+  if (asciiOnly && code >= 0x20 && code <= 0x7e) {
+    const lower = code >= 65 && code <= 90 ? code + 32 : code;
+    return lower === firstCode;
+  }
+  return normalize(text.charAt(0)) === first;
+}
 
 /**
  * Case- and accent-insensitive normalization, including Vietnamese `đ`.
@@ -85,8 +153,7 @@ function defaultIsDisabled(item: HTMLElement): boolean {
  */
 export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
   const timeout = options.timeout ?? 500;
-  const isDisabled = options.isDisabled ?? defaultIsDisabled;
-  const getText = options.getText ?? ((item: HTMLElement) => item.textContent?.trim() ?? "");
+  const indexMode = typeof (options as TypeaheadIndexOptions).count === "function";
 
   let query = "";
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -126,7 +193,45 @@ export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
       query = "";
     }, timeout);
 
-    const items = options.items();
+    const repeated = query.length > 1 && [...query].every((char) => char === query[0]);
+    const needle = repeated ? (query[0] ?? "") : query;
+    const activeIndex = options.getActiveIndex();
+
+    if (indexMode) {
+      const indexOptions = options as TypeaheadIndexOptions;
+      // E29: search the logical collection from `activeIndex + 1`, wrap once,
+      // and never look at more than `count` items for one key press.
+      const total = indexOptions.count();
+      if (total === 0) {
+        return true;
+      }
+      const start = activeIndex >= 0 ? (activeIndex + 1) % total : 0;
+      const first = needle.charAt(0);
+      const firstCode = first.charCodeAt(0);
+      const asciiOnly = ASCII_ONLY.test(needle);
+      for (let step = 0; step < total; step += 1) {
+        const index = (start + step) % total;
+        if (indexOptions.isDisabledAt?.(index) === true) {
+          continue;
+        }
+        const text = indexOptions.getTextAt(index);
+        // Cheap rejection first: a full NFD normalize of every item in a
+        // 100k-node tree is far too slow for a key press (NP11).
+        if (!firstCharMayMatch(text, first, asciiOnly, firstCode)) {
+          continue;
+        }
+        const normalized = normalize(text).trim();
+        if (normalized !== "" && normalized.startsWith(needle)) {
+          indexOptions.onMatch(null, index);
+          return true;
+        }
+      }
+      return true;
+    }
+
+    const itemOptions = options as TypeaheadItemOptions;
+    const items = itemOptions.items();
+    const isDisabled = itemOptions.isDisabled ?? defaultIsDisabled;
     const candidates = items
       .map((item, index) => ({ item, index }))
       .filter(({ item }) => item.isConnected && !isDisabled(item));
@@ -135,11 +240,9 @@ export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
       return true;
     }
 
-    const repeated = query.length > 1 && [...query].every((char) => char === query[0]);
-    const needle = repeated ? (query[0] ?? "") : query;
+    const getText = itemOptions.getText ?? ((item: HTMLElement) => item.textContent?.trim() ?? "");
 
     // Start after the active item, wrapping around the enabled candidates.
-    const activeIndex = options.getActiveIndex();
     const after = activeIndex >= 0 ? candidates.findIndex(({ index }) => index > activeIndex) : 0;
     const start = after === -1 ? 0 : after;
 
@@ -162,7 +265,7 @@ export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
       }
       const text = textOf(candidate.item);
       if (text !== "" && text.startsWith(needle)) {
-        options.onMatch(candidate.item, candidate.index);
+        itemOptions.onMatch(candidate.item, candidate.index);
         return true;
       }
     }

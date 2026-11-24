@@ -24,7 +24,8 @@ copies is written down in
 
 Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard` and `/position`. The
 `@zealakit/ui-engine/internal` entry is for Zealakit packages only: it has no SemVer promise and
-is not documented here.
+is not documented here. It changes only in a **minor** engine release, never a patch, and a package
+that imports it declares the peer as `~<minor>` (during the beta: exactly `1.0.0-beta.1`).
 
 ## Install
 
@@ -273,6 +274,12 @@ aware), wraps, supports Home/End, and skips disabled items. `createTypeahead` is
 type-to-find buffer that attaches no listeners (pass it each `keydown`), starts after the active
 item and wraps, cycles repeated characters, and matches case- and accent-insensitively, including
 Vietnamese `đ` (`"dau"` finds `"Đậu"`). Space continues a query but never starts one.
+
+Both helpers also have an **index mode** for virtualized collections, where only a window of the
+items is rendered: pass `count` + `getItemAt` (and optionally `ensureRendered`) to
+`createRovingFocus`, or `count` + `getTextAt` to `createTypeahead`. Movement and typeahead then work
+on logical indexes, render an item before focusing it, and never scan more than `count` items per
+key press. The two modes are a discriminated union, so mixing `items` with `count` does not compile.
 
 ### Positioning (`/position`)
 

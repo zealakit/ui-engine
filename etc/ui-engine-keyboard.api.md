@@ -19,21 +19,35 @@ export type RovingFocusHandle = {
         focus?: boolean;
     }): void;
     getActive(): HTMLElement | null;
+    getActiveIndex(): number;
     refresh(): void;
     destroy(): void;
 };
 
+// Warning: (ae-forgotten-export) The symbol "RovingFocusBase" needs to be exported by the entry point index.d.ts
+//
 // @public
-export type RovingFocusOptions = {
-    container: ElementSource;
-    items: () => readonly HTMLElement[];
-    orientation?: RovingOrientation;
-    wrap?: boolean;
-    dir?: RovingDirection;
-    homeEnd?: boolean;
-    isDisabled?: (item: HTMLElement) => boolean;
-    onActiveChange?: (item: HTMLElement, index: number) => void;
+export type RovingFocusIndexOptions = RovingFocusBase & {
+    count: () => number;
+    getItemAt: (index: number) => HTMLElement | null;
+    ensureRendered?: (index: number) => void | Promise<void>;
+    isDisabledAt?: (index: number) => boolean;
+    items?: never;
+    isDisabled?: never;
 };
+
+// @public
+export type RovingFocusItemOptions = RovingFocusBase & {
+    items: () => readonly HTMLElement[];
+    isDisabled?: (item: HTMLElement) => boolean;
+    count?: never;
+    getItemAt?: never;
+    ensureRendered?: never;
+    isDisabledAt?: never;
+};
+
+// @public
+export type RovingFocusOptions = RovingFocusItemOptions | RovingFocusIndexOptions;
 
 // @public
 export type RovingOrientation = "horizontal" | "vertical" | "both";
@@ -46,18 +60,33 @@ export type TypeaheadHandle = {
 };
 
 // @public
-export type TypeaheadOptions = {
+export type TypeaheadIndexOptions = {
+    count: () => number;
+    getTextAt: (index: number) => string;
+    getActiveIndex: () => number;
+    onMatch: (item: HTMLElement | null, index: number) => void;
+    timeout?: number;
+    isDisabledAt?: (index: number) => boolean;
+    items?: never;
+    getText?: never;
+    isDisabled?: never;
+};
+
+// @public
+export type TypeaheadItemOptions = {
     items: () => readonly HTMLElement[];
     getText?: (item: HTMLElement) => string;
     getActiveIndex: () => number;
     onMatch: (item: HTMLElement, index: number) => void;
     timeout?: number;
     isDisabled?: (item: HTMLElement) => boolean;
+    count?: never;
+    getTextAt?: never;
+    isDisabledAt?: never;
 };
 
-// Warnings were encountered during analysis:
-//
-// dist/keyboard/roving-focus.d.ts:11:5 - (ae-forgotten-export) The symbol "ElementSource" needs to be exported by the entry point index.d.ts
+// @public
+export type TypeaheadOptions = TypeaheadItemOptions | TypeaheadIndexOptions;
 
 // (No @packageDocumentation comment for this package)
 

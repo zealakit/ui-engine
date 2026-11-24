@@ -28,6 +28,8 @@ Manage a roving tabindex over a one-dimensional list.
 
 Exactly one enabled item has `tabindex="0"`<!-- -->; arrow keys move focus to the next enabled item (optionally wrapping), Home/End jump to the ends, and a pointer focus updates the active item. Stateless: one `keydown` and one `focusin` listener on the container, removed by `destroy()`<!-- -->.
 
+\*\*Index mode\*\* drives a virtualized collection by logical index. `setActive` and every keyboard move call `ensureRendered(index)` first and focus the item on the next frame, and a newer move cancels the pending focus (E27). When the active item is scrolled out, the container keeps `tabindex="0"` so Tab can re-enter the list (E29). A `count` that shrinks clamps the active index to the last enabled item (E28).
+
 Grid navigation (two dimensions) is out of scope (spec §7).
 
 
@@ -88,12 +90,36 @@ A roving-tabindex controller for one-dimensional lists.
 </td></tr>
 <tr><td>
 
+[RovingFocusIndexOptions](./ui-engine.rovingfocusindexoptions.md)
+
+
+</td><td>
+
+Index mode: a virtualized collection. Only a window of the items is rendered, so movement is expressed as a logical index (E27–E29).
+
+
+</td></tr>
+<tr><td>
+
+[RovingFocusItemOptions](./ui-engine.rovingfocusitemoptions.md)
+
+
+</td><td>
+
+Element mode: every item is rendered (the original API).
+
+
+</td></tr>
+<tr><td>
+
 [RovingFocusOptions](./ui-engine.rovingfocusoptions.md)
 
 
 </td><td>
 
 Options for [createRovingFocus()](./ui-engine.createrovingfocus.md)<!-- -->.
+
+Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getItemAt` (`exactOptionalPropertyTypes` rejects mixing them).
 
 
 </td></tr>
@@ -121,12 +147,36 @@ A stateless typeahead controller.
 </td></tr>
 <tr><td>
 
+[TypeaheadIndexOptions](./ui-engine.typeaheadindexoptions.md)
+
+
+</td><td>
+
+Index mode: a virtualized collection. Text comes from the data, so unrendered items still match (E29).
+
+
+</td></tr>
+<tr><td>
+
+[TypeaheadItemOptions](./ui-engine.typeaheaditemoptions.md)
+
+
+</td><td>
+
+Element mode: every item is rendered (the original API).
+
+
+</td></tr>
+<tr><td>
+
 [TypeaheadOptions](./ui-engine.typeaheadoptions.md)
 
 
 </td><td>
 
 Options for [createTypeahead()](./ui-engine.createtypeahead.md)<!-- -->.
+
+Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getTextAt` (`exactOptionalPropertyTypes` rejects mixing them).
 
 
 </td></tr>

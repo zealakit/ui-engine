@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { createRovingFocus } from "../dist/keyboard/index.js";
-import type { RovingFocusOptions } from "../dist/keyboard/index.js";
+import type { RovingFocusItemOptions } from "../dist/keyboard/index.js";
 import * as support from "./support/reset.ts";
 
 const { resetGlobalState } = support;
@@ -40,7 +40,7 @@ function keydown(target: Element, key: string, init: KeyboardEventInit = {}): Ke
   return event;
 }
 
-function create(list: List, overrides: Partial<RovingFocusOptions> = {}) {
+function create(list: List, overrides: Partial<RovingFocusItemOptions> = {}) {
   return createRovingFocus({
     container: list.container,
     items: () => list.items,

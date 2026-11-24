@@ -57,6 +57,8 @@ Các repo gói không chứa code của ui-engine. Chúng lấy ui-engine từ n
 
 Gói không dùng engine thì không khai gì. Không gói nào được để engine trong `dependencies` hoặc bundle engine vào `dist` của mình.
 
+**Phạm vi peer khi dùng `/internal` (D36, X23):** gói chỉ dùng entry công khai khai peer `^1.0.0-beta.1`. Gói import `@zealakit/ui-engine/internal` khai peer `~<minor>` — trong giai đoạn beta là **chính xác** `1.0.0-beta.1` — vì `/internal` chỉ được đổi ở minor, không bao giờ ở patch. Nhờ vậy một app không thể tự ý kéo một bản engine minor làm thay đổi coordinator bên dưới một gói đã publish.
+
 Ví dụ `package.json` của `@zealakit/overlay-react`:
 
 ```json
@@ -302,7 +304,7 @@ Utilities không giữ trạng thái toàn trang và có thể đổi nhanh hơn
 | Subpath | API dự kiến | Gói cần | Mốc |
 | --- | --- | --- | --- |
 | `/pointer` | `isPrimaryPointer(e)`, `isPointerInside(e, sources)`, `createLongPress(el, opts)`, `onContextMenu(el, handler)` — chuẩn hóa chuột phải và nhấn giữ trên cảm ứng | overlay, datagrid, quill | 1.0 |
-| `/keyboard` | `createRovingFocus(opts)` (mũi tên, Home/End, wrap, orientation, RTL), `createTypeahead(opts)` (gõ nhanh để tìm, reset sau khoảng chờ) | omniselect, overlay menu, disclosure, chrono | 1.0 |
+| `/keyboard` | `createRovingFocus(opts)` (mũi tên, Home/End, wrap, orientation, RTL), `createTypeahead(opts)` (gõ nhanh để tìm, reset sau khoảng chờ). Cả hai có **index mode** cho bộ sưu tập ảo hóa: `{ count, getItemAt, ensureRendered? }` cho roving và `{ count, getTextAt, onMatch(item \| null, index) }` cho typeahead; chỉ một trong hai mode được truyền (union, `exactOptionalPropertyTypes` từ chối trộn) | omniselect, overlay menu, disclosure, chrono, treeview (ảo hóa), quill (mention menu) | 1.0 |
 | `/position` | `computePosition(reference, floating, { placement, offset, flip, shift })`, `autoUpdate(...)` — thay `@floating-ui/dom`. `autoUpdate` đi theo `contextElement` của virtual reference cho scroll/resize và nghe thêm `scroll` của visual viewport (A.1, D11) | overlay, omniselect, chrono-picker, quill toolbar | 1.0 (bắt buộc để overlay bỏ @floating-ui/dom) |
 | `/presence` | `createPresence(el, { onExitComplete })` — chờ `animationend`/`transitionend` trước khi gỡ khỏi DOM, có timeout an toàn | overlay, notice, disclosure, omniselect | Sau 1.0 |
 | `/store` | `createStore(initial)` với `get`, `set`, `subscribe` | các `*-core` | Sau 1.0, chỉ nếu các gói thống nhất được ngữ nghĩa |
@@ -341,6 +343,9 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E24 | Nơi phát hiện ngưỡng di chuyển | Nghe trên **chính phần tử của gesture** (pha bubble) hoặc trên capture target, không bao giờ trên `window`/`document`. `window` chỉ được dùng cho `blur` làm tín hiệu huỷ (đã chốt) |
 | E25 | Ưu tiên tay nắm khi gesture lồng nhau | Phần tử có `data-zealakit-gesture-handle="<owner>"` thuộc về component tên `<owner>`. Một session bỏ qua `pointerdown` mà `composedPath()` gặp tay nắm của owner khác **trước** root của chính nó. Nhờ đó thanh tiêu đề dashboard hoặc separator của pane thắng phần nội dung bên trong (đã chốt) |
 | E26 | Drag native của trình duyệt chen vào pointer session | Tay nắm kéo pointer đặt `draggable="false"` trên chính nó và trên ảnh bên trong. Một `dragstart` native xảy ra trong session thì huỷ session với lý do `"native-drag"` (đã chốt) |
+| E27 | Một lần di chuyển mới đến trong khi `ensureRendered` của lần trước chưa xong | Lần mới thắng: focus đang chờ của lần cũ bị huỷ, chỉ index mới nhất được focus sau khi render (đã chốt) |
+| E28 | `count` của bộ sưu tập giảm xuống dưới index đang active | Index active được kẹp về item được bật cuối cùng; `count === 0` thì không còn index active (`-1`) (đã chốt) |
+| E29 | Typeahead ở index mode | Tìm từ `activeIndex + 1`, quấn đúng một vòng, không quét quá `count` item cho một phím; `onMatch` nhận `item === null` vì phần tử có thể chưa render. Khi item active chưa render, roving giữ `tabindex="0"` trên container để Tab quay lại được (đã chốt) |
 
 ## 9. Kiểm thử bắt buộc
 
