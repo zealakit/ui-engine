@@ -193,6 +193,33 @@ to 500 ms and 10 px of movement, for touch and pen only. `onContextMenu` normali
 right-click, the keyboard ContextMenu key / Shift+F10 (element center), and touch long press
 (iOS Safari), and prevents the browser menu.
 
+### Keyboard utilities (`/keyboard`)
+
+```ts
+import { createRovingFocus, createTypeahead } from "@zealakit/ui-engine/keyboard";
+
+const roving = createRovingFocus({
+  container: menu,
+  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
+});
+
+const typeahead = createTypeahead({
+  items: () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')],
+  getActiveIndex: () => items.indexOf(document.activeElement as HTMLElement),
+  onMatch: (item) => item.focus(),
+});
+
+menu.addEventListener("keydown", (event) => {
+  if (typeahead.handleKeyDown(event)) event.preventDefault();
+});
+```
+
+`createRovingFocus` keeps exactly one item tabbable, moves focus with arrows (orientation and RTL
+aware), wraps, supports Home/End, and skips disabled items. `createTypeahead` is a 500 ms
+type-to-find buffer that attaches no listeners (pass it each `keydown`), starts after the active
+item and wraps, cycles repeated characters, and matches case- and accent-insensitively, including
+Vietnamese `đ` (`"dau"` finds `"Đậu"`). Space continues a query but never starts one.
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are

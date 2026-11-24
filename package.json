@@ -42,6 +42,10 @@
     "./pointer": {
       "types": "./dist/pointer/index.d.ts",
       "import": "./dist/pointer/index.js"
+    },
+    "./keyboard": {
+      "types": "./dist/keyboard/index.d.ts",
+      "import": "./dist/keyboard/index.js"
     }
   },
   "scripts": {

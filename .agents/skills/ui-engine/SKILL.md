@@ -38,7 +38,7 @@ src/
 ├── scroll-lock/      # createScrollLock
 ├── announcer/        # announce, clearAnnouncements
 ├── pointer/          # public subpath /pointer (stateless utilities)
-├── keyboard/         # createRovingFocus; /keyboard exports in part 2 with typeahead
+├── keyboard/         # public subpath /keyboard: createRovingFocus, createTypeahead
 └── id/               # createId
 ```
 
@@ -157,9 +157,10 @@ pnpm check
   listeners are fine and must be removed by the returned cleanup.
 - `/pointer` is the reference: it shares `isPrimaryPointer` and path containment with the kernel
   through `internal/`. Keep one implementation, never a copy.
-- `/keyboard` part 1 ships `createRovingFocus` (one `tabindex="0"`, arrows by orientation with
-  RTL, wrap, Home/End, disabled skipping, per-instance listeners). It is not exported until part 2
-  adds `createTypeahead`, so the subpath appears in one release.
+- `/keyboard` ships `createRovingFocus` (one `tabindex="0"`, arrows by orientation with RTL, wrap,
+  Home/End, disabled skipping, per-instance listeners) and `createTypeahead` (no listeners; a
+  500 ms query buffer, accent-insensitive including Vietnamese `đ`, Space continues but never
+  starts a query, disabled items skipped).
 
 ## Changesets and releases
 

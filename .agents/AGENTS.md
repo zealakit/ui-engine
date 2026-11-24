@@ -32,7 +32,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Scroll lock | `src/internal/scroll-lock.ts`, `src/scroll-lock/` | Public: `createScrollLock` (reference-counted) |
 | Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public: `announce`, `clearAnnouncements` (shared live regions) |
 | Pointer subpath | `src/pointer/` | Public `/pointer`: `isPrimaryPointer`, `isPointerInside`, `createLongPress`, `onContextMenu` |
-| Keyboard subpath | `src/keyboard/` | `createRovingFocus` (part 1); `/keyboard` is exported in part 2 with `createTypeahead` |
+| Keyboard subpath | `src/keyboard/` | Public `/keyboard`: `createRovingFocus`, `createTypeahead` |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
@@ -41,9 +41,8 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
 The beta.1 kernel (state protocol, layer stack, focus scope, scroll lock, id) is complete and
-public, the announcer is public, and `/pointer` is the first public subpath. `/keyboard` part 1
-(`createRovingFocus`) exists but is not exported until part 2 adds `createTypeahead`; `/position`
-comes later. Do not create any of them ahead of their implementation.
+public, and the `/pointer` and `/keyboard` subpaths are public. `/position` comes later; do not
+create it ahead of its implementation.
 
 ## Commands
 
