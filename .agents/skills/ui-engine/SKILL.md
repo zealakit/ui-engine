@@ -29,7 +29,8 @@ src/
 │   ├── focus-scopes.ts # focus scope state, modality tracking (protocol v1)
 │   ├── scroll-lock.ts # scroll lock state (protocol v1)
 │   ├── announcer.ts  # live-region state (protocol v1)
-│   ├── pointer.ts    # isPrimaryPress, getComposedPath
+│   ├── focusable.ts  # shared focusability/focusElement helpers
+│   ├── pointer.ts    # isPrimaryPointer, pathContainsElement, getComposedPath
 │   ├── ids.ts        # nextId
 │   └── dev.ts        # devWarn (guarded at call sites for DCE)
 ├── layer/            # createLayer, handles, Esc and outside-press dismissal
@@ -37,6 +38,7 @@ src/
 ├── scroll-lock/      # createScrollLock
 ├── announcer/        # announce, clearAnnouncements
 ├── pointer/          # public subpath /pointer (stateless utilities)
+├── keyboard/         # createRovingFocus; /keyboard exports in part 2 with typeahead
 └── id/               # createId
 ```
 
@@ -155,6 +157,9 @@ pnpm check
   listeners are fine and must be removed by the returned cleanup.
 - `/pointer` is the reference: it shares `isPrimaryPointer` and path containment with the kernel
   through `internal/`. Keep one implementation, never a copy.
+- `/keyboard` part 1 ships `createRovingFocus` (one `tabindex="0"`, arrows by orientation with
+  RTL, wrap, Home/End, disabled skipping, per-instance listeners). It is not exported until part 2
+  adds `createTypeahead`, so the subpath appears in one release.
 
 ## Changesets and releases
 

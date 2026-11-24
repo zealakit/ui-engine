@@ -66,6 +66,19 @@ test("[P5] importing from /pointer pulls in no kernel code", async () => {
   assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
 });
 
+test("[P5] importing /keyboard pulls in no layer, focus scope, or global state", async () => {
+  const code = await bundleEntry(
+    'import { createRovingFocus } from "./keyboard/index.js"; export { createRovingFocus };',
+  );
+
+  assert.ok(code.includes("createRovingFocus"));
+  assertAbsent(code, LAYER_MARKERS, "keyboard");
+  assertAbsent(code, FOCUS_MARKERS, "keyboard");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "keyboard");
+  assertAbsent(code, ANNOUNCER_MARKERS, "keyboard");
+  assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
+});
+
 test("[P5] importing createScrollLock pulls in no layer or focus code", async () => {
   const code = await bundleEntry(
     'import { createScrollLock } from "./index.js"; export { createScrollLock };',
