@@ -149,11 +149,35 @@ test("[E5] only a primary press counts as outside", () => {
     return dismissed;
   };
 
+  // A synthetic/legacy event with no `pointerType` still follows the button
+  // rule; only touch and pen count without a primary button (E5).
+  const dismissedByUnknownPointerType = (): boolean => {
+    let dismissed = false;
+    const handle = createLayer({
+      element: makeElement(),
+      onDismiss: () => {
+        dismissed = true;
+        handle.release();
+      },
+    });
+
+    const event = new window.PointerEvent("pointerdown", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(event, "button", { configurable: true, value: 2 });
+    document.body.dispatchEvent(event);
+
+    handle.release();
+    return dismissed;
+  };
+
   assert.equal(dismissedBy({ button: 2 }), false);
   assert.equal(dismissedBy({ button: 1 }), false);
   assert.equal(dismissedBy({ isPrimary: false }), false);
   assert.equal(dismissedBy({ pointerType: "touch" }), true);
   assert.equal(dismissedBy({ pointerType: "pen" }), true);
+  assert.equal(dismissedByUnknownPointerType(), false);
 });
 
 test("[E6] a drag that starts inside and ends outside does not dismiss", () => {

@@ -20,11 +20,14 @@ export function isPrimaryPress(event: PointerEvent): boolean {
     return false;
   }
 
-  if (event.pointerType === "mouse" && event.button !== 0) {
-    return false;
+  // Touch and pen have no secondary buttons. Everything else (mouse, and events
+  // where `pointerType` is missing) must use the primary button: a synthetic or
+  // legacy event with button 2 must not dismiss a layer (E5).
+  if (event.pointerType === "touch" || event.pointerType === "pen") {
+    return true;
   }
 
-  return true;
+  return event.button === 0;
 }
 
 /**
