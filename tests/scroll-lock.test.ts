@@ -297,3 +297,25 @@ test("[SSR] createScrollLock is inert without a document", () => {
   assert.equal(result.documentType, "undefined");
   assert.deepEqual(result.added, []);
 });
+
+test("[P1] a throwing lock does not leak the count", () => {
+  const view = window as unknown as {
+    getComputedStyle: typeof getComputedStyle;
+  };
+  const original = view.getComputedStyle;
+  Object.defineProperty(view, "getComputedStyle", {
+    configurable: true,
+    value: () => {
+      throw new Error("computed style failed");
+    },
+  });
+
+  assert.throws(() => createScrollLock(), /computed style failed/);
+  assert.equal(getScrollLockState().count, 0);
+
+  Object.defineProperty(view, "getComputedStyle", { configurable: true, value: original });
+  const unlock = createScrollLock();
+  assert.equal(getScrollLockState().count, 1);
+  unlock();
+  assert.equal(getScrollLockState().count, 0);
+});

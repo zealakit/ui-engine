@@ -39,9 +39,11 @@ class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
   disconnected = false;
   callback: () => void;
+  options: IntersectionObserverInit | undefined;
 
-  constructor(callback: () => void) {
+  constructor(callback: () => void, options?: IntersectionObserverInit) {
     this.callback = callback;
+    this.options = options;
     FakeIntersectionObserver.instances.push(this);
   }
 
@@ -293,4 +295,61 @@ test("[SSR] without a window autoUpdate is a no-op cleanup", () => {
   const result = JSON.parse(output.trim()) as { added: string[]; cleanup: string };
   assert.deepEqual(result.added, []);
   assert.equal(result.cleanup, "function");
+});
+
+test("[§7] only the reference's scroll subtree schedules an update", () => {
+  const container = document.createElement("div");
+  const reference = document.createElement("button");
+  const unrelated = document.createElement("div");
+  const floating = document.createElement("div");
+  container.append(reference);
+  document.body.append(container, unrelated, floating);
+
+  let calls = 0;
+  const stop = autoUpdate(
+    reference,
+    floating,
+    () => {
+      calls += 1;
+    },
+    { ancestorScroll: true, ancestorResize: false, elementResize: false, layoutShift: false },
+  );
+  assert.equal(calls, 1);
+
+  unrelated.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 0);
+  assert.equal(calls, 1);
+
+  container.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 1);
+  flushNextFrame();
+  assert.equal(calls, 2);
+
+  stop();
+  container.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 0);
+});
+
+test("[§7] layoutShift uses thresholds and a reference-sized root margin", () => {
+  const reference = document.createElement("button");
+  const floating = document.createElement("div");
+  document.body.append(reference, floating);
+  reference.getBoundingClientRect = () =>
+    ({ x: 10, y: 20, width: 30, height: 40, top: 20, left: 10, right: 40, bottom: 60 }) as DOMRect;
+
+  const stop = autoUpdate(reference, floating, () => {}, {
+    ancestorScroll: false,
+    ancestorResize: false,
+    elementResize: false,
+    layoutShift: true,
+    animationFrame: false,
+  });
+
+  const observer = FakeIntersectionObserver.instances[0];
+  assert.ok(observer);
+  const thresholds = observer.options?.threshold;
+  assert.ok(Array.isArray(thresholds));
+  assert.ok(thresholds.length > 2);
+  assert.match(String(observer.options?.rootMargin), /px/);
+  stop();
 });

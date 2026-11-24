@@ -30,6 +30,8 @@ Per-instance listeners and observers (D20); utilities are stateless (spec §7), 
 
 A no-op cleanup is returned without a `window` (SSR). Cleanup is idempotent and removes every listener/observer and cancels the pending frame (P1/P4).
 
+Scroll is watched with one capture listener on `window`<!-- -->; only scrolls of the reference/floating subtree (or the document) schedule an update. Layout shifts use an `IntersectionObserver` with fine-grained thresholds and a root margin reduced to the reference rect, so movement inside the viewport is observed.
+
 
 </td></tr>
 <tr><td>

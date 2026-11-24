@@ -45,11 +45,11 @@ export function createScrollLock(): Cleanup {
   }
 
   const state = getScrollLockState();
-  state.count += 1;
-
-  if (state.count === 1) {
+  // Lock first: a throw must not leave a count that no cleanup can release.
+  if (state.count === 0) {
     lockPage(root, state);
   }
+  state.count += 1;
 
   let released = false;
   return () => {

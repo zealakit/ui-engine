@@ -20,23 +20,6 @@ export type AutoUpdateOptions = {
 
 type AnimationFrameHandle = ReturnType<typeof setTimeout> | number;
 
-function getAncestors(start: Element | null): Element[] {
-  const ancestors: Element[] = [];
-  let node: Element | null = start;
-
-  while (node !== null) {
-    ancestors.push(node);
-    if (node.parentElement === null) {
-      const root = node.getRootNode();
-      node = "host" in root ? (root as ShadowRoot).host : null;
-    } else {
-      node = node.parentElement;
-    }
-  }
-
-  return ancestors;
-}
-
 function sameRect(left: DOMRect, right: DOMRect): boolean {
   return (
     left.x === right.x &&
@@ -55,6 +38,11 @@ function sameRect(left: DOMRect, right: DOMRect): boolean {
  *
  * A no-op cleanup is returned without a `window` (SSR). Cleanup is idempotent
  * and removes every listener/observer and cancels the pending frame (P1/P4).
+ *
+ * Scroll is watched with one capture listener on `window`; only scrolls of the
+ * reference/floating subtree (or the document) schedule an update. Layout shifts
+ * use an `IntersectionObserver` with fine-grained thresholds and a root margin
+ * reduced to the reference rect, so movement inside the viewport is observed.
  *
  * @param reference The anchor element or virtual reference.
  * @param floating The floating element.
@@ -118,28 +106,35 @@ export function autoUpdate(
   // Immediate first update.
   update();
 
-  const referenceElement = reference instanceof Element ? reference : null;
+  const referenceElement =
+    typeof (reference as Node).nodeType === "number" && (reference as Node).nodeType === 1
+      ? (reference as Element)
+      : null;
 
   if (ancestorScroll) {
-    const ancestors = new Set<Element>();
-    if (referenceElement !== null) {
-      for (const ancestor of getAncestors(referenceElement)) {
-        ancestors.add(ancestor);
+    const onScroll = (event: Event): void => {
+      const target = event.target as Node | null;
+      if (target === null) {
+        return;
       }
-    }
-    for (const ancestor of getAncestors(floating)) {
-      ancestors.add(ancestor);
-    }
-
-    const addScroll = (target: EventTarget): void => {
-      target.addEventListener("scroll", schedule, { passive: true, capture: true });
-      cleanups.push(() => target.removeEventListener("scroll", schedule, { capture: true }));
+      if (target === document) {
+        schedule();
+        return;
+      }
+      if (target.nodeType !== 1) {
+        return;
+      }
+      const element = target as Element;
+      if (
+        element.contains(floating) ||
+        (referenceElement !== null && element.contains(referenceElement))
+      ) {
+        schedule();
+      }
     };
 
-    for (const ancestor of ancestors) {
-      addScroll(ancestor);
-    }
-    addScroll(window);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    cleanups.push(() => window.removeEventListener("scroll", onScroll, { capture: true }));
   }
 
   if (ancestorResize) {
@@ -163,7 +158,14 @@ export function autoUpdate(
   }
 
   if (layoutShift && typeof IntersectionObserver === "function" && referenceElement !== null) {
-    const observer = new IntersectionObserver(schedule);
+    // Fine-grained thresholds plus a root margin around the reference make the
+    // observer fire for movement without scroll/resize (floating-ui's approach).
+    const thresholds = Array.from({ length: 11 }, (_, index) => index / 10);
+    const rect = referenceElement.getBoundingClientRect();
+    const rootMargin = `${-rect.top}px ${-(window.innerWidth - rect.right)}px ${-(
+      window.innerHeight - rect.bottom
+    )}px ${-rect.left}px`;
+    const observer = new IntersectionObserver(schedule, { threshold: thresholds, rootMargin });
     observer.observe(referenceElement);
     cleanups.push(() => observer.disconnect());
   }
