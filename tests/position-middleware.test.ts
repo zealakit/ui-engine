@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { offsetCoords, runMiddleware } from "../dist/position/index.js";
-import type { MiddlewareState } from "../dist/position/index.js";
+import { offsetCoords } from "../dist/position/middleware/offset.js";
+import { runMiddleware } from "../dist/position/middleware/index.js";
+import type { MiddlewareState } from "../dist/position/middleware/index.js";
 
 function state(overrides: Partial<MiddlewareState> = {}): MiddlewareState {
   return {

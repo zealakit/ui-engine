@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeBaseCoords } from "../dist/position/index.js";
-import type { Placement, Rect } from "../dist/position/index.js";
+import { computeBaseCoords } from "../dist/position/compute-coords.js";
+import type { Placement, Rect } from "../dist/position/types.js";
 
 const reference: Rect = { x: 100, y: 50, width: 200, height: 100 };
 const floating = { width: 80, height: 40 };

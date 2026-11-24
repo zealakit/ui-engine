@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { computePosition, getClippingRect, getViewportRect } from "../dist/position/index.js";
-import type { PositionReference, Rect, VirtualReference } from "../dist/position/index.js";
+import { computePosition } from "../dist/position/compute-position.js";
+import { getClippingRect, getViewportRect } from "../dist/position/dom.js";
+import type { PositionReference, Rect, VirtualReference } from "../dist/position/types.js";
 
 const restores: Array<() => void> = [];
 

@@ -1,5 +1,9 @@
-import { computePosition as engineCompute } from "../../dist/position/index.js";
 import {
+  autoUpdate as engineAutoUpdate,
+  computePosition as engineCompute,
+} from "../../dist/position/index.js";
+import {
+  autoUpdate as oracleAutoUpdate,
   computePosition as oracleCompute,
   flip as oracleFlip,
   offset as oracleOffset,
@@ -21,6 +25,24 @@ function oracleMiddleware(options) {
 }
 
 window.parity = {
+  watch(reference, floating, options, onEngine, onOracle) {
+    const oracleOptions = {
+      placement: options.placement,
+      strategy: options.strategy,
+      middleware: oracleMiddleware(options),
+    };
+    const stopEngine = engineAutoUpdate(reference, floating, () => {
+      onEngine(engineCompute(reference, floating, options));
+    });
+    const stopOracle = oracleAutoUpdate(reference, floating, async () => {
+      onOracle(await oracleCompute(reference, floating, oracleOptions));
+    });
+    return () => {
+      stopEngine();
+      stopOracle();
+    };
+  },
+
   async compare(reference, floating, options) {
     const engine = engineCompute(reference, floating, options);
     const oracle = await oracleCompute(reference, floating, {

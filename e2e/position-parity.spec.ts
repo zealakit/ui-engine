@@ -216,3 +216,79 @@ test("matches @floating-ui/dom across the generated matrix", async ({ page }) =>
 
   expect(mismatches, mismatches.join("\n")).toEqual([]);
 });
+
+test("autoUpdate converges with @floating-ui/dom after scrolling", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto(fixtureUrl);
+  await page.waitForFunction(() => Boolean((window as unknown as { parity?: unknown }).parity));
+
+  const rows = await page.evaluate(async () => {
+    const scroller = document.querySelector("#scroller");
+    const inner = document.querySelector("#box-inner");
+    if (!scroller || !inner) {
+      throw new Error("fixture is missing the scroller");
+    }
+
+    const reference = document.createElement("div");
+    reference.style.cssText =
+      "position:absolute;left:120px;top:140px;width:60px;height:30px;background:#ccc";
+    const floating = document.createElement("div");
+    floating.style.cssText = "position:absolute;width:100px;height:50px;background:#9cf";
+    inner.append(reference, floating);
+
+    const parity = (
+      window as unknown as {
+        parity: {
+          watch(
+            reference: Element,
+            floating: HTMLElement,
+            options: Record<string, unknown>,
+            onEngine: (result: { x: number; y: number; placement: string }) => void,
+            onOracle: (result: { x: number; y: number; placement: string }) => void,
+          ): () => void;
+        };
+      }
+    ).parity;
+
+    const results: Array<{
+      placement: string;
+      engine: { x: number; y: number; placement: string } | null;
+      oracle: { x: number; y: number; placement: string } | null;
+    }> = [];
+
+    for (const placement of ["bottom-start", "top", "right"]) {
+      let engine: { x: number; y: number; placement: string } | null = null;
+      let oracle: { x: number; y: number; placement: string } | null = null;
+
+      const stop = parity.watch(
+        reference,
+        floating,
+        { placement, strategy: "absolute", offset: 4, flip: true, shift: true, padding: 0 },
+        (result) => {
+          engine = result;
+        },
+        (result) => {
+          oracle = result;
+        },
+      );
+
+      scroller.scrollTop = 0;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      scroller.scrollTop = 60;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
+      results.push({ placement, engine, oracle });
+      stop();
+    }
+
+    return results;
+  });
+
+  for (const row of rows) {
+    expect(row.engine, `${row.placement}: engine result`).not.toBeNull();
+    expect(row.oracle, `${row.placement}: oracle result`).not.toBeNull();
+    expect(row.engine?.placement, `${row.placement}: placement`).toEqual(row.oracle?.placement);
+    expect(Math.abs((row.engine?.x ?? 0) - (row.oracle?.x ?? 0))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((row.engine?.y ?? 0) - (row.oracle?.y ?? 0))).toBeLessThanOrEqual(0.5);
+  }
+});

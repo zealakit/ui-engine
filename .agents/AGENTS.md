@@ -33,7 +33,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public: `announce`, `clearAnnouncements` (shared live regions) |
 | Pointer subpath | `src/pointer/` | Public `/pointer`: `isPrimaryPointer`, `isPointerInside`, `createLongPress`, `onContextMenu` |
 | Keyboard subpath | `src/keyboard/` | Public `/keyboard`: `createRovingFocus`, `createTypeahead` |
-| Position subpath | `src/position/` | Internal until part 3: pure core (`types`, `compute-coords`) + DOM measurement (`dom`) |
+| Position subpath | `src/position/` | Public `/position`: `computePosition` (sync), `autoUpdate`, types |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
@@ -42,8 +42,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
 The beta.1 kernel (state protocol, layer stack, focus scope, scroll lock, id) is complete and
-public, and the `/pointer` and `/keyboard` subpaths are public. `/position` comes later; do not
-create it ahead of its implementation.
+public, and the `/pointer`, `/keyboard`, and `/position` subpaths are public.
 
 ## Commands
 

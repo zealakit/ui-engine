@@ -220,6 +220,41 @@ type-to-find buffer that attaches no listeners (pass it each `keydown`), starts 
 item and wraps, cycles repeated characters, and matches case- and accent-insensitively, including
 Vietnamese `đ` (`"dau"` finds `"Đậu"`). Space continues a query but never starts one.
 
+### Positioning (`/position`)
+
+```ts
+import { autoUpdate, computePosition } from "@zealakit/ui-engine/position";
+
+const update = () => {
+  const { x, y, placement } = computePosition(trigger, panel, {
+    placement: "bottom-start",
+    offset: 8,
+    flip: true,
+    shift: true,
+  });
+  panel.style.transform = `translate(${x}px, ${y}px)`;
+  panel.dataset.side = placement.split("-")[0];
+};
+
+const stop = autoUpdate(trigger, panel, update);
+stop();
+```
+
+`computePosition` is synchronous (D19) and returns `x`, `y`, the final `placement`, `strategy`,
+measured `rects`, and the applied `shift`. Placements are the 12 floating-ui values with RTL-aware
+alignment; options are `offset` (`number | { mainAxis, crossAxis, alignmentAxis }`), `flip`,
+`shift`, `padding`, `boundary`, and `strategy`. It has no middleware array:
+
+| `@floating-ui/dom` | `@zealakit/ui-engine/position` |
+| --- | --- |
+| `computePosition(ref, el, { middleware: [offset(8), flip(), shift()] })` | `computePosition(ref, el, { offset: 8, flip: true, shift: true })` |
+| `autoUpdate(ref, el, update)` | `autoUpdate(ref, el, update)` |
+| `middlewareData.arrow` / custom arrow middleware | compute from `result.rects` and `result.shift` (D11) |
+
+`autoUpdate` owns per-instance listeners and observers (D20), coalesces updates into one per frame,
+and removes everything in its cleanup. The engine's own parity harness compares it with
+`@floating-ui/dom` on Chromium, Firefox, and WebKit.
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are

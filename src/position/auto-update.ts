@@ -1,0 +1,219 @@
+import type { Cleanup } from "../types/index.js";
+import type { PositionReference } from "./types.js";
+
+/**
+ * Options for {@link autoUpdate}, matching `@floating-ui/dom`'s names and
+ * defaults.
+ */
+export type AutoUpdateOptions = {
+  /** Update when any scrollable ancestor scrolls. Defaults to `true`. */
+  ancestorScroll?: boolean;
+  /** Update when the window (or visual viewport) resizes. Defaults to `true`. */
+  ancestorResize?: boolean;
+  /** Update when the reference or floating element resizes. Defaults to `true`. */
+  elementResize?: boolean;
+  /** Watch for layout shifts of the reference. Defaults to `true`. */
+  layoutShift?: boolean;
+  /** Poll the reference rect every frame and update on change. Defaults to `false`. */
+  animationFrame?: boolean;
+};
+
+type AnimationFrameHandle = ReturnType<typeof setTimeout> | number;
+
+function getAncestors(start: Element | null): Element[] {
+  const ancestors: Element[] = [];
+  let node: Element | null = start;
+
+  while (node !== null) {
+    ancestors.push(node);
+    if (node.parentElement === null) {
+      const root = node.getRootNode();
+      node = "host" in root ? (root as ShadowRoot).host : null;
+    } else {
+      node = node.parentElement;
+    }
+  }
+
+  return ancestors;
+}
+
+function sameRect(left: DOMRect, right: DOMRect): boolean {
+  return (
+    left.x === right.x &&
+    left.y === right.y &&
+    left.width === right.width &&
+    left.height === right.height
+  );
+}
+
+/**
+ * Re-run a position update when the reference or floating element moves.
+ *
+ * Per-instance listeners and observers (D20); utilities are stateless (spec
+ * §7), so this never uses the kernel listener hub. Updates are coalesced into
+ * one call per animation frame, and the callback runs once immediately.
+ *
+ * A no-op cleanup is returned without a `window` (SSR). Cleanup is idempotent
+ * and removes every listener/observer and cancels the pending frame (P1/P4).
+ *
+ * @param reference The anchor element or virtual reference.
+ * @param floating The floating element.
+ * @param update Called after measurement changes; keep it cheap.
+ * @param options Which changes to watch.
+ * @returns Cleanup that stops watching.
+ *
+ * @example
+ * const stop = autoUpdate(reference, floating, () => {
+ *   const result = computePosition(reference, floating, { placement: "bottom" });
+ *   Object.assign(floating.style, { left: `${result.x}px`, top: `${result.y}px` });
+ * });
+ * stop();
+ */
+export function autoUpdate(
+  reference: PositionReference,
+  floating: HTMLElement,
+  update: () => void,
+  options: AutoUpdateOptions = {},
+): Cleanup {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const ancestorScroll = options.ancestorScroll ?? true;
+  const ancestorResize = options.ancestorResize ?? true;
+  const elementResize = options.elementResize ?? true;
+  const layoutShift = options.layoutShift ?? true;
+  const animationFrame = options.animationFrame ?? false;
+
+  const cleanups: Cleanup[] = [];
+  let frame: AnimationFrameHandle | null = null;
+  let destroyed = false;
+
+  const run = (): void => {
+    frame = null;
+    if (!destroyed) {
+      update();
+    }
+  };
+
+  const schedule = (): void => {
+    if (destroyed || frame !== null) {
+      return;
+    }
+    frame =
+      typeof requestAnimationFrame === "function" ? requestAnimationFrame(run) : setTimeout(run, 0);
+  };
+
+  const cancelFrame = (): void => {
+    if (frame === null) {
+      return;
+    }
+    if (typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(frame as number);
+    }
+    clearTimeout(frame as ReturnType<typeof setTimeout>);
+    frame = null;
+  };
+
+  // Immediate first update.
+  update();
+
+  const referenceElement = reference instanceof Element ? reference : null;
+
+  if (ancestorScroll) {
+    const ancestors = new Set<Element>();
+    if (referenceElement !== null) {
+      for (const ancestor of getAncestors(referenceElement)) {
+        ancestors.add(ancestor);
+      }
+    }
+    for (const ancestor of getAncestors(floating)) {
+      ancestors.add(ancestor);
+    }
+
+    const addScroll = (target: EventTarget): void => {
+      target.addEventListener("scroll", schedule, { passive: true, capture: true });
+      cleanups.push(() => target.removeEventListener("scroll", schedule, { capture: true }));
+    };
+
+    for (const ancestor of ancestors) {
+      addScroll(ancestor);
+    }
+    addScroll(window);
+  }
+
+  if (ancestorResize) {
+    window.addEventListener("resize", schedule);
+    cleanups.push(() => window.removeEventListener("resize", schedule));
+
+    const visualViewport = window.visualViewport;
+    if (visualViewport) {
+      visualViewport.addEventListener("resize", schedule);
+      cleanups.push(() => visualViewport.removeEventListener("resize", schedule));
+    }
+  }
+
+  if (elementResize && typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(schedule);
+    observer.observe(floating);
+    if (referenceElement !== null) {
+      observer.observe(referenceElement);
+    }
+    cleanups.push(() => observer.disconnect());
+  }
+
+  if (layoutShift && typeof IntersectionObserver === "function" && referenceElement !== null) {
+    const observer = new IntersectionObserver(schedule);
+    observer.observe(referenceElement);
+    cleanups.push(() => observer.disconnect());
+  }
+
+  if (animationFrame) {
+    let previous: DOMRect | null = null;
+    let raf: AnimationFrameHandle | null = null;
+
+    const poll = (): void => {
+      raf = null;
+      if (destroyed) {
+        return;
+      }
+      const rect = referenceElement?.getBoundingClientRect() ?? null;
+      if (rect !== null && (previous === null || !sameRect(previous, rect))) {
+        previous = rect;
+        update();
+      }
+      raf =
+        typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame(poll)
+          : setTimeout(poll, 16);
+    };
+
+    raf =
+      typeof requestAnimationFrame === "function"
+        ? requestAnimationFrame(poll)
+        : setTimeout(poll, 16);
+
+    cleanups.push(() => {
+      if (raf === null) {
+        return;
+      }
+      if (typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(raf as number);
+      }
+      clearTimeout(raf as ReturnType<typeof setTimeout>);
+      raf = null;
+    });
+  }
+
+  return () => {
+    if (destroyed) {
+      return;
+    }
+    destroyed = true;
+    cancelFrame();
+    for (const cleanup of cleanups) {
+      cleanup();
+    }
+    cleanups.length = 0;
+  };
+}

@@ -46,6 +46,10 @@
     "./keyboard": {
       "types": "./dist/keyboard/index.d.ts",
       "import": "./dist/keyboard/index.js"
+    },
+    "./position": {
+      "types": "./dist/position/index.d.ts",
+      "import": "./dist/position/index.js"
     }
   },
   "scripts": {

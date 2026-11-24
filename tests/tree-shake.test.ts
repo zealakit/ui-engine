@@ -66,6 +66,20 @@ test("[P5] importing from /pointer pulls in no kernel code", async () => {
   assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
 });
 
+test("[P5] importing /position pulls in no kernel or page-global state", async () => {
+  const code = await bundleEntry(
+    'import { computePosition, autoUpdate } from "./position/index.js"; export { computePosition, autoUpdate };',
+  );
+
+  assert.ok(code.includes("computePosition"));
+  assert.ok(code.includes("autoUpdate"));
+  assertAbsent(code, LAYER_MARKERS, "position");
+  assertAbsent(code, FOCUS_MARKERS, "position");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "position");
+  assertAbsent(code, ANNOUNCER_MARKERS, "position");
+  assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
+});
+
 test("[P5] importing /keyboard pulls in no layer, focus scope, or global state", async () => {
   const code = await bundleEntry(
     'import { createRovingFocus, createTypeahead } from "./keyboard/index.js"; export { createRovingFocus, createTypeahead };',
