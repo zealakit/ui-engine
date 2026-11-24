@@ -24,7 +24,8 @@ export type StateName =
   | "announcer"
   | "listeners"
   | "gestures"
-  | "regions";
+  | "regions"
+  | "interaction-lock";
 
 /** Shape protocol version. Bump only with an engine major release. */
 export const PROTOCOL = 1;

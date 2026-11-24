@@ -35,6 +35,10 @@ const INTERNAL_ALLOW_LIST = [
   "getOwningRegion",
   "RegionHandle",
   "RegionOptions",
+  "acquireInteractionLock",
+  "releaseInteractionLocksFor",
+  "InteractionLock",
+  "InteractionLockOptions",
 ];
 
 const INTERNAL_EXPORT_KEY = "./internal";

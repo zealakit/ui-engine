@@ -88,11 +88,13 @@ test("[NFR-5] importing /internal without a DOM is inert until a claim is made",
   assert.deepEqual(result.addedAtImport, []);
   assert.equal(result.active, null);
   assert.deepEqual(result.exports, [
+    "acquireInteractionLock",
     "cancelActiveGesture",
     "claimGesture",
     "createRegion",
     "getActiveGesture",
     "getOwningRegion",
+    "releaseInteractionLocksFor",
   ]);
 });
 

@@ -10,3 +10,8 @@ export { cancelActiveGesture, claimGesture, getActiveGesture } from "../internal
 export type { GestureClaim, GestureInfo, GestureOptions } from "../internal/gestures.js";
 export { createRegion, getOwningRegion } from "../internal/regions.js";
 export type { RegionHandle, RegionOptions } from "../internal/regions.js";
+export {
+  acquireInteractionLock,
+  releaseInteractionLocksFor,
+} from "../internal/interaction-lock.js";
+export type { InteractionLock, InteractionLockOptions } from "../internal/interaction-lock.js";

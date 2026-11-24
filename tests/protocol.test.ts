@@ -5,6 +5,7 @@ import { stateKey } from "../dist/internal/index.js";
 import type { StateName } from "../dist/internal/index.js";
 import { claimGesture } from "../dist/internal/gestures.js";
 import { createRegion } from "../dist/internal/regions.js";
+import { acquireInteractionLock } from "../dist/internal/interaction-lock.js";
 
 // A query suffix creates a second module instance of `createId` while the rest
 // of the engine stays shared. A module-level counter would now be split in two.
@@ -80,6 +81,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   primary.announce("shape");
   const gesture = claimGesture({ element, kind: "drag" });
   const region = createRegion({ element, label: "shape" });
+  const lock = acquireInteractionLock({ cursor: "grabbing" });
 
   assert.deepEqual(topShape("layers"), {
     listeners: "object",
@@ -119,6 +121,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
     "pointerId",
   ]);
   assert.deepEqual(topShape("regions"), {
+    byElement: "weakmap",
     detach: "function",
     lastFocused: "weakmap",
     records: "map",
@@ -129,10 +132,30 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
     "element",
     "id",
     "label",
+    "lastElement",
     "mounted",
     "parent",
   ]);
 
+  assert.deepEqual(topShape("interaction-lock"), {
+    count: "number",
+    cursor: "string",
+    owners: "map",
+    saved: "object",
+  });
+  const lockState = store[stateKey("interaction-lock")] as {
+    saved: Record<string, unknown>;
+    owners: Map<string, Record<string, unknown>>;
+  };
+  assert.deepEqual(Object.keys(lockState.saved).sort(), [
+    "cursor",
+    "userSelect",
+    "webkitUserSelect",
+  ]);
+  const firstLock = [...lockState.owners.values()][0] as Record<string, unknown>;
+  assert.deepEqual(Object.keys(firstLock).sort(), ["cursor", "gestureId", "userSelect"]);
+
+  lock.release();
   region.release();
   gesture?.release();
 

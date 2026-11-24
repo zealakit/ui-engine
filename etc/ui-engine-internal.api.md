@@ -4,6 +4,11 @@
 
 ```ts
 
+// Warning: (ae-internal-missing-underscore) The name "acquireInteractionLock" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export function acquireInteractionLock(options?: InteractionLockOptions): InteractionLock;
+
 // Warning: (ae-internal-missing-underscore) The name "cancelActiveGesture" should be prefixed with an underscore because the declaration is marked as @internal
 //
 // @internal
@@ -58,6 +63,27 @@ export function getActiveGesture(): GestureInfo | null;
 // @internal
 export function getOwningRegion(target: Node | null): string | null;
 
+// Warning: (ae-internal-missing-underscore) The name "InteractionLock" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export type InteractionLock = {
+    readonly id: string;
+    update(options: {
+        cursor?: string | null;
+        userSelect?: string | null;
+    }): void;
+    release(): void;
+};
+
+// Warning: (ae-internal-missing-underscore) The name "InteractionLockOptions" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export type InteractionLockOptions = {
+    cursor?: string | null;
+    userSelect?: string | null;
+    gestureId?: string | null;
+};
+
 // Warning: (ae-internal-missing-underscore) The name "RegionHandle" should be prefixed with an underscore because the declaration is marked as @internal
 //
 // @internal
@@ -75,6 +101,11 @@ export type RegionOptions = {
     parent?: string | null;
     label?: string | null;
 };
+
+// Warning: (ae-internal-missing-underscore) The name "releaseInteractionLocksFor" should be prefixed with an underscore because the declaration is marked as @internal
+//
+// @internal
+export function releaseInteractionLocksFor(gestureId: string): void;
 
 // (No @packageDocumentation comment for this package)
 

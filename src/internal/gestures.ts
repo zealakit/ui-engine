@@ -3,6 +3,7 @@ import { devWarn } from "./dev.js";
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
 import { nextId } from "./ids.js";
+import { releaseInteractionLocksFor } from "./interaction-lock.js";
 import { reportLayerError } from "./report.js";
 
 declare const process: { env: Record<string, string | undefined> } | undefined;
@@ -135,6 +136,8 @@ function pruneDisconnectedOwner(state: GesturesState): void {
   }
 
   state.owner = null;
+  // §13.7 rule 4: a pruned gesture cannot release its own lock any more.
+  releaseInteractionLocksFor(owner.id);
   if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
     devWarn(
       `gesture-disconnected:${owner.id}`,
@@ -244,6 +247,8 @@ export function cancelActiveGesture(reason: string): boolean {
   }
 
   state.owner = null;
+  // §13.7 rule 4: cancelling the gesture also releases its interaction lock.
+  releaseInteractionLocksFor(owner.id);
   try {
     owner.cancel(reason);
   } catch (error) {
