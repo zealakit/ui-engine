@@ -1,0 +1,85 @@
+# Protocol v1 (published contract)
+
+`@zealakit/ui-engine` keeps every page-wide object on `globalThis` under
+`Symbol.for("@zealakit/ui-engine/v1/<name>")`. Two engine copies (duplicate installs, micro-frontends)
+therefore share one layer stack, one focus-scope stack, one scroll lock, one id sequence, one
+announcer, and one listener hub per document.
+
+`PROTOCOL = 1` is part of the key. A `v2` engine can exist next to `v1` without seeing it. This file
+is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every state shape against it.
+
+## Rules
+
+1. **Additive only.** After `1.0.0` a field may only be added as *optional*. Changing a type,
+   changing meaning, or removing a field requires `PROTOCOL = 2` and an engine major release.
+2. **Validation on read.** Missing/wrong metadata or a rejected shape is replaced, never trusted.
+   Metadata is a non-enumerable `Symbol.for("@zealakit/ui-engine/state-meta")` holding
+   `{ protocol, version }`.
+3. **While unpublished (D23)** shapes may still change, but every change updates this file and the
+   shape test in the same commit.
+4. **No DOM nodes before `document` exists.** `layers` and `focus-scopes` state exists on the server;
+   region elements only appear once `document` is available (`announcer`).
+5. Collections keyed by page objects are `Set`, `Map`, or `WeakMap`; documents are `WeakMap` keys so
+   detached documents are not retained.
+
+## `layers`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stack` | `LayerRecord[]` | yes | Registration order; last is topmost. |
+| `subscribers` | `Set<(layers) => void>` | yes | `subscribeLayers` listeners. |
+| `listeners` | `{ keydown, pointerdown }` | yes | Cleanups for the shared dismissal listeners (both may be `null`). |
+
+`LayerRecord` fields: `id: string`, `handle: LayerHandle`, `options: NormalizedLayerOptions`,
+`released: boolean`.
+
+## `focus-scopes`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stack` | `FocusScopeRecord[]` | yes | Active scopes, last is topmost. |
+| `modality` | `"keyboard" \| "pointer" \| "virtual"` | yes | Current input modality (D7/D17). |
+| `modalitySubscribers` | `Set<(modality) => void>` | yes | `subscribeModality` listeners. |
+| `trackingRetainers` | `number` | yes | Reference count keeping modality listeners alive. |
+| `tracking` | `{ keydown, pointerdown, focusin, resetTimer }` | yes | Tracking listener cleanups/timer (each may be `null`). |
+| `hadInputInTask` | `boolean` | yes | D17: whether input happened in this task. |
+| `listeners` | `{ keydown, focusin, focusout }` | yes | Shared focus/dismissal listeners (each may be `null`). |
+
+## `scroll-lock`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `count` | `number` | yes | Reference count; `0` means unlocked. |
+| `saved` | `SavedScrollLockStyles \| null` | yes | Inline styles captured at the first lock; `null` when unlocked. |
+
+`SavedScrollLockStyles` = `{ overflow: SavedProperty; paddingRight: SavedProperty }` where
+`SavedProperty` = `{ value: string; priority: string }`.
+
+## `ids`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `next` | `number` | yes | Next integer ≥ 1; ids are `zealakit-<prefix>-<n>`. |
+
+## `announcer`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `regions` | `{ polite: HTMLElement \| null; assertive: HTMLElement \| null }` | yes | Lazily created live regions. |
+| `pending` | `{ polite: slot; assertive: slot }` | yes | Pending frame/clear ids per politeness. |
+
+`slot` = `{ frame: number \| Timeout \| null; clear: Timeout \| null }`.
+
+## `listeners`
+
+The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document). Each entry:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `keydown` | `ListenerHub` | yes | Bubble listener for Escape. |
+| `pointerdown` | `ListenerHub` | yes | Capture listener for outside press. |
+| `focusin` | `ListenerHub` | optional (D8) | Capture listener; added in place for older copies. |
+| `focusout` | `ListenerHub` | optional (D8) | Capture listener; added in place for older copies. |
+
+`ListenerHub` = `{ subscriptions: Set<{ handler, passive }>; listener: ((event) => void) | null; passive: boolean }`.
+Listeners are attached when the first subscriber arrives and removed with the last one.

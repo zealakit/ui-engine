@@ -56,6 +56,9 @@ The engine only gets logic that **two or more packages** use with **the same sem
 
 ## Protocol rules (spec §3)
 
+- The exact v1 field list lives in `specs/protocol-v1.md`; `tests/protocol.test.ts` (`[§3.2]`)
+  compares every state shape against it. Update both in the same commit as any shape change.
+
 1. State names are a closed union (`StateName`). Adding names is additive.
 2. The state shape is additive-only. Changing an existing shape bumps `PROTOCOL`, which only
    happens with an engine major.

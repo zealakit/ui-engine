@@ -11,7 +11,8 @@ and the decisions taken while implementing it live in [`specs/`](specs/).
 
 Generated from the public entries and committed under [`docs/api/root/index.md`](docs/api/root/index.md)
 (with `pointer/`, `keyboard/`, and `position/` next to it). Every public export carries TSDoc; the
-API report files in `etc/` are reviewed in pull requests.
+API report files in `etc/` are reviewed in pull requests. The page-global contract between engine
+copies is written down in [`specs/protocol-v1.md`](specs/protocol-v1.md).
 
 ## Install
 

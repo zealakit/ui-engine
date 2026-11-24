@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as primary from "../dist/index.js";
 import { stateKey } from "../dist/internal/index.js";
+import type { StateName } from "../dist/internal/index.js";
 
 // A query suffix creates a second module instance of `createId` while the rest
 // of the engine stays shared. A module-level counter would now be split in two.
@@ -9,6 +10,33 @@ const secondarySpecifier = "../dist/id/index.js?copy=2";
 const secondary = (await import(secondarySpecifier)) as Pick<typeof primary, "createId">;
 
 const store = globalThis as unknown as Record<symbol, unknown>;
+
+function kind(value: unknown): string {
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  const tag = Object.prototype.toString.call(value);
+  if (tag === "[object Set]") {
+    return "set";
+  }
+  if (tag === "[object WeakMap]") {
+    return "weakmap";
+  }
+  return typeof value;
+}
+
+function topShape(name: StateName): Record<string, string> {
+  const state = store[stateKey(name)] as Record<string, unknown> | undefined;
+  assert.ok(state, `missing ${name} state`);
+  return Object.fromEntries(
+    Object.keys(state)
+      .sort()
+      .map((key) => [key, kind(state[key])]),
+  );
+}
 
 test("[§3.1] separately loaded copies are distinct modules over one ids state", () => {
   assert.notEqual(primary.createId, secondary.createId);
@@ -32,4 +60,60 @@ test("[§3.1] a v2 key is invisible to v1 state lookups", () => {
   } finally {
     delete store[v2Key];
   }
+});
+
+test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
+  const element = document.createElement("div");
+  const trigger = document.createElement("button");
+  element.tabIndex = -1;
+  document.body.append(element, trigger);
+
+  const layer = primary.createLayer({ element, onDismiss: () => {} });
+  const scope = primary.createFocusScope({ container: element });
+  scope.activate();
+  const unlock = primary.createScrollLock();
+  primary.announce("shape");
+
+  assert.deepEqual(topShape("layers"), {
+    listeners: "object",
+    stack: "array",
+    subscribers: "set",
+  });
+  assert.deepEqual(topShape("focus-scopes"), {
+    hadInputInTask: "boolean",
+    listeners: "object",
+    modality: "string",
+    modalitySubscribers: "set",
+    stack: "array",
+    tracking: "object",
+    trackingRetainers: "number",
+  });
+  assert.deepEqual(topShape("scroll-lock"), { count: "number", saved: "object" });
+  assert.deepEqual(topShape("ids"), { next: "number" });
+  assert.deepEqual(topShape("announcer"), { pending: "object", regions: "object" });
+
+  const announcer = store[stateKey("announcer")] as {
+    regions: Record<string, unknown>;
+    pending: Record<string, unknown>;
+  };
+  assert.deepEqual(Object.keys(announcer.regions).sort(), ["assertive", "polite"]);
+  assert.deepEqual(Object.keys(announcer.pending).sort(), ["assertive", "polite"]);
+  const politeSlot = announcer.pending.polite as Record<string, unknown>;
+  assert.deepEqual(Object.keys(politeSlot).sort(), ["clear", "frame"]);
+
+  const listeners = store[stateKey("listeners")] as WeakMap<Document, Record<string, unknown>>;
+  assert.equal(kind(listeners), "weakmap");
+  const entry = listeners.get(document);
+  assert.ok(entry, "document listener entry");
+  assert.deepEqual(Object.keys(entry).sort(), ["focusin", "focusout", "keydown", "pointerdown"]);
+  const hub = entry.keydown as Record<string, unknown>;
+  assert.deepEqual(Object.keys(hub).sort(), ["listener", "passive", "subscriptions"]);
+  assert.equal(kind(hub.subscriptions), "set");
+
+  scope.deactivate();
+  layer.release();
+  unlock();
+  primary.clearAnnouncements();
+  element.remove();
+  trigger.remove();
 });
