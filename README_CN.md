@@ -120,6 +120,34 @@ Dismissal 选项和并行（非 modal）overlay 的配方：
 将其向下传递（E15）；`outsidePress: false` 被跳过，不是停止点（E16）；在并行 overlay 之上打开
 的 modal 会锁定该 overlay（E17）。
 
+### Layer stack recipes
+
+三种模式覆盖大多数 consumer：锚定到 editor 的 toolbar、作为临时 layer 的拖拽，以及位于浏览器
+native top layer 的 panel。Zealakit 包使用 internal gesture claim，保证每页只有一个拖拽。
+
+```ts
+// 1. Toolbar: presses inside the editor are inside the toolbar's layer.
+createLayer({
+  element: toolbar,
+  inside: [editorRoot],
+  dismiss: {
+    outsidePress: (event) => !editorRoot.contains(event.target as Node),
+  },
+  onDismiss: () => toolbarLayer.release(),
+});
+
+// 2. Drag as a temporary layer: Escape cancels, outside presses do not.
+const dragLayer = createLayer({
+  element: () => null,
+  dismiss: { outsidePress: false, escapeKey: true },
+  onDismiss: () => cancelDrag(),
+});
+
+// 3. Native top layer: `popover="manual"` avoids competing light dismiss.
+panel.setAttribute("popover", "manual");
+panel.showPopover();
+```
+
 ### Focus scope
 
 focus scope 在 activate 时将 focus 移入，可选 trap Tab，并在 deactivate 时归还 focus。

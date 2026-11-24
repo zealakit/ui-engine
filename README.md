@@ -132,6 +132,35 @@ Three rules keep parallel overlays from breaking other layers: `escapeKey: false
 (E1) while `"ignore"` passes it down (E15); `outsidePress: false` is skipped, not a stopping point
 (E16); a modal opened above a parallel overlay locks it (E17).
 
+### Layer stack recipes
+
+Three patterns cover most consumers: a toolbar anchored to an editor, a drag that behaves like a
+temporary layer, and a panel in the browser's native top layer. Zealakit packages use an internal
+gesture claim so only one drag runs per page.
+
+```ts
+// 1. Toolbar: presses inside the editor are inside the toolbar's layer.
+createLayer({
+  element: toolbar,
+  inside: [editorRoot],
+  dismiss: {
+    outsidePress: (event) => !editorRoot.contains(event.target as Node),
+  },
+  onDismiss: () => toolbarLayer.release(),
+});
+
+// 2. Drag as a temporary layer: Escape cancels, outside presses do not.
+const dragLayer = createLayer({
+  element: () => null,
+  dismiss: { outsidePress: false, escapeKey: true },
+  onDismiss: () => cancelDrag(),
+});
+
+// 3. Native top layer: `popover="manual"` avoids competing light dismiss.
+panel.setAttribute("popover", "manual");
+panel.showPopover();
+```
+
 ### Focus scope
 
 A focus scope moves focus in when it activates, optionally traps Tab, and returns focus when it

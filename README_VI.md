@@ -131,6 +131,35 @@ Ba quy tắc giữ cho overlay song song không phá layer khác: `escapeKey: fa
 trong khi `"ignore"` chuyển nó xuống dưới (E15); `outsidePress: false` bị bỏ qua, không phải điểm
 dừng (E16); một modal mở phía trên overlay song song sẽ khóa overlay đó (E17).
 
+### Layer stack recipes
+
+Ba mẫu bao phủ phần lớn consumer: toolbar neo vào editor, thao tác kéo hoạt động như một lớp tạm,
+và panel nằm trong native top layer của trình duyệt. Các gói Zealakit dùng một internal gesture
+claim để mỗi trang chỉ có một thao tác kéo.
+
+```ts
+// 1. Toolbar: presses inside the editor are inside the toolbar's layer.
+createLayer({
+  element: toolbar,
+  inside: [editorRoot],
+  dismiss: {
+    outsidePress: (event) => !editorRoot.contains(event.target as Node),
+  },
+  onDismiss: () => toolbarLayer.release(),
+});
+
+// 2. Drag as a temporary layer: Escape cancels, outside presses do not.
+const dragLayer = createLayer({
+  element: () => null,
+  dismiss: { outsidePress: false, escapeKey: true },
+  onDismiss: () => cancelDrag(),
+});
+
+// 3. Native top layer: `popover="manual"` avoids competing light dismiss.
+panel.setAttribute("popover", "manual");
+panel.showPopover();
+```
+
 ### Focus scope
 
 Focus scope đưa focus vào khi activate, tùy chọn trap Tab, và trả focus khi deactivate.

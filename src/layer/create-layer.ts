@@ -29,6 +29,34 @@ import { syncLayerListeners } from "./sync-listeners.js";
  *     layer.release();
  *   },
  * });
+ *
+ * @example
+ * // Toolbar: pressing inside the editor is not an outside press, unless the
+ * // consumer's predicate says this press should dismiss.
+ * const toolbar = createLayer({
+ *   element: toolbarPanel,
+ *   inside: [editorRoot],
+ *   dismiss: {
+ *     outsidePress: (event) => !editorRoot.contains(event.target as Node),
+ *   },
+ *   onDismiss: () => toolbar.release(),
+ * });
+ *
+ * @example
+ * // A drag is a temporary layer: Escape cancels it, outside presses do not.
+ * const dragLayer = createLayer({
+ *   element: () => null,
+ *   dismiss: { outsidePress: false, escapeKey: true },
+ *   onDismiss: () => cancelDrag(),
+ * });
+ * // Zealakit packages also take the page-wide gesture claim; the engine's
+ * // internal coordinator guarantees only one drag runs per page at a time.
+ *
+ * @example
+ * // Native top layer: `popover="manual"` keeps browser light dismiss from
+ * // competing with the engine's own outside-press rules.
+ * panel.setAttribute("popover", "manual");
+ * panel.showPopover();
  */
 export function createLayer(options: LayerOptions): LayerHandle {
   const state = getLayersState();
