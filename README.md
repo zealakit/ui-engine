@@ -1,18 +1,26 @@
 # @zealakit/ui-engine
 
+[English](https://github.com/zealakit/ui-engine/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/README_VI.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/README_CN.md)
+
 Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates
 layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page.
 Zero runtime dependencies, no framework runtime, no styling.
 
 Status: **`1.0.0-beta.1`, not yet on npm — the API may change until `1.0.0`.** The technical spec
-and the decisions taken while implementing it live in [`specs/`](specs/).
+and the decisions taken while implementing it live in
+[`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
+
+> **Note**
+> `@zealakit/ui-engine` is a framework-agnostic kernel and set of utilities for building overlays, menus, and other layered UI. It is not a component library: it ships no components, no CSS, and no framework adapters. Install it once per page; Zealakit packages use it as a peer dependency.
 
 ## API reference
 
-Generated from the public entries and committed under [`docs/api/root/index.md`](docs/api/root/index.md)
+Generated from the public entries and committed under
+[`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
 (with `pointer/`, `keyboard/`, and `position/` next to it). Every public export carries TSDoc; the
 API report files in `etc/` are reviewed in pull requests. The page-global contract between engine
-copies is written down in [`specs/protocol-v1.md`](specs/protocol-v1.md).
+copies is written down in
+[`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
 ## Install
 
@@ -27,8 +35,8 @@ a regular dependency:
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1" }
 }
 ```
 
@@ -300,12 +308,12 @@ enforced; a release is never blocked on it.
 
 | Entry | Minified | gzip | brotli |
 | --- | ---: | ---: | ---: |
-| `createId` | 878 | 496 | 434 |
-| `createLayer` | 7,064 | 2,658 | 2,404 |
-| `createFocusScope` | 12,370 | 4,098 | 3,686 |
-| `createScrollLock` | 2,183 | 967 | 855 |
-| `announce` | 2,568 | 1,115 | 994 |
-| full root entry | 20,016 | 6,408 | 5,766 |
+| `createId` | 878 | 497 | 433 |
+| `createLayer` | 7,419 | 2,748 | 2,481 |
+| `createFocusScope` | 12,575 | 4,154 | 3,746 |
+| `createScrollLock` | 2,183 | 966 | 851 |
+| `announce` | 2,568 | 1,115 | 991 |
+| full root entry | 20,316 | 6,488 | 5,845 |
 
 ## License
 
