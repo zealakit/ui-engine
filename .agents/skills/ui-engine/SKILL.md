@@ -26,10 +26,12 @@ src/
 │   ├── listener-hub.ts
 │   ├── element-source.ts
 │   ├── layers.ts     # layer registry state (protocol v1), regions, cascade
+│   ├── focus-scopes.ts # focus scope state, modality tracking (protocol v1)
 │   ├── pointer.ts    # isPrimaryPress, getComposedPath
 │   ├── ids.ts        # nextId
 │   └── dev.ts        # devWarn (guarded at call sites for DCE)
 ├── layer/            # createLayer, handles, Esc and outside-press dismissal
+├── focus/            # focus helpers, modality (public from 02-3)
 └── id/               # createId
 ```
 
@@ -53,8 +55,9 @@ The engine only gets logic that **two or more packages** use with **the same sem
    `Symbol.for("@zealakit/ui-engine/v1/<name>")`.
 4. Reading foreign state checks its shape first: missing or wrong metadata is replaced, not
    trusted. Shared collections are `Map` / `WeakMap` / `Object.create(null)`.
-5. Every page event listener is shared: one `keydown` (bubble) and one `pointerdown` (capture) per
-   document, attached on the first subscriber and detached after the last. Mark a subscription
+5. Every page event listener is shared: one `keydown` (bubble), one `pointerdown` (capture) and one
+   `focusin`/`focusout` (capture, D8) per document, attached on the first subscriber and detached
+   after the last. Mark a subscription
    non-passive only when it may call `preventDefault`. The `listeners` state is a
    `WeakMap<Document, …>`: one hub per document, so a normal page has one, iframes get their own,
    and detached documents are not retained (a plain `Map` would leak them).
@@ -77,6 +80,16 @@ The engine only gets logic that **two or more packages** use with **the same sem
 - Layers with a disconnected element are pruned at the start of each event (E10, D5).
 - Inside region = `element` + `inside` + descendant regions, matched through `composedPath()`
   (`isInsideLayer`, `isPrimaryPress` in `internal/`).
+
+## Focus and modality (§5)
+
+- Modality starts as `"keyboard"` (D7). `keydown` → keyboard (not modifier-only or shortcuts),
+  `pointerdown` → pointer, focus with no input in the same task → virtual (D17); tracking
+  listeners and its reset timer exist only while a scope or subscriber retains them (P1).
+- Focus helpers: `isFocusable` accepts `tabindex="-1"`; `getFocusableElements` is the Tab
+  sequence (DOM order, no positive-`tabindex` reordering); `focusElement` reports whether focus
+  actually moved. Visibility uses `checkVisibility()`.
+- Tab-trap visibility checks only the ends (D9); the trap is the only non-passive engine listener.
 
 ## Spec-first workflow
 

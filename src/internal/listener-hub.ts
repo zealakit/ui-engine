@@ -16,8 +16,9 @@ export type ListenerOptions = {
 
 type KeydownHandler = (event: KeyboardEvent) => void;
 type PointerdownHandler = (event: PointerEvent) => void;
+type FocusHandler = (event: FocusEvent) => void;
 
-type ListenerType = "keydown" | "pointerdown";
+type ListenerType = "keydown" | "pointerdown" | "focusin" | "focusout";
 type Listener = (event: Event) => void;
 
 type Subscription = {
@@ -34,6 +35,13 @@ type ListenerHub = {
 type DocumentListeners = {
   keydown: ListenerHub;
   pointerdown: ListenerHub;
+  /**
+   * Optional so a document record written by an engine copy that predates focus
+   * events stays usable (§3 rule 2, D8). `getDocumentListeners` adds them in
+   * place instead of replacing the entry.
+   */
+  focusin?: ListenerHub;
+  focusout?: ListenerHub;
 };
 
 type ListenersState = WeakMap<Document, DocumentListeners>;
@@ -41,6 +49,8 @@ type ListenersState = WeakMap<Document, DocumentListeners>;
 const CAPTURE: Record<ListenerType, boolean> = {
   keydown: false,
   pointerdown: true,
+  focusin: true,
+  focusout: true,
 };
 
 const noop: Cleanup = () => {};
@@ -87,12 +97,40 @@ function getListenersState(): ListenersState {
 
 function getDocumentListeners(documentRef: Document): DocumentListeners {
   const listeners = getListenersState();
-  let documentListeners = listeners.get(documentRef);
-  if (!documentListeners) {
-    documentListeners = { keydown: createHub(), pointerdown: createHub() };
-    listeners.set(documentRef, documentListeners);
+  const documentListeners = listeners.get(documentRef);
+  if (documentListeners === undefined) {
+    const created: DocumentListeners = {
+      keydown: createHub(),
+      pointerdown: createHub(),
+      focusin: createHub(),
+      focusout: createHub(),
+    };
+    listeners.set(documentRef, created);
+    return created;
   }
+
+  // Additive state shape (D8): an entry created before focus events existed
+  // gains the two hubs without losing its existing subscribers.
+  documentListeners.focusin ??= createHub();
+  documentListeners.focusout ??= createHub();
   return documentListeners;
+}
+
+function getHub(documentRef: Document, type: ListenerType): ListenerHub {
+  const listeners = getDocumentListeners(documentRef);
+
+  switch (type) {
+    case "keydown":
+      return listeners.keydown;
+    case "pointerdown":
+      return listeners.pointerdown;
+    case "focusin":
+      listeners.focusin ??= createHub();
+      return listeners.focusin;
+    case "focusout":
+      listeners.focusout ??= createHub();
+      return listeners.focusout;
+  }
 }
 
 function detach(documentRef: Document, type: ListenerType, hub: ListenerHub): void {
@@ -143,7 +181,7 @@ function subscribe(
     return noop;
   }
 
-  const hub = getDocumentListeners(documentRef)[type];
+  const hub = getHub(documentRef, type);
   const subscription: Subscription = { handler, passive: options?.passive !== false };
   hub.subscriptions.add(subscription);
   sync(documentRef, type, hub);
@@ -193,4 +231,35 @@ export function addPointerdownListener(
   options?: ListenerOptions,
 ): Cleanup {
   return subscribe("pointerdown", (event) => handler(event as PointerEvent), options);
+}
+
+/**
+ * Receive every `focusin` on the page through one shared, capture-phase
+ * document listener.
+ *
+ * Spec §3 rule 5 names only `keydown` and `pointerdown`, but focus events follow
+ * the same one-listener-per-type rule (P2, D8). Capture phase means a scope sees
+ * the focus move before any component handler can stop it. The listener is
+ * passive: focus events cannot be cancelled, and moving focus is done by
+ * calling `focus()`, not by preventing the event.
+ *
+ * @param handler Called in subscription order for each `focusin`.
+ * @returns Idempotent cleanup that removes the subscription.
+ */
+export function addFocusInListener(handler: FocusHandler): Cleanup {
+  return subscribe("focusin", (event) => handler(event as FocusEvent), undefined);
+}
+
+/**
+ * Receive every `focusout` on the page through one shared, capture-phase
+ * document listener.
+ *
+ * Used to detect focus leaving the page (§8 E8, cross-origin iframes). Same
+ * shared-listener rule as {@link addFocusInListener}.
+ *
+ * @param handler Called in subscription order for each `focusout`.
+ * @returns Idempotent cleanup that removes the subscription.
+ */
+export function addFocusOutListener(handler: FocusHandler): Cleanup {
+  return subscribe("focusout", (event) => handler(event as FocusEvent), undefined);
 }

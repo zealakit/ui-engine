@@ -6,7 +6,12 @@ export {
   stateKey,
 } from "./global-state.js";
 export type { StateName, StateValidator } from "./global-state.js";
-export { addKeydownListener, addPointerdownListener } from "./listener-hub.js";
+export {
+  addFocusInListener,
+  addFocusOutListener,
+  addKeydownListener,
+  addPointerdownListener,
+} from "./listener-hub.js";
 export type { ListenerOptions } from "./listener-hub.js";
 export { isConnected, resolveElement } from "./element-source.js";
 export { nextId } from "./ids.js";
@@ -28,6 +33,22 @@ export {
   releaseRecord,
   reportLayerError,
 } from "./layers.js";
+export {
+  createFocusScopesState,
+  getFocusScopesState,
+  getTopScope,
+  releaseModalityTracking,
+  retainModalityTracking,
+  setModality,
+} from "./focus-scopes.js";
+export type {
+  FocusScopeListenerCleanups,
+  FocusScopeRecord,
+  FocusScopesState,
+  ModalitySubscriber,
+  ModalityTrackingState,
+  NormalizedFocusScopeOptions,
+} from "./focus-scopes.js";
 export type {
   LayerListenerCleanups,
   LayerRecord,

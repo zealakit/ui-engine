@@ -4,8 +4,11 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
+  addFocusInListener,
+  addFocusOutListener,
   addKeydownListener,
   addPointerdownListener,
+  getGlobalState,
   stateKey,
 } from "../dist/internal/index.js";
 
@@ -236,4 +239,100 @@ test("[S3] a spoofed WeakMap tag without methods is replaced", (t) => {
   cleanup();
   assert.ok(store[key] instanceof WeakMap);
   assert.notEqual(store[key], foreign);
+});
+
+test("[P2] one focusin and one focusout capture listener serve every subscriber", (t) => {
+  const spy = watchDocumentListeners();
+  t.after(spy.restore);
+
+  delete store[stateKey("listeners")];
+
+  const cleanups = [
+    addFocusInListener(noop),
+    addFocusInListener(noop),
+    addFocusOutListener(noop),
+    addFocusOutListener(noop),
+  ];
+
+  assert.deepEqual(
+    spy.added.map((call) => call.type),
+    ["focusin", "focusout"],
+  );
+  assert.equal(spy.added[0]?.capture, true);
+  assert.equal(spy.added[1]?.capture, true);
+  assert.equal(spy.added[0]?.passive, true);
+  assert.equal(spy.added[1]?.passive, true);
+
+  for (const cleanup of cleanups) {
+    cleanup();
+  }
+
+  assert.equal(spy.removed.length, 2);
+});
+
+test("[P1] focus listeners detach after the last unsubscribe", () => {
+  delete store[stateKey("listeners")];
+
+  let focusIns = 0;
+  const stopFocusIn = addFocusInListener(() => {
+    focusIns += 1;
+  });
+
+  const input = document.createElement("input");
+  document.body.append(input);
+  input.focus();
+  assert.equal(focusIns, 1);
+
+  stopFocusIn();
+  stopFocusIn();
+
+  input.blur();
+  input.focus();
+  assert.equal(focusIns, 1);
+});
+
+test("[§3.2] a listeners entry from an older copy gains focus hubs in place", () => {
+  const key = stateKey("listeners");
+  delete store[key];
+
+  type Hub = { subscriptions: Set<unknown>; listener: null; passive: boolean };
+  type Entry = { keydown: Hub; pointerdown: Hub; focusin?: Hub; focusout?: Hub };
+
+  const listeners = getGlobalState<WeakMap<Document, Entry>>(
+    "listeners",
+    () => new WeakMap<Document, Entry>(),
+  );
+
+  const legacy: Entry = {
+    keydown: { subscriptions: new Set(), listener: null, passive: true },
+    pointerdown: { subscriptions: new Set(), listener: null, passive: true },
+  };
+  listeners.set(document, legacy);
+
+  let keydowns = 0;
+  const stopKeydown = addKeydownListener(() => {
+    keydowns += 1;
+  });
+
+  let focusIns = 0;
+  const stopFocusIn = addFocusInListener(() => {
+    focusIns += 1;
+  });
+
+  const entry = listeners.get(document);
+  assert.equal(entry, legacy);
+  assert.ok(entry?.focusin);
+  assert.ok(entry?.focusout);
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "a", bubbles: true }));
+
+  const input = document.createElement("input");
+  document.body.append(input);
+  input.focus();
+
+  assert.equal(keydowns, 1);
+  assert.equal(focusIns, 1);
+
+  stopKeydown();
+  stopFocusIn();
 });

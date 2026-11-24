@@ -25,8 +25,10 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Page-global state | `src/internal/global-state.ts` | `getGlobalState`, protocol keys |
 | Layer registry | `src/internal/layers.ts` | Protocol v1 state, records, cascade, E10 pruning |
 | Layer API | `src/layer/` | Public: `createLayer`, `getTopLayer`, `subscribeLayers` |
-| Listener hub | `src/internal/listener-hub.ts` | One shared `keydown` + `pointerdown` per page |
+| Listener hub | `src/internal/listener-hub.ts` | One shared listener per type: `keydown`, `pointerdown`, `focusin`, `focusout` |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
+| Focus scopes | `src/internal/focus-scopes.ts` | Protocol v1 state, modality tracking (public API from 02-3) |
+| Focus helpers | `src/focus/` | `getFocusableElements`, `isFocusable`, `focusElement`, modality |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
@@ -34,8 +36,9 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
-The layer stack is public. Later plans add focus scopes (`focus/`) and scroll lock
-(`scroll-lock/`); do not create those folders or exports ahead of their implementation.
+The layer stack is public. Focus scopes are implemented but stay out of `src/index.ts` until
+plan 02 part 3 finishes the public API. Later plans add scroll lock (`scroll-lock/`); do not
+create it ahead of its implementation.
 
 ## Commands
 

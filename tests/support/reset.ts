@@ -9,6 +9,21 @@ type LayersLike = {
   listeners?: ListenerCleanups;
 };
 
+type FocusScopesLike = {
+  stack?: { focusOutTimer?: ReturnType<typeof setTimeout> | null }[];
+  tracking?: {
+    keydown?: (() => void) | null;
+    pointerdown?: (() => void) | null;
+    focusin?: (() => void) | null;
+    resetTimer?: ReturnType<typeof setTimeout> | null;
+  };
+  listeners?: {
+    keydown?: (() => void) | null;
+    focusin?: (() => void) | null;
+    focusout?: (() => void) | null;
+  };
+};
+
 const store = globalThis as unknown as Record<symbol, unknown>;
 
 /**
@@ -22,9 +37,49 @@ const store = globalThis as unknown as Record<symbol, unknown>;
  */
 export function resetGlobalState(): void {
   detachLayerListeners();
+  detachFocusScopeListeners();
   delete store[stateKey("layers")];
+  delete store[stateKey("focus-scopes")];
   delete store[stateKey("listeners")];
   document.body.replaceChildren();
+}
+
+function detachFocusScopeListeners(): void {
+  const state = store[stateKey("focus-scopes")] as FocusScopesLike | undefined;
+  if (typeof state !== "object" || state === null) {
+    return;
+  }
+
+  const cleanups = [
+    state.listeners?.keydown,
+    state.listeners?.focusin,
+    state.listeners?.focusout,
+    state.tracking?.keydown,
+    state.tracking?.pointerdown,
+    state.tracking?.focusin,
+  ];
+
+  for (const cleanup of cleanups) {
+    if (typeof cleanup !== "function") {
+      continue;
+    }
+    try {
+      cleanup();
+    } catch {
+      // A cleanup from a foreign copy may throw; the state is dropped anyway.
+    }
+  }
+
+  const timer = state.tracking?.resetTimer;
+  if (timer !== null && timer !== undefined) {
+    clearTimeout(timer);
+  }
+
+  for (const record of state.stack ?? []) {
+    if (record.focusOutTimer !== null && record.focusOutTimer !== undefined) {
+      clearTimeout(record.focusOutTimer);
+    }
+  }
 }
 
 /**

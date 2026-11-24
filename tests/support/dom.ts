@@ -73,27 +73,32 @@ export function watchDocumentListeners(): ListenerSpy {
   };
 }
 
-/** Options for {@link pressEscape}. */
-export type EscapeInit = {
+/** Options for {@link pressKey}. */
+export type KeyInit = {
+  key?: string;
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  metaKey?: boolean;
   composing?: boolean;
   keyCode?: number;
-  key?: string;
 };
 
 /**
- * Dispatch a bubbling, cancelable `keydown` for Escape on `target`.
+ * Dispatch a bubbling, cancelable `keydown` on `target`.
  *
  * `isComposing` and `keyCode` are defined on the instance because happy-dom's
  * `KeyboardEvent` init dictionary does not accept them reliably.
  */
-export function pressEscape(
-  target: EventTarget = document.body,
-  init: EscapeInit = {},
-): KeyboardEvent {
+export function pressKey(target: EventTarget = document.body, init: KeyInit = {}): KeyboardEvent {
   const event = new window.KeyboardEvent("keydown", {
-    key: init.key ?? "Escape",
+    key: init.key ?? "Enter",
     bubbles: true,
     cancelable: true,
+    shiftKey: init.shiftKey ?? false,
+    ctrlKey: init.ctrlKey ?? false,
+    altKey: init.altKey ?? false,
+    metaKey: init.metaKey ?? false,
   });
 
   Object.defineProperty(event, "isComposing", {
@@ -110,6 +115,21 @@ export function pressEscape(
 
   target.dispatchEvent(event);
   return event;
+}
+
+/** Options for {@link pressEscape}. */
+export type EscapeInit = {
+  composing?: boolean;
+  keyCode?: number;
+  key?: string;
+};
+
+/** Dispatch a bubbling, cancelable Escape `keydown` on `target`. */
+export function pressEscape(
+  target: EventTarget = document.body,
+  init: EscapeInit = {},
+): KeyboardEvent {
+  return pressKey(target, { ...init, key: init.key ?? "Escape" });
 }
 
 /** Options for {@link pressPointer}. */
