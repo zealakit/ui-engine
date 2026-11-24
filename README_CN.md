@@ -108,7 +108,7 @@ Dismissal 选项和并行（非 modal）overlay 的配方：
 | --- | --- | --- |
 | `modal` | `false`（dialog 传 `true`） | `false` |
 | Background inert | overlay 的职责，跟随 `modal` | 不适用 |
-| `trap` on the linked focus scope | `false`；dialog 会开启 | `false` |
+| 关联 focus scope 上的 `trap` | `false`；dialog 会开启 | `false` |
 | `dismiss.outsidePress` | `true` | `false` |
 | `dismiss.escapeKey` | `true` | `"ignore"`（或 `true` 以便按 Escape 关闭） |
 | `dismiss.focusOutside` | `false` | `false` |
