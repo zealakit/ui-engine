@@ -528,3 +528,130 @@ test("[§7] the first callback with an unchanged rect does not update", (t) => {
   assert.equal(FakeIntersectionObserver.instances.length, 1);
   stop();
 });
+
+test("[§7] a virtual reference follows scrolls of its contextElement's ancestors", () => {
+  const container = document.createElement("div");
+  const context = document.createElement("div");
+  const unrelated = document.createElement("div");
+  const floating = document.createElement("div");
+  container.append(context);
+  document.body.append(container, unrelated, floating);
+
+  let calls = 0;
+  const stop = autoUpdate(
+    {
+      getBoundingClientRect: () => ({ x: 0, y: 0, width: 10, height: 10 }),
+      contextElement: context,
+    },
+    floating,
+    () => {
+      calls += 1;
+    },
+    { ancestorScroll: true, ancestorResize: false, elementResize: false, layoutShift: false },
+  );
+  assert.equal(calls, 1);
+
+  unrelated.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 0);
+
+  container.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 1);
+  flushNextFrame();
+  assert.equal(calls, 2);
+
+  stop();
+});
+
+test("[§7] a virtual reference observes contextElement and skips layout shift", () => {
+  const context = document.createElement("div");
+  const floating = document.createElement("div");
+  document.body.append(context, floating);
+
+  const stop = autoUpdate(
+    {
+      getBoundingClientRect: () => ({ x: 0, y: 0, width: 10, height: 10 }),
+      contextElement: context,
+    },
+    floating,
+    () => {},
+    { ancestorScroll: false, ancestorResize: false, elementResize: true, layoutShift: false },
+  );
+
+  const observer = FakeResizeObserver.instances[0];
+  assert.ok(observer);
+  assert.deepEqual(observer.observed, [floating, context]);
+  // A virtual rect is not an element, so there is nothing for the
+  // IntersectionObserver to observe.
+  assert.equal(FakeIntersectionObserver.instances.length, 0);
+
+  stop();
+});
+
+test("[§7] a virtual reference without contextElement keeps the floating-only scope", () => {
+  const container = document.createElement("div");
+  const floating = document.createElement("div");
+  document.body.append(container, floating);
+
+  let calls = 0;
+  const stop = autoUpdate(
+    { getBoundingClientRect: () => ({ x: 0, y: 0, width: 10, height: 10 }) },
+    floating,
+    () => {
+      calls += 1;
+    },
+    { ancestorScroll: true, ancestorResize: false, elementResize: false, layoutShift: false },
+  );
+
+  container.dispatchEvent(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 0);
+  assert.equal(calls, 1);
+
+  stop();
+});
+
+test("[§7] [P1] visualViewport scroll schedules an update and is removed on cleanup", (t) => {
+  const view = window as unknown as { visualViewport?: EventTarget };
+  const original = Object.getOwnPropertyDescriptor(view, "visualViewport");
+  const listeners = new Map<string, EventListener>();
+  const fakeViewport = {
+    addEventListener: (type: string, listener: EventListener) => {
+      listeners.set(type, listener);
+    },
+    removeEventListener: (type: string) => {
+      listeners.delete(type);
+    },
+  };
+  Object.defineProperty(view, "visualViewport", {
+    configurable: true,
+    value: fakeViewport,
+  });
+  t.after(() => {
+    if (original === undefined) {
+      Reflect.deleteProperty(view, "visualViewport");
+    } else {
+      Object.defineProperty(view, "visualViewport", original);
+    }
+  });
+
+  const { reference, floating } = makePair();
+  let calls = 0;
+  const stop = autoUpdate(
+    reference,
+    floating,
+    () => {
+      calls += 1;
+    },
+    { ancestorScroll: false, ancestorResize: true, elementResize: false, layoutShift: false },
+  );
+
+  assert.ok(listeners.has("scroll"));
+  assert.ok(listeners.has("resize"));
+
+  listeners.get("scroll")?.(new window.Event("scroll"));
+  assert.equal(pendingFrames.length, 1);
+  flushNextFrame();
+  assert.equal(calls, 2);
+
+  stop();
+  assert.equal(listeners.size, 0);
+});

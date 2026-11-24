@@ -295,7 +295,7 @@ Utilities không giữ trạng thái toàn trang và có thể đổi nhanh hơn
 | --- | --- | --- | --- |
 | `/pointer` | `isPrimaryPointer(e)`, `isPointerInside(e, sources)`, `createLongPress(el, opts)`, `onContextMenu(el, handler)` — chuẩn hóa chuột phải và nhấn giữ trên cảm ứng | overlay, datagrid, quill | 1.0 |
 | `/keyboard` | `createRovingFocus(opts)` (mũi tên, Home/End, wrap, orientation, RTL), `createTypeahead(opts)` (gõ nhanh để tìm, reset sau khoảng chờ) | omniselect, overlay menu, disclosure, chrono | 1.0 |
-| `/position` | `computePosition(reference, floating, { placement, offset, flip, shift })`, `autoUpdate(...)` — thay `@floating-ui/dom` | overlay, omniselect, chrono-picker, quill toolbar | 1.0 (bắt buộc để overlay bỏ @floating-ui/dom) |
+| `/position` | `computePosition(reference, floating, { placement, offset, flip, shift })`, `autoUpdate(...)` — thay `@floating-ui/dom`. `autoUpdate` đi theo `contextElement` của virtual reference cho scroll/resize và nghe thêm `scroll` của visual viewport (A.1, D11) | overlay, omniselect, chrono-picker, quill toolbar | 1.0 (bắt buộc để overlay bỏ @floating-ui/dom) |
 | `/presence` | `createPresence(el, { onExitComplete })` — chờ `animationend`/`transitionend` trước khi gỡ khỏi DOM, có timeout an toàn | overlay, notice, disclosure, omniselect | Sau 1.0 |
 | `/store` | `createStore(initial)` với `get`, `set`, `subscribe` | các `*-core` | Sau 1.0, chỉ nếu các gói thống nhất được ngữ nghĩa |
 

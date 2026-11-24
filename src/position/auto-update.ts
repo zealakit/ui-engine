@@ -1,5 +1,5 @@
 import type { Cleanup } from "../types/index.js";
-import type { PositionReference } from "./types.js";
+import type { PositionReference, VirtualReference } from "./types.js";
 
 /**
  * Options for {@link autoUpdate}, matching `@floating-ui/dom`'s names and
@@ -40,10 +40,14 @@ function sameRect(left: DOMRect, right: DOMRect): boolean {
  * and removes every listener/observer and cancels the pending frame (P1/P4).
  *
  * Scroll is watched with one capture listener on `window`; only scrolls of the
- * reference/floating subtree (or the document) schedule an update. Layout shifts
- * use an `IntersectionObserver` with fine-grained thresholds and a root margin
- * reduced to the reference rect; the observer is rebuilt after each shift so
- * its margin tracks the new position.
+ * reference/floating subtree (or the document) schedule an update. For a virtual
+ * reference, "the reference subtree" is its `contextElement` (the editor or
+ * field the caret sits in), so a scrolled ancestor still follows it.
+ * `visualViewport` `scroll` and `resize` are watched too (pinch-zoom pan, iOS
+ * keyboard). Layout shifts use an `IntersectionObserver` with fine-grained
+ * thresholds and a root margin reduced to the reference rect; the observer is
+ * rebuilt after each shift so its margin tracks the new position, and it is only
+ * created for an element reference (a virtual rect has nothing to observe).
  *
  * @param reference The anchor element or virtual reference.
  * @param floating The floating element.
@@ -111,6 +115,9 @@ export function autoUpdate(
     typeof (reference as Node).nodeType === "number" && (reference as Node).nodeType === 1
       ? (reference as Element)
       : null;
+  // A virtual reference (caret, selection, pointer) has no element of its own;
+  // its `contextElement` is what scrolls and resizes around it (A.1).
+  const anchor = referenceElement ?? (reference as VirtualReference).contextElement ?? null;
 
   if (ancestorScroll) {
     const onScroll = (event: Event): void => {
@@ -126,10 +133,7 @@ export function autoUpdate(
         return;
       }
       const element = target as Element;
-      if (
-        element.contains(floating) ||
-        (referenceElement !== null && element.contains(referenceElement))
-      ) {
+      if (element.contains(floating) || (anchor !== null && element.contains(anchor))) {
         schedule();
       }
     };
@@ -145,15 +149,19 @@ export function autoUpdate(
     const visualViewport = window.visualViewport;
     if (visualViewport) {
       visualViewport.addEventListener("resize", schedule);
-      cleanups.push(() => visualViewport.removeEventListener("resize", schedule));
+      visualViewport.addEventListener("scroll", schedule);
+      cleanups.push(() => {
+        visualViewport.removeEventListener("resize", schedule);
+        visualViewport.removeEventListener("scroll", schedule);
+      });
     }
   }
 
   if (elementResize && typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(schedule);
     observer.observe(floating);
-    if (referenceElement !== null) {
-      observer.observe(referenceElement);
+    if (anchor !== null) {
+      observer.observe(anchor);
     }
     cleanups.push(() => observer.disconnect());
   }
