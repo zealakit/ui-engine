@@ -66,7 +66,7 @@
     "check:publish": "node scripts/check-publish.mjs",
     "size": "pnpm build && node scripts/check-size.mjs",
     "changeset": "changeset",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source && pnpm check:unused && pnpm check:spec",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source && pnpm check:unused && pnpm check:spec && pnpm readme:check",
     "clean": "rm -rf dist coverage",
     "prepack": "pnpm build",
     "test:e2e": "pnpm build && node scripts/build-parity-fixture.mjs && node scripts/build-e2e-bundles.mjs && playwright test",
