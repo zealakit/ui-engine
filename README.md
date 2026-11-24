@@ -1,14 +1,188 @@
 # @zealakit/ui-engine
 
-Framework-agnostic kernel and utilities shared by Zealakit UI packages. Zero runtime dependencies,
-no framework runtime, and one page-global protocol so every copy of the engine loaded on a page
-shares layers, focus state, scroll locks, event listeners, and ids.
+Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates
+layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page.
+Zero runtime dependencies, no framework runtime, no styling.
 
-> Work in progress toward `1.0.0-beta.1`; the public API is not stable yet. See
-> [`specs/`](specs/) for the technical spec and BRD.
+Status: **`1.0.0-beta.1`, not yet on npm — the API may change until `1.0.0`.** The technical spec
+and the decisions taken while implementing it live in [`specs/`](specs/).
 
 ## Install
 
+In an app, install the engine once next to the Zealakit packages it powers:
+
 ```bash
-pnpm add @zealakit/ui-engine
+npm install @zealakit/ui-engine @zealakit/overlay-react
 ```
+
+In a package that consumes the engine, declare it as a peer **and** a dev dependency, and never as
+a regular dependency:
+
+```json
+{
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
+}
+```
+
+The app owns the single installed copy. No package may put the engine in `dependencies` or bundle
+it into its own `dist`.
+
+**Trying it before it is on npm:** point a consumer at this folder with `"@zealakit/ui-engine":
+"link:../ui-engine"`, or build a tarball with `pnpm pack` and install that `.tgz`. Keep at most
+one copy installed; see the next section.
+
+## One engine per page
+
+Page-wide state lives on `globalThis` under versioned `Symbol.for` keys, not in module variables.
+Two copies of the engine (duplicate installs, two micro-frontends) therefore share one layer
+stack, one focus stack, one scroll-lock count, and one id counter.
+
+The `v1` in each key is the **protocol** version. Copies that share a protocol also share state;
+the state shape only ever gains optional fields. A protocol bump happens only with an engine major,
+and then the old and new versions stop seeing each other. If two engine versions share `v1`, the
+engine warns once in development so a mixed install is easy to spot.
+
+## API overview
+
+Everything below is exported from the package root, with TSDoc and examples in the type
+declarations.
+
+```ts
+import {
+  createFocusScope,
+  createId,
+  createLayer,
+  createScrollLock,
+  focusElement,
+  getFocusableElements,
+  getModality,
+  getTopLayer,
+  isFocusable,
+  subscribeLayers,
+  subscribeModality,
+} from "@zealakit/ui-engine";
+```
+
+### Layer stack
+
+Every floating surface — popover, menu, dialog, a grid cell being edited — registers one layer on
+a single page-wide stack. Only the stack decides what Escape and outside presses close, so
+components never attach their own document listeners.
+
+```ts
+const layer = createLayer({
+  element: () => panel,       // resolved lazily; the panel may mount later
+  inside: [trigger],          // the trigger counts as "inside" (E4)
+  parent: parentMenuLayer,    // logical parent, also when portaled (E12)
+  onDismiss: (reason, event) => {
+    closePanel(reason);
+    layer.release();
+  },
+});
+
+// on unmount, close, or cleanup
+layer.release();
+```
+
+`onDismiss` is the only signal: the engine never closes a layer for you (§4 rule 5). Escape
+closes at most one layer per press; an outside press can close several, stopping at the layer
+under the pointer or at a modal layer.
+
+Dismissal options and the recipe for a parallel (non-modal) overlay:
+
+| Option | Default | Parallel overlay |
+| --- | --- | --- |
+| `modal` | `false` (dialogs pass `true`) | `false` |
+| Background inert | overlay's job, follows `modal` | not applicable |
+| `trap` on the linked focus scope | `false`; dialogs turn it on | `false` |
+| `dismiss.outsidePress` | `true` | `false` |
+| `dismiss.escapeKey` | `true` | `"ignore"` (or `true` to close on Escape) |
+| `dismiss.focusOutside` | `false` | `false` |
+
+Three rules keep parallel overlays from breaking other layers: `escapeKey: false` swallows Escape
+(E1) while `"ignore"` passes it down (E15); `outsidePress: false` is skipped, not a stopping point
+(E16); a modal opened above a parallel overlay locks it (E17).
+
+### Focus scope
+
+A focus scope moves focus in when it activates, optionally traps Tab, and returns focus when it
+deactivates.
+
+```ts
+const unlock = createScrollLock();
+
+const scope = createFocusScope({
+  container: dialog,
+  trap: true,
+  initialFocus: "first",
+  returnFocus: true,
+});
+
+scope.activate();   // pauses the scope below and focuses the first tabbable element
+// ...
+scope.deactivate(); // resumes the scope below and returns focus (E9 fallbacks)
+unlock();
+```
+
+Return focus is skipped when the user already moved outside the scope (§5 rule 3). `getModality()`
+reports the last input kind (`"keyboard"`, `"pointer"`, `"virtual"`) for focus-ring styling;
+`subscribeModality` observes changes.
+
+### Scroll lock
+
+```ts
+const unlock = createScrollLock();
+unlock(); // idempotent; the page unlocks when the last lock is released
+```
+
+Reference-counted across the page and across engine copies: the first lock hides overflow on
+`documentElement` and compensates the scrollbar, the last unlock restores the exact previous
+inline `overflow` and `padding-right` (including `!important`).
+
+### Ids
+
+```ts
+input.id = createId("field");   // "zealakit-field-1", page-unique
+```
+
+## Server rendering
+
+Importing the package has no side effects: no `window`, `document`, listeners, or timers are
+touched until an API is called. Page state is created lazily and holds no DOM references while
+idle.
+
+`createId` uses one page-wide counter and does **not** promise the same value on the server and the
+client. On SSR, use the framework's mechanism (for example React's `useId`) for markup and reserve
+`createId` for client-only or vanilla code.
+
+## Browser support
+
+Baseline "widely available". The release matrix runs real-browser tests on Chromium, Firefox, and
+WebKit, plus unit tests on Node with `happy-dom`; see `specs/` and the CI workflows.
+
+## Security
+
+- No `innerHTML`, `outerHTML`, or `insertAdjacentHTML`; content is written through nodes and
+  `textContent`.
+- No `eval`, `new Function`, or injected `<style>` elements, and no `setAttribute("style")`.
+  Styles are written through the CSSOM (`element.style.setProperty`), so a strict CSP needs no
+  `unsafe-inline`, and Trusted Types are unaffected.
+- Nothing sensitive is stored on `globalThis`: every script on the page can read `Symbol.for` keys.
+
+## Size
+
+Minified bytes per entry, measured with `pnpm size` (gzip/brotli included). Size is reported, not
+enforced; a release is never blocked on it.
+
+| Entry | Minified | gzip | brotli |
+| --- | ---: | ---: | ---: |
+| `createId` | 878 | 496 | 434 |
+| `createLayer` | 7,064 | 2,658 | 2,404 |
+| `createFocusScope` | 12,370 | 4,098 | 3,686 |
+| `createScrollLock` | 2,183 | 967 | 855 |
+| full root entry | 17,715 | 5,673 | 5,115 |
+
+## License
+
+MIT

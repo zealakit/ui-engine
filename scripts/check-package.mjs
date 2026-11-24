@@ -37,6 +37,15 @@ for (const script of ["preinstall", "install", "postinstall", "prepare"]) {
   }
 }
 
+// D23: the version is fixed for the beta and only the user's release step lifts
+// these two checks. Every plan after 04-2 keeps them as written.
+if (manifest.version !== "1.0.0-beta.1") {
+  fail("§11", `version must be "1.0.0-beta.1" (D23); found "${manifest.version}".`);
+}
+if (manifest.private !== true) {
+  fail("§11", "private must stay true until the user releases (D23).");
+}
+
 const globalStateSource = readFileSync(
   path.join(rootDir, "src", "internal", "global-state.ts"),
   "utf8",

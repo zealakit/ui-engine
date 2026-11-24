@@ -1,10 +1,10 @@
 {
   "warnAbovePercent": 10,
   "entries": {
-    "createId": { "minified": 871, "gzip": 491, "brotli": 431 },
-    "createLayer": { "minified": 7057, "gzip": 2652, "brotli": 2403 },
-    "createFocusScope": { "minified": 12363, "gzip": 4092, "brotli": 3681 },
-    "createScrollLock": { "minified": 2176, "gzip": 962, "brotli": 849 },
-    "root": { "minified": 17708, "gzip": 5667, "brotli": 5102 }
+    "createId": { "minified": 878, "gzip": 496, "brotli": 434 },
+    "createLayer": { "minified": 7064, "gzip": 2658, "brotli": 2404 },
+    "createFocusScope": { "minified": 12370, "gzip": 4098, "brotli": 3686 },
+    "createScrollLock": { "minified": 2183, "gzip": 967, "brotli": 855 },
+    "root": { "minified": 17715, "gzip": 5673, "brotli": 5115 }
   }
 }
