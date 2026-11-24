@@ -22,7 +22,8 @@ export function syncLayerListeners(state: LayersState): void {
 }
 
 function syncKeydown(state: LayersState): void {
-  const shouldListen = state.stack.length > 0;
+  // P1: layers that all opt out own no dismissal listener at all.
+  const shouldListen = state.stack.some((record) => record.options.dismiss.escapeKey !== false);
 
   if (shouldListen) {
     if (state.listeners.keydown === null) {
@@ -49,7 +50,7 @@ function syncKeydown(state: LayersState): void {
 }
 
 function syncPointerdown(state: LayersState): void {
-  const shouldListen = state.stack.length > 0;
+  const shouldListen = state.stack.some((record) => record.options.dismiss.outsidePress !== false);
 
   if (shouldListen) {
     if (state.listeners.pointerdown === null) {

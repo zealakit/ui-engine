@@ -298,6 +298,27 @@ test("[P1] the keydown listener exists only while layers do", (t) => {
   assert.equal(keydownAdds(), 1);
 });
 
+test("[P1] no dismissal listener exists while every layer opts out", (t) => {
+  const spy = watchDocumentListeners();
+  t.after(spy.restore);
+
+  const layer = createLayer({
+    element: makeElement(),
+    dismiss: { escapeKey: false, outsidePress: false },
+    onDismiss: () => {},
+  });
+
+  assert.equal(spy.added.length, 0);
+
+  // Turning one opt-out back on attaches that listener, and only that one.
+  layer.update({ dismiss: { escapeKey: true } });
+  assert.equal(spy.added.filter((call) => call.type === "keydown").length, 1);
+  assert.equal(spy.added.filter((call) => call.type === "pointerdown").length, 0);
+
+  layer.release();
+  assert.equal(spy.removed.filter((call) => call.type === "keydown").length, 1);
+});
+
 test("[P2] ten layers still share one keydown listener", (t) => {
   const spy = watchDocumentListeners();
   t.after(spy.restore);

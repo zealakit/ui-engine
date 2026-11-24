@@ -58,6 +58,8 @@ export function createLayer(options: LayerOptions): LayerHandle {
       }
 
       record.options = normalizeLayerOptions(partial, record.options);
+      // An update can turn a dismissal listener on or off (P1).
+      syncLayerListeners(state);
     },
     release(): void {
       releaseRecord(state, record);
