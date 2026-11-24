@@ -46,7 +46,7 @@ function stubComputedStyle(styles: StyleMap): void {
   Object.defineProperty(window, "getComputedStyle", {
     configurable: true,
     value: (element: Element) =>
-      ({ ...base, ...(styles.get(element) ?? {}) }) as unknown as CSSStyleDeclaration,
+      ({ ...base, ...styles.get(element) }) as unknown as CSSStyleDeclaration,
   });
 
   restores.push(() => {

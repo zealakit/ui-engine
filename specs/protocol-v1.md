@@ -22,6 +22,13 @@ is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every st
 5. Collections keyed by page objects are `Set`, `Map`, or `WeakMap`; documents are `WeakMap` keys so
    detached documents are not retained.
 
+## Trust model
+
+Page-global state under `Symbol.for("@zealakit/ui-engine/v1/...")` is writable by any same-origin
+script. The validators protect the engine against missing or malformed shapes — including state
+written by another copy or a stale version — not against hostile code. The protocol therefore
+assumes same-origin code is trusted; do not run untrusted scripts on the same origin.
+
 ## `layers`
 
 | Field | Type | Required | Meaning |

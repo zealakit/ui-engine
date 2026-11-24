@@ -50,6 +50,13 @@ the state shape only ever gains optional fields. A protocol bump happens only wi
 and then the old and new versions stop seeing each other. If two engine versions share `v1`, the
 engine warns once in development so a mixed install is easy to spot.
 
+## Trust model
+
+Page-global state under `Symbol.for("@zealakit/ui-engine/v1/...")` is writable by any same-origin
+script. The validators protect the engine against missing or malformed shapes — including state
+written by another copy or a stale version — not against hostile code. The protocol therefore
+assumes same-origin code is trusted; do not run untrusted scripts on the same origin.
+
 ## API overview
 
 Everything below is exported from the package root, with TSDoc and examples in the type

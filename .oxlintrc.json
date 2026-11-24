@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "import", "unicorn", "oxc"],
   "categories": {
-    "correctness": "off"
+    "correctness": "error"
   },
   "options": {
     "reportUnusedDisableDirectives": "error"

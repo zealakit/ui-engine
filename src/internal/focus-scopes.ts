@@ -215,6 +215,7 @@ export function setModality(state: FocusScopesState, modality: Modality): void {
   }
 
   state.modality = modality;
+  // oxlint-disable-next-line unicorn/no-useless-spread -- subscribers may unsubscribe mid-dispatch
   for (const subscriber of [...state.modalitySubscribers]) {
     try {
       subscriber(modality);

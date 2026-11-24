@@ -76,7 +76,7 @@
     "api:docs:check": "pnpm build && node scripts/api.mjs docs-check",
     "check:unused": "knip",
     "check:spec": "node scripts/check-spec-coverage.mjs",
-    "test:coverage": "pnpm build && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=89 --test-coverage-include=\"dist/**\" --test-coverage-exclude=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts",
+    "test:coverage": "pnpm build && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=89 --test-coverage-include=\"dist/**\" --test-coverage-exclude=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=75 --test-coverage-include=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts",
     "check:api-changeset": "node scripts/check-api-changeset.mjs"
   },
   "devDependencies": {

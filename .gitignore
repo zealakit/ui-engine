@@ -16,6 +16,7 @@ dist/
 .pnpm-store
 
 # IDE
+.vscode/settings.json
 !.vscode/extensions.json
 .idea
 

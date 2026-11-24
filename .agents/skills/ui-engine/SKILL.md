@@ -32,7 +32,10 @@ src/
 │   ├── focusable.ts  # shared focusability/focusElement helpers
 │   ├── pointer.ts    # isPrimaryPointer, pathContainsElement, getComposedPath
 │   ├── ids.ts        # nextId
-│   └── dev.ts        # devWarn (guarded at call sites for DCE)
+│   ├── dev.ts        # devWarn (guarded at call sites for DCE)
+│   ├── report.ts     # reportLayerError for throwing app code
+│   ├── ime.ts        # isImeComposing (E2, one place)
+│   └── env.d.ts      # ambient process for the inlined dev gates
 ├── layer/            # createLayer, handles, Esc and outside-press dismissal
 ├── focus/            # focus helpers, modality, createFocusScope, trap
 ├── scroll-lock/      # createScrollLock
@@ -156,7 +159,9 @@ pnpm check
   process so it sees no DOM.
 - Tests import the built `dist/`, because Node cannot resolve `.js` specifiers to `.ts` files.
   Always run `pnpm build` (or `pnpm check`) before debugging a test.
-- `scripts/check-source.mjs` guards banned DOM APIs, import-time `window`/`document` access, bare
+- `scripts/check-source.mjs` guards banned DOM/CSS sinks (`innerHTML` family, `document.write`,
+  `srcdoc`, `createContextualFragment`, `DOMParser`, `cssText`), import-time `window`/`document`
+  access, bare
   imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface
   (`files`, `publishConfig`, `sideEffects`, zero dependencies, `exports`).
 - `pnpm check:publish` packs the artefact and runs `publint` + `attw` (`esm-only`) on it.
@@ -172,8 +177,8 @@ pnpm check
 - `knip` (`check:unused`) fails on unused files, exports, and dependencies. Keep internal barrels
   trimmed rather than suppressing.
 - `check:spec` parses the spec and fails when a decided E/§ rule has no test with its code.
-- `test:coverage` gates kernel lines at the D24 threshold; subpaths are excluded because e2e/parity
-  covers them.
+- `test:coverage` runs twice: kernel lines at the D24 89% gate, then `/pointer`, `/keyboard` and
+  `/position` at 75% (e2e/parity still covers real-browser behavior).
 
 ## Subpaths
 
@@ -202,7 +207,7 @@ pnpm check
   change, or fix. Docs, tests, and tooling do not need one.
 - Changesets are notes only. **Never** run `changeset pre enter`, `changeset version`,
   `changeset publish`, `pnpm publish`, `git tag`, or `git push`; the version is fixed at
-  `1.0.0-beta.1` (D23). The user alone releases.
+  `1.0.0-beta.1` (D23). The user alone releases, in the protected `npm-publish` environment.
 
 ## Reuse
 

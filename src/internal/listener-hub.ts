@@ -162,6 +162,7 @@ function sync(documentRef: Document, type: ListenerType, hub: ListenerHub): void
   detach(documentRef, type, hub);
 
   const listener: Listener = (event) => {
+    // oxlint-disable-next-line unicorn/no-useless-spread -- handlers may unsubscribe mid-dispatch
     for (const subscription of [...hub.subscriptions]) {
       // A handler may unsubscribe itself or another handler during dispatch.
       if (!hub.subscriptions.has(subscription)) {

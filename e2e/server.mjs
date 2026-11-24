@@ -29,8 +29,14 @@ const MIME = {
 
 function createHandler() {
   return async (request, response) => {
-    const url = new URL(request.url ?? "/", "http://127.0.0.1");
-    let pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try {
+      const url = new URL(request.url ?? "/", "http://127.0.0.1");
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      response.writeHead(400).end("bad request");
+      return;
+    }
     if (pathname === "/") {
       pathname = "/focus.html";
     }

@@ -255,6 +255,7 @@ function distanceFromAncestor(
  */
 export function notifyLayerSubscribers(state: LayersState): void {
   const snapshot = Object.freeze(state.stack.map((record) => record.handle));
+  // oxlint-disable-next-line unicorn/no-useless-spread -- subscribers may unsubscribe mid-dispatch
   for (const subscriber of [...state.subscribers]) {
     try {
       subscriber(snapshot);
@@ -379,6 +380,7 @@ function warnPrunedLayer(record: LayerRecord): void {
  * @param state The registry to prune.
  */
 export function pruneDisconnectedLayers(state: LayersState): void {
+  // oxlint-disable-next-line unicorn/no-useless-spread -- pruning mutates the stack
   for (const record of [...state.stack]) {
     if (record.released) {
       continue;

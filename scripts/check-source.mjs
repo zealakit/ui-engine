@@ -3,8 +3,9 @@
  * Source-boundary checks that a linter cannot express.
  *
  * Scans `src/` for:
- * - S1: `innerHTML`, `outerHTML`, `insertAdjacentHTML`
- * - S2: injected `<style>` elements and `style` attributes
+ * - S1: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`,
+ *   `srcdoc`, `createContextualFragment`, `new DOMParser`
+ * - S2: injected `<style>` elements, `style` attributes and `cssText`
  * - NFR-5: `window` / `document` references reached at import time
  * - NFR-1: bare (package) imports
  * - §2.3: imports that reach into a sibling public subpath
@@ -17,7 +18,9 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const srcDir = path.join(rootDir, "src");
+const srcDir = process.env.CHECK_SOURCE_SRC
+  ? path.resolve(process.env.CHECK_SOURCE_SRC)
+  : path.join(rootDir, "src");
 
 const failures = [];
 
@@ -129,6 +132,64 @@ function isMemberName(node) {
 }
 
 /** @param {string} file @param {ts.SourceFile} sourceFile */
+function checkBannedAst(file, sourceFile) {
+  const report = (node, code, message) => {
+    const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+    fail(file, line + 1, code, message);
+  };
+
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+      const method = node.expression.name.text;
+      if (
+        method === "write" &&
+        ts.isIdentifier(node.expression.expression) &&
+        node.expression.expression.text === "document"
+      ) {
+        report(node, "S1", "document.write is banned; build nodes and append them (S1).");
+      }
+      if (method === "createContextualFragment") {
+        report(node, "S1", "createContextualFragment is an HTML sink; build nodes instead (S1).");
+      }
+    }
+
+    if (
+      ts.isNewExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "DOMParser"
+    ) {
+      report(node, "S1", "DOMParser parses markup strings; build nodes instead (S1).");
+    }
+
+    if (ts.isPropertyAccessExpression(node)) {
+      if (node.name.text === "srcdoc") {
+        report(node, "S1", "srcdoc is an HTML sink; build nodes instead (S1).");
+      }
+      if (node.name.text === "cssText") {
+        report(node, "S2", "cssText is banned; use setProperty/removeProperty (S2).");
+      }
+    }
+
+    if (ts.isPropertyAssignment(node)) {
+      const name = node.name;
+      if (ts.isIdentifier(name) || ts.isStringLiteral(name)) {
+        if (name.text === "srcdoc") {
+          report(node, "S1", "srcdoc is an HTML sink; build nodes instead (S1).");
+        }
+        if (name.text === "cssText") {
+          report(node, "S2", "cssText is banned; use setProperty/removeProperty (S2).");
+        }
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+}
+
+/** @param {string} file @param {ts.SourceFile} sourceFile */
 function checkTopLevelGlobals(file, sourceFile) {
   /** @param {ts.Node} node */
   function visit(node) {
@@ -236,6 +297,7 @@ for (const file of sourceFiles) {
   );
 
   checkBannedPatterns(file, source);
+  checkBannedAst(file, sourceFile);
   checkTopLevelGlobals(file, sourceFile);
   checkImports(file, sourceFile);
 }
