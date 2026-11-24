@@ -1,5 +1,6 @@
 export { createId } from "./id/index.js";
 export { createLayer, getTopLayer, subscribeLayers } from "./layer/index.js";
+export { createScrollLock } from "./scroll-lock/index.js";
 export {
   createFocusScope,
   focusElement,

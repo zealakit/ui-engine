@@ -53,6 +53,7 @@ test("[Q6] the public entry ships no dev warning strings in production", async (
 
   assert.ok(production.includes("createLayer"));
   assert.ok(production.includes("createFocusScope"));
+  assert.ok(production.includes("createScrollLock"));
   assert.equal(production.includes("console.warn"), false);
   for (const warning of warnings) {
     assert.equal(production.includes(warning), false, `production kept: ${warning}`);

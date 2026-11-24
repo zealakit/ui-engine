@@ -40,6 +40,7 @@ export function resetGlobalState(): void {
   detachFocusScopeListeners();
   delete store[stateKey("layers")];
   delete store[stateKey("focus-scopes")];
+  delete store[stateKey("scroll-lock")];
   delete store[stateKey("listeners")];
   document.body.replaceChildren();
 }

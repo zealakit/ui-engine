@@ -29,6 +29,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
 | Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/` | Public: `createFocusScope`, focus helpers, modality |
 | Focus helpers | `src/focus/` | `getFocusableElements`, `isFocusable`, `focusElement`, modality |
+| Scroll lock | `src/internal/scroll-lock.ts`, `src/scroll-lock/` | Public: `createScrollLock` (reference-counted) |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
@@ -36,8 +37,9 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skill |
 
-The layer stack and focus scopes are public. Later plans add scroll lock (`scroll-lock/`); do not
-create it ahead of its implementation.
+The beta.1 kernel (state protocol, layer stack, focus scope, scroll lock, id) is complete and
+public. Later plans add the announcer and the `/pointer`, `/keyboard`, `/position` subpaths; do not
+create them ahead of their implementation.
 
 ## Commands
 

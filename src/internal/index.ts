@@ -17,6 +17,8 @@ export { isConnected, resolveElement } from "./element-source.js";
 export { nextId } from "./ids.js";
 export { getComposedPath, isPrimaryPress } from "./pointer.js";
 export { devWarn } from "./dev.js";
+export { createScrollLockState, getScrollLockState } from "./scroll-lock.js";
+export type { SavedProperty, SavedScrollLockStyles, ScrollLockState } from "./scroll-lock.js";
 export {
   childrenOf,
   createLayersState,
