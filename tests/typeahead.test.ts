@@ -260,3 +260,22 @@ test("[P1] reset and destroy leave no timer, and destroy stops handling keys", (
   assert.equal(harness.type("a"), false);
   assert.deepEqual(harness.matches, ["Apple", "Apple"]);
 });
+
+test("[§7] normalized text is computed at most once per item per key press", () => {
+  const items = makeItems(["Apple", "Banana", "Cherry"]);
+  const calls = new Map<HTMLElement, number>();
+  const handle = createTypeahead({
+    items: () => items,
+    getText: (item) => {
+      calls.set(item, (calls.get(item) ?? 0) + 1);
+      return item.textContent ?? "";
+    },
+    getActiveIndex: () => 0,
+    onMatch: () => {},
+  });
+
+  handle.handleKeyDown(press("b"));
+  for (const count of calls.values()) {
+    assert.ok(count <= 1);
+  }
+});

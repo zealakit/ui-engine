@@ -34,9 +34,33 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
   const pointerTypes = options.pointerTypes ?? DEFAULT_POINTER_TYPES;
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let suppressTimer: ReturnType<typeof setTimeout> | null = null;
   let press: { pointerId: number; x: number; y: number } | null = null;
   let removeClickSuppressor: Cleanup | null = null;
+  let scrollAttached = false;
   let active = true;
+
+  const view = element.ownerDocument.defaultView;
+
+  function onScroll(): void {
+    cancelPress();
+  }
+
+  function stopScrollWatch(): void {
+    if (!scrollAttached) {
+      return;
+    }
+    view?.removeEventListener("scroll", onScroll, true);
+    scrollAttached = false;
+  }
+
+  function startScrollWatch(): void {
+    if (scrollAttached) {
+      return;
+    }
+    view?.addEventListener("scroll", onScroll, true);
+    scrollAttached = true;
+  }
 
   const cancelTimer = (): void => {
     if (timer !== null) {
@@ -45,10 +69,11 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
     }
   };
 
-  const cancelPress = (): void => {
+  function cancelPress(): void {
     cancelTimer();
     press = null;
-  };
+    stopScrollWatch();
+  }
 
   const consumeClick = (event: MouseEvent): void => {
     event.preventDefault();
@@ -57,6 +82,10 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
   };
 
   function suppressorOff(): void {
+    if (suppressTimer !== null) {
+      clearTimeout(suppressTimer);
+      suppressTimer = null;
+    }
     if (removeClickSuppressor === null) {
       return;
     }
@@ -70,6 +99,8 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
     removeClickSuppressor = () => {
       element.removeEventListener("click", consumeClick, true);
     };
+    // Do not swallow a later, unrelated click.
+    suppressTimer = setTimeout(suppressorOff, 400);
   };
 
   const onPointerDown = (event: PointerEvent): void => {
@@ -77,13 +108,16 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
       return;
     }
 
+    suppressorOff();
     cancelPress();
     press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    startScrollWatch();
     const downEvent = event;
 
     timer = setTimeout(() => {
       timer = null;
       press = null;
+      stopScrollWatch();
       options.onLongPress(downEvent);
       suppressNextClick();
     }, delay);
@@ -106,17 +140,10 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
     cancelPress();
   };
 
-  const onScroll = (): void => {
-    cancelPress();
-  };
-
-  const view = element.ownerDocument.defaultView;
-
   element.addEventListener("pointerdown", onPointerDown);
   element.addEventListener("pointermove", onPointerMove);
   element.addEventListener("pointerup", onPointerEnd);
   element.addEventListener("pointercancel", onPointerEnd);
-  view?.addEventListener("scroll", onScroll, true);
 
   return () => {
     if (!active) {
@@ -129,6 +156,6 @@ export function createLongPress(element: HTMLElement, options: LongPressOptions)
     element.removeEventListener("pointermove", onPointerMove);
     element.removeEventListener("pointerup", onPointerEnd);
     element.removeEventListener("pointercancel", onPointerEnd);
-    view?.removeEventListener("scroll", onScroll, true);
+    stopScrollWatch();
   };
 }

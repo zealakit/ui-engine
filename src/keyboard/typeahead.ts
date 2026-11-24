@@ -141,12 +141,24 @@ export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle {
     const after = activeIndex >= 0 ? candidates.findIndex(({ index }) => index > activeIndex) : 0;
     const start = after === -1 ? 0 : after;
 
+    // Normalize each examined item at most once per key press.
+    const textCache = new Map<HTMLElement, string>();
+    const textOf = (item: HTMLElement): string => {
+      const cached = textCache.get(item);
+      if (cached !== undefined) {
+        return cached;
+      }
+      const text = normalize(getText(item)).trim();
+      textCache.set(item, text);
+      return text;
+    };
+
     for (let step = 0; step < candidates.length; step += 1) {
       const candidate = candidates[(start + step) % candidates.length];
       if (candidate === undefined) {
         continue;
       }
-      const text = normalize(getText(candidate.item)).trim();
+      const text = textOf(candidate.item);
       if (text !== "" && text.startsWith(needle)) {
         options.onMatch(candidate.item, candidate.index);
         return true;

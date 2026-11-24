@@ -1,6 +1,8 @@
 import type { ElementSource } from "../types/index.js";
-import { resolveElement } from "../internal/element-source.js";
+import { devWarn, resolveElement } from "../internal/index.js";
 import { focusElement } from "../internal/focusable.js";
+
+declare const process: { env: { NODE_ENV?: string } };
 
 /** Which arrow keys move focus. */
 export type RovingOrientation = "horizontal" | "vertical" | "both";
@@ -80,7 +82,8 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
   const homeEnd = options.homeEnd ?? true;
   const isDisabled = options.isDisabled ?? defaultIsDisabled;
 
-  const container = resolveElement(options.container);
+  let container = resolveElement(options.container);
+  let attachedContainer: Element | null = null;
   let active: HTMLElement | null = null;
   let destroyed = false;
 
@@ -222,13 +225,14 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     if (destroyed) {
       return;
     }
-    const target = event.target;
-    if (!(target instanceof Element)) {
+    const target = event.target as Node | null;
+    if (target === null || typeof target.nodeType !== "number" || target.nodeType !== 1) {
       return;
     }
+    const element = target as Element;
 
     const items = readItems();
-    const item = items.find((candidate) => candidate === target || candidate.contains(target));
+    const item = items.find((candidate) => candidate === element || candidate.contains(element));
     if (item === undefined || isDisabled(item)) {
       return;
     }
@@ -236,12 +240,33 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     setActiveInternal(item, items.indexOf(item), false);
   };
 
+  const warnMissingContainer = (): void => {
+    if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+      devWarn(
+        "keyboard-container-missing",
+        () => "createRovingFocus: container resolved to null; call refresh() after it mounts.",
+      );
+    }
+  };
+
+  const attachContainer = (next: Element | null): void => {
+    if (next === attachedContainer) {
+      return;
+    }
+    attachedContainer?.removeEventListener("keydown", onKeyDown as EventListener);
+    attachedContainer?.removeEventListener("focusin", onFocusIn as EventListener);
+    attachedContainer = next;
+    next?.addEventListener("keydown", onKeyDown as EventListener);
+    next?.addEventListener("focusin", onFocusIn as EventListener);
+  };
+
   const initialItems = readItems();
   active = selectInitial(initialItems);
   applyTabindex(initialItems);
-
-  container?.addEventListener("keydown", onKeyDown);
-  container?.addEventListener("focusin", onFocusIn);
+  if (container === null) {
+    warnMissingContainer();
+  }
+  attachContainer(container);
 
   return {
     setActive(target, setOptions = {}) {
@@ -264,6 +289,11 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
       if (destroyed) {
         return;
       }
+      container = resolveElement(options.container);
+      if (container === null) {
+        warnMissingContainer();
+      }
+      attachContainer(container);
       const items = readItems();
       if (active === null || !items.includes(active) || isDisabled(active)) {
         active = selectInitial(items);
@@ -276,8 +306,9 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
         return;
       }
       destroyed = true;
-      container?.removeEventListener("keydown", onKeyDown);
-      container?.removeEventListener("focusin", onFocusIn);
+      attachedContainer?.removeEventListener("keydown", onKeyDown as EventListener);
+      attachedContainer?.removeEventListener("focusin", onFocusIn as EventListener);
+      attachedContainer = null;
     },
   };
 }

@@ -426,3 +426,67 @@ test("[SSR] importing the /pointer subpath without a DOM is inert", () => {
     "onContextMenu",
   ]);
 });
+
+test("[§7] the click suppressor expires so a later click is not swallowed", () => {
+  const element = makeElement();
+  const stop = createLongPress(element, { onLongPress: () => {} });
+
+  fire(element, "pointerdown");
+  clock.tick(500);
+  clock.tick(1000);
+
+  const late = new window.MouseEvent("click", { bubbles: true, cancelable: true });
+  element.dispatchEvent(late);
+  assert.equal(late.defaultPrevented, false);
+
+  stop();
+});
+
+test("[P1] the window scroll listener exists only while a press is pending", (t) => {
+  const element = makeElement();
+  const view = window as unknown as {
+    addEventListener: typeof addEventListener;
+    removeEventListener: typeof removeEventListener;
+  };
+  const originalAdd = view.addEventListener;
+  const originalRemove = view.removeEventListener;
+  let added = 0;
+  let removed = 0;
+
+  Object.defineProperty(view, "addEventListener", {
+    configurable: true,
+    value: (type: string, listener: EventListenerOrEventListenerObject, options?: unknown) => {
+      if (type === "scroll") {
+        added += 1;
+      }
+      originalAdd.call(view, type, listener, options as AddEventListenerOptions);
+    },
+  });
+  Object.defineProperty(view, "removeEventListener", {
+    configurable: true,
+    value: (type: string, listener: EventListenerOrEventListenerObject, options?: unknown) => {
+      if (type === "scroll") {
+        removed += 1;
+      }
+      originalRemove.call(view, type, listener, options as EventListenerOptions);
+    },
+  });
+  t.after(() => {
+    Object.defineProperty(view, "addEventListener", { configurable: true, value: originalAdd });
+    Object.defineProperty(view, "removeEventListener", {
+      configurable: true,
+      value: originalRemove,
+    });
+  });
+
+  const stop = createLongPress(element, { onLongPress: () => {} });
+  assert.equal(added, 0);
+
+  fire(element, "pointerdown");
+  assert.equal(added, 1);
+
+  fire(element, "pointerup");
+  assert.equal(removed, 1);
+
+  stop();
+});

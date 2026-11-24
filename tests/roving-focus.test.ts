@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { createRovingFocus } from "../dist/keyboard/index.js";
 import type { RovingFocusOptions } from "../dist/keyboard/index.js";
-import { resetGlobalState } from "./support/reset.ts";
+import * as support from "./support/reset.ts";
+
+const { resetGlobalState } = support;
 
 beforeEach(() => {
   resetGlobalState();
@@ -248,4 +250,34 @@ test("[§7] destroy removes the keydown and focusin listeners", () => {
   assert.equal(handle.getActive(), list.items[0]);
 
   handle.destroy();
+});
+
+test("[§7] a missing container warns once and attaches after refresh", (t) => {
+  const { captureWarnings } = support;
+  const warnings = captureWarnings();
+  t.after(warnings.restore);
+
+  const list = makeList(3);
+  let container: HTMLElement | null = null;
+  const handle = createRovingFocus({
+    container: () => container,
+    items: () => list.items,
+  });
+
+  assert.equal(warnings.warnings.length, 1);
+  assert.match(warnings.warnings[0] ?? "", /container resolved to null/);
+
+  container = list.container;
+  document.body.append(list.container);
+  handle.refresh();
+
+  keydown(list.container, "ArrowDown");
+  assert.equal(handle.getActive(), list.items[1]);
+
+  keydown(list.container, "ArrowDown");
+  assert.equal(handle.getActive(), list.items[2]);
+
+  handle.destroy();
+  keydown(list.container, "ArrowUp");
+  assert.equal(handle.getActive(), list.items[2]);
 });
