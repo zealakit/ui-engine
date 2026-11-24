@@ -23,4 +23,6 @@ implementation and its tests: change it here first, then change the code. The te
 | D13 | README languages | 2026-11-24 | English for `1.0.0-beta.1`; EN/VI/CN (with the `readme-system` skill) arrives with `1.0.0`. |
 | D14 | Browser support statement (Q5) | 2026-11-24 | Baseline "widely available"; documented in the README, verified by plan 10's Playwright matrix. |
 | D15 | Who publishes | 2026-11-24 | The user triggers the release workflow; agents never run `npm publish` or `pnpm publish`, and never store tokens. |
+| D11 | Does `/position` ship `arrow` (and `size`/`hide`/`inline`/`autoPlacement`)? | 2026-11-24 | No. Only overlay uses arrow middleware; the engine returns `rects` and `shift`, so overlay computes the arrow offset from those. `size`, `hide`, `inline`, and `autoPlacement` are unused by the consumers and stay out. Scope: placement, offset, flip, shift, and measurement. |
+| D19 | Is `computePosition` synchronous? | 2026-11-24 | Yes: measure → compute → return, like `@floating-ui/dom`'s sync core. `autoUpdate` (part 3) is the only long-lived part and stays per instance (D20). |
 | D23 | Version and publishing during the plans | 2026-11-24 | The version is fixed at `1.0.0-beta.1` (plan 04-2) and stays there for every later plan. No plan bumps the version, publishes, tags, or pushes. |

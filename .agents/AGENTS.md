@@ -33,6 +33,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public: `announce`, `clearAnnouncements` (shared live regions) |
 | Pointer subpath | `src/pointer/` | Public `/pointer`: `isPrimaryPointer`, `isPointerInside`, `createLongPress`, `onContextMenu` |
 | Keyboard subpath | `src/keyboard/` | Public `/keyboard`: `createRovingFocus`, `createTypeahead` |
+| Position subpath | `src/position/` | Internal until part 3: pure core (`types`, `compute-coords`) + DOM measurement (`dom`) |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |

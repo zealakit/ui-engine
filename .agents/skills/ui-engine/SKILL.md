@@ -39,6 +39,7 @@ src/
 ├── announcer/        # announce, clearAnnouncements
 ├── pointer/          # public subpath /pointer (stateless utilities)
 ├── keyboard/         # public subpath /keyboard: createRovingFocus, createTypeahead
+├── position/         # /position (part 1): types + compute-coords (DOM-free) + dom measurements
 └── id/               # createId
 ```
 
@@ -157,6 +158,10 @@ pnpm check
   listeners are fine and must be removed by the returned cleanup.
 - `/pointer` is the reference: it shares `isPrimaryPointer` and path containment with the kernel
   through `internal/`. Keep one implementation, never a copy.
+- `/position` keeps the math DOM-free: `types.ts` and `compute-coords.ts` take plain rects,
+  `dom.ts` only reads (rects, offset parent, scroll, containing block, clipping ancestors,
+  direction), and `compute-position.ts` glues them. Never add DOM reads to the pure files; the
+  browser parity harness lives in plan 09-2/10.
 - `/keyboard` ships `createRovingFocus` (one `tabindex="0"`, arrows by orientation with RTL, wrap,
   Home/End, disabled skipping, per-instance listeners) and `createTypeahead` (no listeners; a
   500 ms query buffer, accent-insensitive including Vietnamese `đ`, Space continues but never
