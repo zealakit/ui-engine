@@ -8,6 +8,7 @@ import type {
   OutsidePressPredicate,
 } from "../types/index.js";
 import { devWarn } from "./dev.js";
+import { composedContains } from "./composed.js";
 
 import { isConnected, resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
@@ -475,5 +476,6 @@ export function isInsideLayerTarget(
     return false;
   }
 
-  return regions.some((element) => element.contains(node));
+  // E22: a target inside a layer's shadow tree is still inside the layer.
+  return regions.some((element) => composedContains(element, node));
 }

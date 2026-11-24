@@ -1,5 +1,6 @@
 import type { LayerRecord } from "./layers.js";
 import { getLayersState } from "./layers.js";
+import { composedCompare, composedContains, composedParent } from "./composed.js";
 import { devWarn } from "./dev.js";
 import { isConnected, resolveElement } from "./element-source.js";
 import { focusElement, getFocusableElements, isFocusable } from "./focusable.js";
@@ -58,12 +59,22 @@ type RegionRecord = {
    * waiting for a portal or a lazy render).
    */
   mounted?: boolean;
+  /**
+   * The element indexed in `byElement` for this record, so a re-resolved getter
+   * can drop the stale index entry (additive, optional).
+   */
+  lastElement?: Element | undefined;
 };
 
 type RegionsState = {
   records: Map<string, RegionRecord>;
   lastFocused: WeakMap<Element, Element>;
   detach: (() => void) | null;
+  /**
+   * Element → record index for O(depth) ownership lookups. Additive: an older
+   * copy's state without it is accepted and rebuilt on the next resolve.
+   */
+  byElement?: WeakMap<Element, RegionRecord>;
 };
 
 function isRegionRecord(value: unknown): value is RegionRecord {
@@ -93,11 +104,15 @@ function isRegionsState(state: RegionsState): boolean {
     }
   }
   const detach = candidate.detach;
-  return detach === null || detach === undefined || typeof detach === "function";
+  const byElement = candidate.byElement;
+  return (
+    (detach === null || detach === undefined || typeof detach === "function") &&
+    (byElement === undefined || byElement instanceof WeakMap)
+  );
 }
 
 function createRegionsState(): RegionsState {
-  return { records: new Map(), lastFocused: new WeakMap(), detach: null };
+  return { records: new Map(), lastFocused: new WeakMap(), detach: null, byElement: new WeakMap() };
 }
 
 /**
@@ -113,13 +128,49 @@ function getRegionsState(): RegionsState {
  * Resolve a record's element, if it is still attached; remembers that it had
  * been connected so E21 only prunes regions that really mounted.
  */
-function recordElement(record: RegionRecord): HTMLElement | null {
+function recordElement(state: RegionsState, record: RegionRecord): HTMLElement | null {
   const element = record.element instanceof Function ? record.element() : record.element;
-  if (isConnected(element)) {
+  if (element !== null && isConnected(element)) {
     record.mounted = true;
+    indexElement(state, record, element);
     return element;
   }
   return null;
+}
+
+/** Keep the element → record index in step with a resolved element. */
+function indexElement(state: RegionsState, record: RegionRecord, element: Element): void {
+  const index = state.byElement;
+  if (index === undefined) {
+    return;
+  }
+  if (record.lastElement !== undefined && record.lastElement !== element) {
+    if (index.get(record.lastElement) === record) {
+      index.delete(record.lastElement);
+    }
+  }
+  record.lastElement = element;
+  index.set(element, record);
+}
+
+/** Drop a record's index entry (release, prune, or a now-stale element). */
+function unindexElement(state: RegionsState, record: RegionRecord): void {
+  const index = state.byElement;
+  const element = record.lastElement;
+  if (index === undefined || element === undefined) {
+    return;
+  }
+  if (index.get(element) === record) {
+    index.delete(element);
+    // Two regions on the same element: re-index the survivor.
+    for (const other of state.records.values()) {
+      if (other !== record && other.lastElement === element) {
+        index.set(element, other);
+        break;
+      }
+    }
+  }
+  record.lastElement = undefined;
 }
 
 /**
@@ -131,7 +182,7 @@ function recordElement(record: RegionRecord): HTMLElement | null {
 function pruneDisconnectedRegions(state: RegionsState): void {
   // oxlint-disable-next-line unicorn/no-useless-spread -- the loop deletes while iterating
   for (const record of [...state.records.values()]) {
-    if (recordElement(record) !== null) {
+    if (recordElement(state, record) !== null) {
       continue;
     }
     // Never mounted: it may still mount later (portal, lazy render).
@@ -167,7 +218,8 @@ function isAllowedByModal(element: HTMLElement): boolean {
   if (root === null) {
     return true;
   }
-  return root === element || root.contains(element);
+  // E22: a modal living in a shadow tree still contains its own regions.
+  return root === element || composedContains(root, element);
 }
 
 /**
@@ -186,7 +238,7 @@ function orderedRegions(
 ): { record: RegionRecord; element: HTMLElement }[] {
   const entries: { record: RegionRecord; element: HTMLElement }[] = [];
   for (const record of state.records.values()) {
-    const element = recordElement(record);
+    const element = recordElement(state, record);
     if (element !== null && element.ownerDocument === ownerDocument) {
       entries.push({ record, element });
     }
@@ -196,8 +248,9 @@ function orderedRegions(
     if (left.element === right.element) {
       return 0;
     }
-    const position = left.element.compareDocumentPosition(right.element);
-    return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    // E22: document order in the composed tree, so regions inside shadow hosts
+    // (and hosts inside shadow hosts) cycle where a reader expects them.
+    return composedCompare(left.element, right.element);
   });
 
   // §14.3: a child declared with `parent` is visited right after its parent, so
@@ -256,16 +309,46 @@ function focusTargetFor(state: RegionsState, element: HTMLElement): void {
 
 /** The innermost registered region whose element contains `target` (§14.2). */
 function owningRecord(state: RegionsState, target: Node): RegionRecord | null {
+  // A non-DOM target (a test double or a node from a foreign realm without
+  // `getRootNode`) keeps the original plain-containment scan.
+  if (typeof (target as Node).getRootNode !== "function") {
+    return legacyOwningRecord(state, target);
+  }
+
+  const index = state.byElement;
+  if (index !== undefined) {
+    // O(depth): walk the composed parent chain and take the first registered
+    // element, which is the innermost region (E22, NP11).
+    let current: Node | null = target;
+    while (current !== null) {
+      if (current.nodeType === 1) {
+        const record = index.get(current as Element);
+        if (record !== undefined && state.records.get(record.id) === record) {
+          return record;
+        }
+      }
+      current = composedParent(current);
+    }
+    return null;
+  }
+
+  return legacyOwningRecord(state, target);
+}
+
+/** Pre-E22 scan, kept for state written by an older copy and for non-DOM targets. */
+function legacyOwningRecord(state: RegionsState, target: Node): RegionRecord | null {
   let match: RegionRecord | null = null;
   let matchElement: HTMLElement | null = null;
 
   for (const record of state.records.values()) {
-    const element = recordElement(record);
-    if (element === null || !element.contains(target)) {
+    const element = recordElement(state, record);
+    // E22: ownership follows the composed tree, so a target inside a shadow root
+    // belongs to the region whose element contains the target's host chain.
+    if (element === null || !composedContains(element, target)) {
       continue;
     }
     // Innermost wins: prefer a region nested inside the current match.
-    if (matchElement !== null && !matchElement.contains(element)) {
+    if (matchElement !== null && !composedContains(matchElement, element)) {
       continue;
     }
     match = record;
@@ -301,6 +384,9 @@ export function createRegion(options: RegionOptions): RegionHandle {
     mounted: isConnected(resolveElement(options.element)),
   };
   state.records.set(id, record);
+  // Index the element at registration so the first `focusin` can resolve
+  // ownership without a linear scan (NP11).
+  recordElement(state, record);
   attachListeners(state);
 
   let released = false;
@@ -313,7 +399,7 @@ export function createRegion(options: RegionOptions): RegionHandle {
       // Re-resolve once; a getter that now points at a new element is picked up
       // by the next F6 automatically. A connected region that lost its element
       // is dropped like E21.
-      const element = recordElement(record);
+      const element = recordElement(state, record);
       if (element === null && record.mounted === true) {
         dropRegion(state, record);
         detachIfEmpty(state);
@@ -325,6 +411,7 @@ export function createRegion(options: RegionOptions): RegionHandle {
       }
       released = true;
       state.records.delete(id);
+      unindexElement(state, record);
 
       // Children of a released region keep working: their parent link moves up
       // (§14.1, same idea as D4).
@@ -364,6 +451,7 @@ export function getOwningRegion(target: Node | null): string | null {
  */
 function dropRegion(state: RegionsState, record: RegionRecord): void {
   state.records.delete(record.id);
+  unindexElement(state, record);
   if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
     devWarn(
       `region-disconnected:${record.id}`,
@@ -414,7 +502,8 @@ function cycle(state: RegionsState, event: KeyboardEvent, direction: 1 | -1): vo
   const activeOwner =
     activeInEventDocument instanceof Node ? owningRecord(state, activeInEventDocument) : null;
   const cycleDocument =
-    (activeOwner === null ? null : recordElement(activeOwner)?.ownerDocument) ?? eventDocument;
+    (activeOwner === null ? null : recordElement(state, activeOwner)?.ownerDocument) ??
+    eventDocument;
 
   const entries = orderedRegions(state, cycleDocument).filter(({ element }) =>
     isAllowedByModal(element),
@@ -458,7 +547,11 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function onFocusIn(event: FocusEvent): void {
-  const target = event.target as Node | null;
+  // E22: `event.target` is retargeted to the shadow host at the document, which
+  // would remember the host instead of the element that really got focus.
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  const origin = path[0];
+  const target = origin instanceof Node ? origin : (event.target as Node | null);
   if (target === null || typeof target.nodeType !== "number") {
     return;
   }
@@ -467,10 +560,11 @@ function onFocusIn(event: FocusEvent): void {
   if (owner === null) {
     return;
   }
-  const element = recordElement(owner);
+  const element = recordElement(state, owner);
   if (element === null) {
     return;
   }
-  const focused = target.nodeType === 1 ? (target as Element) : (target.parentElement ?? element);
+  const focused =
+    target.nodeType === 1 ? (target as Element) : ((target as Node).parentElement ?? element);
   state.lastFocused.set(element, focused);
 }

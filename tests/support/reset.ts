@@ -43,6 +43,9 @@ export function resetGlobalState(): void {
   delete store[stateKey("focus-scopes")];
   delete store[stateKey("scroll-lock")];
   delete store[stateKey("listeners")];
+  delete store[stateKey("gestures")];
+  delete store[stateKey("regions")];
+  delete store[stateKey("interaction-lock")];
   document.body.replaceChildren();
 }
 
