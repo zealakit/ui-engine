@@ -47,9 +47,9 @@
       "brotli": 2586
     },
     "internal": {
-      "minified": 2083,
-      "gzip": 911,
-      "brotli": 824
+      "minified": 8157,
+      "gzip": 3064,
+      "brotli": 2768
     }
   }
 }
