@@ -66,50 +66,6 @@ test("[§5.5] modality switches from keyboard to pointer", async ({ page }) => {
   expect(await page.evaluate(() => window.__fixture.getModality())).toBe("pointer");
 });
 
-test("[E2] composition Escape does not dismiss", async ({ page, browserName }) => {
-  const title = browserName === "chromium" ? "" : ` (synthetic on ${browserName})`;
-  test.info().annotations.push({ type: "ime", description: title || "chromium CDP" });
-
-  await page.goto("/ime.html");
-  await page.click("#trigger");
-  await expect(page.locator("#panel")).toBeVisible();
-
-  const isOpen = async (): Promise<boolean> => page.evaluate(() => window.__fixture.isOpen());
-
-  if (browserName === "chromium") {
-    const client = await page.context().newCDPSession(page);
-    await client.send("Input.imeSetComposition", {
-      text: "a",
-      selectionStart: 1,
-      selectionEnd: 1,
-    });
-    await page.keyboard.press("Escape");
-    expect(await isOpen(), "Escape during composition keeps the layer").toBe(true);
-
-    await client.send("Input.insertText", { text: "a" });
-    await page.keyboard.press("Escape");
-    expect(await isOpen(), "Escape after commit dismisses").toBe(false);
-    return;
-  }
-
-  // Firefox and WebKit cannot drive IME through Playwright; dispatch the closest
-  // approximation. Full IME coverage stays in the manual checklist (plan 12).
-  await page.evaluate(() => {
-    const input = document.getElementById("input");
-    const event = new KeyboardEvent("keydown", {
-      key: "Escape",
-      bubbles: true,
-      cancelable: true,
-    });
-    Object.defineProperty(event, "isComposing", { configurable: true, value: true });
-    input?.dispatchEvent(event);
-  });
-  expect(await isOpen(), "synthetic composing Escape keeps the layer").toBe(true);
-
-  await page.keyboard.press("Escape");
-  expect(await isOpen(), "real Escape dismisses").toBe(false);
-});
-
 test("[E7] a scrollbar click does not dismiss, empty page does", async ({ page }) => {
   await page.goto("/scrollbar.html");
   await page.click("#trigger");

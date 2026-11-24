@@ -26,6 +26,24 @@ Repeat the same two scenarios. Check that:
 - The select announces options as the active option changes.
 - Announcements are read once, not twice (no `role="status"` duplication; D10).
 
+## IME composition (E2, Safari ordering)
+
+Automated coverage: `e2e/ime.spec.ts` drives a real composition through CDP on Chromium and
+dispatches synthetic `isComposing` / `keyCode 229` keydowns on Firefox and WebKit. What those
+cannot prove is the input-method ordering, so check it by hand on macOS Safari with a real IME:
+
+1. Vietnamese Telex (`Tiếng Việt` input source) and Japanese (Hiragana). Load
+   `http://127.0.0.1:4173/ime.html` while `pnpm test:e2e` runs, open the panel, and focus the
+   input.
+2. Start a composition and press Escape to cancel it. The layer must stay open and the typeahead
+   must not move (E2).
+3. Start a composition and press Enter to commit it. The layer must stay open; a later Escape
+   dismisses it. This is the Safari ordering case: `compositionend` fires before the committing
+   `keydown`, so a guard that only reads `isComposing` would see `false` here.
+4. Repeat with the typeahead list: composing keys (`b`, `a`) must not move the active option.
+
+Record the result next to the screen-reader checks.
+
 ## Recording
 
 Write the result (browser + screen reader versions, pass/fail, any announcement caveat) into the
