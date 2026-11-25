@@ -119,7 +119,10 @@ export function waitForExit(element: Element, options: WaitForExitOptions = {}):
   if (work === null) {
     return Promise.resolve();
   }
-  return withTimeout(work.then(() => undefined), timeout);
+  return withTimeout(
+    work.then(() => undefined),
+    timeout,
+  );
 }
 
 /** Race a promise against the safety timeout, never leaving a timer behind. */
