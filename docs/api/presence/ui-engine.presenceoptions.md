@@ -13,5 +13,6 @@ export type PresenceOptions = {
     onExitComplete: () => void;
     timeout?: number;
     subtree?: boolean;
+    run?: () => Promise<void>;
 };
 ```

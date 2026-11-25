@@ -12,5 +12,6 @@ Options for [waitForExit()](./ui-engine.waitforexit.md)<!-- -->.
 export type WaitForExitOptions = {
     timeout?: number;
     subtree?: boolean;
+    run?: () => Promise<void>;
 };
 ```

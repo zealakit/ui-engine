@@ -27,6 +27,12 @@ export type WaitForExitOptions = {
    * Defaults to `false`.
    */
   subtree?: boolean;
+  /**
+   * Run the consumer's own exit animation instead of measuring CSS/WAAPI
+   * animations. Notice uses this for its JavaScript animation engine; the
+   * promise it returns is raced against the same safety timeout.
+   */
+  run?: () => Promise<void>;
 };
 
 /**
@@ -39,6 +45,8 @@ export type PresenceOptions = {
   timeout?: number;
   /** Watch descendant animations too. Defaults to `false`. */
   subtree?: boolean;
+  /** Run the consumer's own exit animation instead of measuring animations. */
+  run?: () => Promise<void>;
 };
 
 /**
@@ -101,15 +109,26 @@ function animationsSettled(element: Element, subtree: boolean): Promise<unknown>
  */
 export function waitForExit(element: Element, options: WaitForExitOptions = {}): Promise<void> {
   const timeout = options.timeout ?? DEFAULT_EXIT_TIMEOUT_MS;
+  if (options.run !== undefined) {
+    return withTimeout(
+      options.run().then(() => undefined),
+      timeout,
+    );
+  }
   const work = animationsSettled(element, options.subtree ?? false);
   if (work === null) {
     return Promise.resolve();
   }
+  return withTimeout(work.then(() => undefined), timeout);
+}
+
+/** Race a promise against the safety timeout, never leaving a timer behind. */
+function withTimeout(work: Promise<void>, timeout: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const capped = new Promise<void>((resolve) => {
     timer = setTimeout(resolve, timeout);
   });
-  return Promise.race([work.then(() => undefined), capped]).finally(() => {
+  return Promise.race([work, capped]).finally(() => {
     if (timer !== undefined) {
       clearTimeout(timer);
     }

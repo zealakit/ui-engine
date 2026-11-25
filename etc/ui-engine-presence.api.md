@@ -22,6 +22,7 @@ export type PresenceOptions = {
     onExitComplete: () => void;
     timeout?: number;
     subtree?: boolean;
+    run?: () => Promise<void>;
 };
 
 // @public
@@ -31,6 +32,7 @@ export function waitForExit(element: Element, options?: WaitForExitOptions): Pro
 export type WaitForExitOptions = {
     timeout?: number;
     subtree?: boolean;
+    run?: () => Promise<void>;
 };
 
 // (No @packageDocumentation comment for this package)

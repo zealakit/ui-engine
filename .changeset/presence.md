@@ -15,5 +15,9 @@ that never end (`iteration-count: infinite`) are ignored, so only the safety tim
 cancel, E34) and `destroy()`. Default timeout 1000 ms. `prefers-reduced-motion` is the package's
 decision; presence waits for whatever is actually running (E36).
 
+A `run?: () => Promise<void>` option lets a package run its own exit animation instead of
+measuring CSS/WAAPI ones (notice uses it for its JavaScript animation engine); that promise is
+raced against the same safety timeout.
+
 Stateless and SSR-safe: no page-global state, no import-time DOM access, and the subpath imports
 only its own files and `types/`.
