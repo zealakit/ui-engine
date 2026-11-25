@@ -201,19 +201,23 @@ test("[E29] typeahead index mode examines at most count items per key press", ()
   typeahead.destroy();
 });
 
+// Coverage instrumentation makes the scan several times slower, so the time
+// budget only means something without it (`pnpm test`, and so `pnpm check`).
+const instrumented = process.env.NODE_V8_COVERAGE !== undefined;
+
 test("[NP11] index-mode typeahead over 100,000 items stays under 2 ms per key", () => {
   const total = 100_000;
+  const matches: number[] = [];
   const typeahead = createTypeahead({
     count: () => total,
     // Only the tail matches, so the search scans the whole collection.
     getTextAt: (index) => (index === total - 1 ? "zulu" : "item"),
     getActiveIndex: () => -1,
-    onMatch: () => {},
+    onMatch: (_item, index) => matches.push(index),
   });
 
-  // Median of five presses: the assertions run beside the rest of the suite, so
-  // a single sample can catch a GC pause (NP11 is about the flat cost, not one
-  // lucky run).
+  // Five presses: the assertions run beside the rest of the suite, so a single
+  // sample can catch a GC pause (NP11 is about the flat cost, not one lucky run).
   const samples: number[] = [];
   for (let run = 0; run < 5; run += 1) {
     typeahead.reset();
@@ -229,6 +233,9 @@ test("[NP11] index-mode typeahead over 100,000 items stays under 2 ms per key", 
   // a median measured alone on the reference machine is ~1.1 ms.
   const best = samples[0] ?? Number.POSITIVE_INFINITY;
 
-  assert.ok(best < 2, `best key press over 100k items took ${best.toFixed(2)} ms`);
+  assert.deepEqual(matches, Array(5).fill(total - 1), "each press scanned to the tail");
+  if (!instrumented) {
+    assert.ok(best < 2, `best key press over 100k items took ${best.toFixed(2)} ms`);
+  }
   typeahead.destroy();
 });
