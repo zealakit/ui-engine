@@ -8,6 +8,7 @@ declare global {
     __presence: {
       timeExit(id: string, options?: ExitOptions): Promise<number>;
       cancelled(id: string): Promise<{ afterCancel: number; afterRestart: number }>;
+      cycles(count: number): Promise<number>;
     };
   }
 }
@@ -59,4 +60,34 @@ test("[S2] presence runs under the strict CSP with no violation", async ({ page 
   expect(
     await page.evaluate(() => (window as unknown as { __violations: unknown[] }).__violations),
   ).toEqual([]);
+});
+
+test("[P4] 1,000 exit cycles retain no elements", async ({ page, browserName }) => {
+  test.skip(
+    browserName !== "chromium",
+    "[P4] heap measurement needs Chromium CDP; other browsers expose no heap API",
+  );
+  test.setTimeout(180_000);
+
+  expect(await page.evaluate(() => window.__presence.cycles(1000))).toBe(1000);
+
+  const client = await page.context().newCDPSession(page);
+  await client.send("Runtime.enable");
+  await client.send("HeapProfiler.enable");
+  await client.send("HeapProfiler.collectGarbage");
+
+  const prototype = await client.send("Runtime.evaluate", {
+    expression: "HTMLDivElement.prototype",
+  });
+  const objects = await client.send("Runtime.queryObjects", {
+    prototypeObjectId: prototype.result.objectId,
+  });
+  const retained = await client.send("Runtime.callFunctionOn", {
+    objectId: objects.objects.objectId,
+    functionDeclaration:
+      "function () { return this.filter((element) => element.classList.contains('presence-node')).length; }",
+    returnByValue: true,
+  });
+
+  expect(retained.result.value).toBe(0);
 });

@@ -129,3 +129,18 @@ test("[P5] importing /internal pulls in no layer, focus, announcer or position c
   assertAbsent(code, ANNOUNCER_MARKERS, "internal");
   assert.equal(code.includes("computePosition"), false);
 });
+
+test("[NP8] importing /presence pulls in no kernel code or page-global state", async () => {
+  const code = await bundleEntry(
+    'import { createPresence, waitForExit } from "./presence/index.js"; export { createPresence, waitForExit };',
+  );
+
+  assert.ok(code.includes("createPresence"));
+  assert.ok(code.includes("waitForExit"));
+  assertAbsent(code, LAYER_MARKERS, "presence");
+  assertAbsent(code, FOCUS_MARKERS, "presence");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "presence");
+  assertAbsent(code, ANNOUNCER_MARKERS, "presence");
+  assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
+  assert.equal(code.includes("getGlobalState"), false);
+});

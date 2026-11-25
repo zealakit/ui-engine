@@ -17,3 +17,7 @@
     animation: none;
   }
 }
+
+.presence-node.leaving {
+  animation: leave 1ms linear forwards;
+}

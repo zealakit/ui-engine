@@ -43,4 +43,28 @@ async function cancelled(id) {
   return { afterCancel, afterRestart: completions };
 }
 
-window.__presence = { timeExit, cancelled };
+/**
+ * `[P4]`: run `count` exit cycles in parallel. Each node has a real 1 ms CSS
+ * animation, so `waitForExit` waits for a real `animationend`, then the node is
+ * removed. Returns the number of completed cycles; the heap check in the spec
+ * then looks for retained nodes.
+ */
+async function cycles(count) {
+  const nodes = [];
+  for (let index = 0; index < count; index += 1) {
+    const node = document.createElement("div");
+    node.className = "presence-node";
+    node.textContent = `node ${index}`;
+    document.body.append(node);
+    void node.offsetWidth;
+    node.classList.add("leaving");
+    nodes.push(node);
+  }
+  await Promise.all(nodes.map((node) => waitForExit(node, { timeout: 5000 })));
+  for (const node of nodes) {
+    node.remove();
+  }
+  return nodes.length;
+}
+
+window.__presence = { timeExit, cancelled, cycles };
