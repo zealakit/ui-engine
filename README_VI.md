@@ -318,6 +318,23 @@ biết RTL; tùy chọn gồm `offset` (`number | { mainAxis, crossAxis, alignme
 và dọn sạch mọi thứ trong cleanup. Parity harness của engine so sánh nó với `@floating-ui/dom` trên
 Chromium, Firefox, và WebKit.
 
+### Presence (`/presence`)
+
+```ts
+import { createPresence, waitForExit } from "@zealakit/ui-engine/presence";
+
+const presence = createPresence(panel, { onExitComplete: () => panel.remove() });
+panel.dataset.state = "closed";
+presence.exit();
+```
+
+`waitForExit(el, { timeout?, subtree? })` resolve khi animation CSS/WAAPI hữu hạn của phần tử kết
+thúc: ngay lập tức nếu không có gì đang chạy (E32), và chỉ sau `timeout` an toàn nếu animation
+không bao giờ kết thúc (E33). `createPresence` bọc nó với `exit()`, `cancel()` (huỷ thì không gọi
+completion, E34) và `destroy()`. Timeout mặc định là 1000 ms; notice truyền 10000 ms cho toast dài
+hơn. `prefers-reduced-motion` là quyết định của package: presence chỉ chờ cái đang chạy, và resolve
+ngay khi package đã bỏ animation (E36).
+
 ## Server rendering
 
 Import package không có side effect: không có `window`, `document`, listener hay timer nào bị chạm

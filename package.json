@@ -51,6 +51,10 @@
       "types": "./dist/position/index.d.ts",
       "import": "./dist/position/index.js"
     },
+    "./presence": {
+      "types": "./dist/presence/index.d.ts",
+      "import": "./dist/presence/index.js"
+    },
     "./internal": {
       "types": "./dist/internal-api/index.d.ts",
       "import": "./dist/internal-api/index.js"

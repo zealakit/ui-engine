@@ -303,6 +303,22 @@ stop();
 移除所有内容。engine 自带的 parity harness 在 Chromium、Firefox 和 WebKit 上与
 `@floating-ui/dom` 对比。
 
+### Presence (`/presence`)
+
+```ts
+import { createPresence, waitForExit } from "@zealakit/ui-engine/presence";
+
+const presence = createPresence(panel, { onExitComplete: () => panel.remove() });
+panel.dataset.state = "closed";
+presence.exit();
+```
+
+`waitForExit(el, { timeout?, subtree? })` 在元素的有限 CSS/WAAPI animation 结束时 resolve：没有动画
+时立即 resolve（E32）；动画永不结束时只在安全 `timeout` 后 resolve（E33）。`createPresence` 包装了
+`exit()`、`cancel()`（取消后不会触发完成回调，E34）与 `destroy()`。默认 timeout 为 1000 ms；notice
+为其较长的 toast 传入 10000 ms。`prefers-reduced-motion` 由 package 决定：presence 只等待实际在运行
+的动画，package 去掉动画时立即 resolve（E36）。
+
 ## Server rendering
 
 导入 package 没有副作用：在调用 API 之前，不会触碰 `window`、`document`、listener 或 timer。页面

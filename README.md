@@ -321,6 +321,23 @@ alignment; options are `offset` (`number | { mainAxis, crossAxis, alignmentAxis 
 and removes everything in its cleanup. The engine's own parity harness compares it with
 `@floating-ui/dom` on Chromium, Firefox, and WebKit.
 
+### Presence (`/presence`)
+
+```ts
+import { createPresence, waitForExit } from "@zealakit/ui-engine/presence";
+
+const presence = createPresence(panel, { onExitComplete: () => panel.remove() });
+panel.dataset.state = "closed";
+presence.exit();
+```
+
+`waitForExit(el, { timeout?, subtree? })` resolves when the element's finite CSS/WAAPI animations
+settle: immediately when nothing is animating (E32), and only after the safety `timeout` when the
+element's animations never end (E33). `createPresence` wraps it with `exit()`, `cancel()` (no
+completion after a cancel, E34) and `destroy()`. The default timeout is 1000 ms; notice passes
+10000 ms for its longer toasts. `prefers-reduced-motion` is the package's decision: presence waits
+for whatever is actually running, and resolves at once when the package removed the animation (E36).
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are
