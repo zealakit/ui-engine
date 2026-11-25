@@ -1,0 +1,19 @@
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+#finite.leaving {
+  animation: leave 300ms linear forwards;
+}
+
+#infinite.leaving {
+  animation: leave 100ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #finite.leaving {
+    animation: none;
+  }
+}
