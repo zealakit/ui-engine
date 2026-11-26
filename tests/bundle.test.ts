@@ -15,7 +15,7 @@ const publicEntries = [
   publicEntry,
   fileURLToPath(new URL("../dist/pointer/index.js", import.meta.url)),
   fileURLToPath(new URL("../dist/keyboard/index.js", import.meta.url)),
-  fileURLToPath(new URL("../dist/position/index.js", import.meta.url)),
+  fileURLToPath(new URL("../dist/internal/position/index.js", import.meta.url)),
 ];
 
 function collectDevWarnings(): string[] {

@@ -1,5 +1,5 @@
-import type { FocusScopeRecord } from "../internal/index.js";
-import { getFocusScopesState, getTopScope, resolveElement } from "../internal/index.js";
+import type { FocusScopeRecord } from "../index.js";
+import { getFocusScopesState, getTopScope, resolveElement } from "../index.js";
 import {
   firstVisibleElement,
   focusElement,

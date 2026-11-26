@@ -10,4 +10,4 @@ export type {
   FocusScopeHandle,
   FocusScopeOptions,
   Modality,
-} from "../types/index.js";
+} from "../../types/index.js";

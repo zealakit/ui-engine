@@ -1,5 +1,5 @@
-import type { ElementSource, FocusScopeHandle, FocusScopeOptions } from "../types/index.js";
-import type { FocusScopeRecord, FocusScopesState } from "../internal/index.js";
+import type { ElementSource, FocusScopeHandle, FocusScopeOptions } from "../../types/index.js";
+import type { FocusScopeRecord, FocusScopesState } from "../index.js";
 import {
   devWarn,
   findRecord,
@@ -11,7 +11,7 @@ import {
   releaseModalityTracking,
   resolveElement,
   retainModalityTracking,
-} from "../internal/index.js";
+} from "../index.js";
 import {
   focusElement,
   getDeepActiveElement,

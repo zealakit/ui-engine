@@ -8,8 +8,8 @@ import {
   isPrimaryPointer,
   pruneDisconnectedLayers,
   reportLayerError,
-} from "../internal/index.js";
-import type { OutsidePressPredicate } from "../types/index.js";
+} from "../index.js";
+import type { OutsidePressPredicate } from "../../types/index.js";
 
 /**
  * Outside-press dismissal: walk the stack from the top down (§4.4).

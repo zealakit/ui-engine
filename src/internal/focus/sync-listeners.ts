@@ -1,10 +1,10 @@
-import type { FocusScopesState } from "../internal/index.js";
+import type { FocusScopesState } from "../index.js";
 import {
   addFocusInListener,
   addFocusOutListener,
   addKeydownListener,
   getTopScope,
-} from "../internal/index.js";
+} from "../index.js";
 import { handleFocusIn, handleFocusOut } from "./focus-events.js";
 import { handleTabKey } from "./trap.js";
 

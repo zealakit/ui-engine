@@ -14,4 +14,4 @@ export {
   isElementVisible,
   isFocusable,
   lastVisibleElement,
-} from "../internal/focusable.js";
+} from "../focusable.js";

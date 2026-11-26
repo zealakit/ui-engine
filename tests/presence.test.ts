@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_EXIT_TIMEOUT_MS, createPresence, waitForExit } from "../dist/presence/index.js";
+import {
+  DEFAULT_EXIT_TIMEOUT_MS,
+  createPresence,
+  waitForExit,
+} from "../dist/internal/presence/index.js";
 
 /**
  * `[E32]` no animation, `[E33]` infinite animations, `[E34]` cancel,

@@ -565,3 +565,29 @@ Quy tắc:
    Hub chỉ nghe trên document nơi bản engine đang chạy, nên iframe tự lặp vùng của nó qua bản engine
    trong iframe và trang cha không bao giờ thấy phím đó (khớp E20). Vùng có phần tử thuộc document
    khác bị bỏ qua khi lặp.
+
+## 15. `/floating`: panel anchored to an element (00-E3, FQ1–FQ7)
+
+Public subpath `@zealakit/ui-engine/floating`. `createFloating` places a panel beside an anchor,
+moves it to a portal target while open, dismisses it through one non-modal layer, and closes it
+after its exit animation. Its implementation lives in `src/internal/` and `src/floating/` (the
+subpath imports only its own files, `types/` and `internal/`).
+
+| Code | Rule |
+| --- | --- |
+| F1 | Nothing listens while closed. `destroy()` leaves no listener, layer or observer |
+| F2 | `open()` moves the panel to the portal target (`"auto"`: the innermost open modal layer that contains the anchor, else `document.body`; `null`: in place; an element: as given), starts `autoUpdate` and creates one non-modal layer. A repeated `open()` does nothing |
+| F3 | Escape closes only this panel, reporting `escape-key`. `escapeKey: "ignore"` lets Escape pass to the layer below |
+| F4 | An outside press closes this panel with `outside-press`. A press inside the anchor, the panel or `inside` does not |
+| F5 | `close()` waits for the exit animation, then moves the panel back to its place. It resolves after the restore. A second `close()` while closing returns the same pending exit, also when called from inside `onOpenChange(false)`; the wait for the animation starts after that callback returns |
+| F6 | `open()` during an exit cancels the pending restore; the panel stays in the portal |
+| F7 | *Not implemented.* `parent-dismissed` is in the reason union but no option sets a parent yet |
+| F8 | `restoreFocus` returns focus after a close by Escape or outside press, or when focus was inside the panel |
+| F9 | `destroy()` while open releases everything, restores the panel and does not call `onOpenChange` |
+| F10 | `onOpenChange` is called once per change of open state; a closed panel reports its reason once |
+| F11 | `resolvePortalTarget(anchor)` returns the target `"auto"` uses: the content of the innermost open modal layer containing the anchor, else `document.body`; `null` without a document. A framework renders into it and passes `portal: null` |
+
+**`/position`, `strategy: "absolute"`.** `offsetParent` names a static `body`, `td`, `th` or
+`table`, which contain no absolute child. These are skipped; an unpositioned document element
+stands for the initial containing block (viewport rect plus page scroll). The page scroll is
+never added on top of a body or html rect, which already includes it.

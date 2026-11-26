@@ -51,6 +51,10 @@
       "types": "./dist/position/index.d.ts",
       "import": "./dist/position/index.js"
     },
+    "./floating": {
+      "types": "./dist/floating/index.d.ts",
+      "import": "./dist/floating/index.js"
+    },
     "./presence": {
       "types": "./dist/presence/index.d.ts",
       "import": "./dist/presence/index.js"

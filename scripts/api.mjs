@@ -12,6 +12,7 @@ const entries = [
   { name: "ui-engine-keyboard", dts: "dist/keyboard/index.d.ts", dir: "api/keyboard" },
   { name: "ui-engine-position", dts: "dist/position/index.d.ts", dir: "api/position" },
   { name: "ui-engine-presence", dts: "dist/presence/index.d.ts", dir: "api/presence" },
+  { name: "ui-engine-floating", dts: "dist/floating/index.d.ts", dir: "api/floating" },
   // D36: internal API report only; never generated into docs/api.
   {
     name: "ui-engine-internal",

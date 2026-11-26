@@ -1,9 +1,5 @@
-import type { Cleanup, Modality } from "../types/index.js";
-import {
-  getFocusScopesState,
-  releaseModalityTracking,
-  retainModalityTracking,
-} from "../internal/index.js";
+import type { Cleanup, Modality } from "../../types/index.js";
+import { getFocusScopesState, releaseModalityTracking, retainModalityTracking } from "../index.js";
 
 /**
  * The input modality most recently used by the user (§5 rule 5).

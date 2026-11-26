@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { createLayer, getTopLayer } from "../dist/layer/index.js";
+import { createLayer, getTopLayer } from "../dist/internal/layer/index.js";
 import type { LayerHandle } from "../dist/types/index.js";
 import { resetGlobalState } from "./support/reset.ts";
 import { pressPointer } from "./support/dom.ts";

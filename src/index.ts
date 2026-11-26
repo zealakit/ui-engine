@@ -1,6 +1,6 @@
 export { announce, clearAnnouncements } from "./announcer/index.js";
 export { createId } from "./id/index.js";
-export { createLayer, getTopLayer, subscribeLayers } from "./layer/index.js";
+export { createLayer, getTopLayer, subscribeLayers } from "./internal/layer/index.js";
 export { createScrollLock } from "./scroll-lock/index.js";
 export {
   createFocusScope,
@@ -9,8 +9,8 @@ export {
   getModality,
   isFocusable,
   subscribeModality,
-} from "./focus/index.js";
-export type { FocusScopeHandle, FocusScopeOptions, Modality } from "./focus/types.js";
+} from "./internal/focus/index.js";
+export type { FocusScopeHandle, FocusScopeOptions, Modality } from "./internal/focus/types.js";
 export type {
   Cleanup,
   Politeness,

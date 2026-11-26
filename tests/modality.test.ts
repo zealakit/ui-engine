@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
 import { createLayer } from "../dist/index.js";
-import { getModality, subscribeModality } from "../dist/focus/index.js";
+import { getModality, subscribeModality } from "../dist/internal/focus/index.js";
 import {
   ENGINE_VERSION,
   PROTOCOL,

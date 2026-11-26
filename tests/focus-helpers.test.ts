@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { focusElement, getFocusableElements, isFocusable } from "../dist/focus/index.js";
+import { focusElement, getFocusableElements, isFocusable } from "../dist/internal/focus/index.js";
 
 beforeEach(() => {
   document.body.replaceChildren();

@@ -1,5 +1,5 @@
-import type { Cleanup, LayerHandle, LayerOptions } from "../types/index.js";
-import type { LayerRecord } from "../internal/index.js";
+import type { Cleanup, LayerHandle, LayerOptions } from "../../types/index.js";
+import type { LayerRecord } from "../index.js";
 import {
   devWarn,
   getLayersState,
@@ -7,7 +7,7 @@ import {
   normalizeLayerOptions,
   notifyLayerSubscribers,
   releaseRecord,
-} from "../internal/index.js";
+} from "../index.js";
 import { syncLayerListeners } from "./sync-listeners.js";
 
 /**

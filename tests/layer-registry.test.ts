@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { createLayer, getTopLayer, subscribeLayers } from "../dist/layer/index.js";
+import { createLayer, getTopLayer, subscribeLayers } from "../dist/internal/layer/index.js";
 import type { LayerHandle } from "../dist/types/index.js";
 import {
   ENGINE_VERSION,
@@ -16,7 +16,7 @@ import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 
 const store = globalThis as unknown as Record<symbol, unknown>;
 
-const secondarySpecifier = "../dist/layer/create-layer.js?copy=2";
+const secondarySpecifier = "../dist/internal/layer/create-layer.js?copy=2";
 const secondary = (await import(secondarySpecifier)) as { createLayer: typeof createLayer };
 
 beforeEach(() => {

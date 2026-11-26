@@ -1,5 +1,5 @@
-import type { LayersState } from "../internal/index.js";
-import { addKeydownListener, addPointerdownListener } from "../internal/index.js";
+import type { LayersState } from "../index.js";
+import { addKeydownListener, addPointerdownListener } from "../index.js";
 import { handleEscape } from "./dismiss-escape.js";
 import { handleOutsidePress } from "./dismiss-outside.js";
 

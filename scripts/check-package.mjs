@@ -215,6 +215,7 @@ const PUBLIC_ENTRY_FILES = [
   "src/pointer/index.ts",
   "src/keyboard/index.ts",
   "src/position/index.ts",
+  "src/floating/index.ts",
   "src/layer/index.ts",
   "src/focus/index.ts",
   "src/scroll-lock/index.ts",

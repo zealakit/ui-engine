@@ -55,6 +55,11 @@
       "min": 1800,
       "gzip": 700,
       "entry": "dist/presence/index.js"
+    },
+    "floating": {
+      "minified": 28550,
+      "gzip": 9550,
+      "brotli": 8600
     }
   }
 }

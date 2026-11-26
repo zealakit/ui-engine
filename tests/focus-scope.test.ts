@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createLayer } from "../dist/index.js";
-import { createFocusScope } from "../dist/focus/index.js";
+import { createFocusScope } from "../dist/internal/focus/index.js";
 import {
   ENGINE_VERSION,
   PROTOCOL,
@@ -16,7 +16,7 @@ import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 const store = globalThis as unknown as Record<symbol, unknown>;
 
-const secondarySpecifier = "../dist/focus/create-focus-scope.js?copy=2";
+const secondarySpecifier = "../dist/internal/focus/create-focus-scope.js?copy=2";
 const secondary = (await import(secondarySpecifier)) as {
   createFocusScope: typeof createFocusScope;
 };
@@ -370,7 +370,7 @@ test("[§3.1] scopes from two module copies share one stack", () => {
 
 test("[SSR] activate is a no-op without a document", () => {
   const script = `
-    const { createFocusScope } = await import("./dist/focus/index.js");
+    const { createFocusScope } = await import("./dist/internal/focus/index.js");
     const scope = createFocusScope({ container: null });
     scope.activate();
     const active = scope.active;

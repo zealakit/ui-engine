@@ -1,4 +1,4 @@
-import type { Cleanup } from "../types/index.js";
+import type { Cleanup } from "../../types/index.js";
 import type { PositionReference, VirtualReference } from "./types.js";
 
 /**

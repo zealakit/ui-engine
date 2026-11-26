@@ -3,7 +3,7 @@ import {
   getLayersState,
   isImeComposing,
   pruneDisconnectedLayers,
-} from "../internal/index.js";
+} from "../index.js";
 
 /**
  * Escape dismissal: at most one layer per press, top first (§4.3).

@@ -52,19 +52,44 @@ export function isRtl(element: Element): boolean {
   return view?.getComputedStyle(element).direction === "rtl";
 }
 
+/** `offsetParent` names these even when static, though they then contain no absolute child. */
+const STATIC_OFFSET_PARENTS = new Set(["body", "td", "th", "table"]);
+
 /**
  * The element an absolutely positioned floating element is positioned against.
  *
+ * `offsetParent` is not always that element: it names a static `body`, `td`, `th` or `table`.
+ * Those are skipped, up to the document element, which stands for the initial containing block
+ * when it is not positioned itself. Every other `offsetParent` is trusted.
+ *
  * @param floating The floating element.
- * @returns The offset parent, or `null` when the document is unavailable.
+ * @returns The containing element, or `null` when the document is unavailable.
  */
 export function getOffsetParent(floating: HTMLElement): Element | null {
+  const root = floating.ownerDocument?.documentElement ?? null;
   // happy-dom can report `undefined`; treat anything missing as "no parent".
-  const parent = floating.offsetParent as Element | null | undefined;
-  if (parent) {
-    return parent;
+  let parent = floating.offsetParent as HTMLElement | null | undefined;
+  while (parent && parent !== root) {
+    if (!STATIC_OFFSET_PARENTS.has(parent.tagName.toLowerCase()) || containsAbsolute(parent)) {
+      return parent;
+    }
+    // A static body ends the `offsetParent` chain: only the document element is left.
+    parent = parent.offsetParent as HTMLElement | null | undefined;
   }
-  return floating.ownerDocument?.documentElement ?? null;
+  return root;
+}
+
+/** Whether `element` is the containing block of its `position: absolute` descendants. */
+function containsAbsolute(element: Element): boolean {
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+  if (!style) {
+    return false;
+  }
+  const positioned = Boolean(style.position) && style.position !== "static";
+  const moved = [style.translate, style.rotate, style.scale].some(
+    (value) => Boolean(value) && value !== "none",
+  );
+  return positioned || moved || createsFixedContainingBlock(style);
 }
 
 const CONTAINING_BLOCK_PROPERTIES = {
@@ -162,10 +187,10 @@ function intersectRect(left: Rect, right: Rect): Rect {
   };
 }
 
-function scrollOf(space: Element, view: Window | null): Coords {
-  const tag = space.tagName.toLowerCase();
-  if (tag === "html" || tag === "body") {
-    return { x: view?.scrollX ?? 0, y: view?.scrollY ?? 0 };
+function scrollOf(space: Element): Coords {
+  // The document element's scroll is the page scroll, which its own rect already includes.
+  if (space === space.ownerDocument.documentElement) {
+    return { x: 0, y: 0 };
   }
   const element = space as HTMLElement;
   return { x: element.scrollLeft, y: element.scrollTop };
@@ -174,21 +199,29 @@ function scrollOf(space: Element, view: Window | null): Coords {
 /**
  * Convert a viewport rect into a positioning space.
  *
- * For `absolute`, the space is the floating element's offset parent: subtract
- * its rect and `clientLeft/clientTop` borders, then add its scroll (or the
- * document scroll when the offset parent is `body`/`html`).
+ * For `absolute`, the space is the floating element's containing element: subtract its rect and
+ * `clientLeft/clientTop` borders, then add its own scroll. The unpositioned document element
+ * stands for the initial containing block, which is the viewport moved by the page scroll.
  *
  * @param rect Viewport rect.
- * @param space Offset parent (or fixed containing block).
+ * @param space Result of `getOffsetParent` (or a fixed containing block).
  */
 export function toOffsetParentCoords(rect: Rect, space: Element): Rect {
-  const view = space.ownerDocument.defaultView;
+  if (space === space.ownerDocument.documentElement && !containsAbsolute(space)) {
+    const view = space.ownerDocument.defaultView;
+    return {
+      x: rect.x + (view?.scrollX ?? 0),
+      y: rect.y + (view?.scrollY ?? 0),
+      width: rect.width,
+      height: rect.height,
+    };
+  }
   const spaceRect = rectOfElement(space);
-  const scroll = scrollOf(space, view);
+  const scroll = scrollOf(space);
   const element = space as HTMLElement;
-  // AUD-POS-3: convert into the offset parent's *untransformed* space, so the
-  // CSS `left`/`top` written from these numbers are correct inside a scaled
-  // widget, and an offset is added in the same space the browser uses.
+  // AUD-POS-3: convert into the space's *untransformed* coordinates, so the CSS `left`/`top`
+  // written from these numbers are correct inside a scaled widget, and an offset is added in
+  // the same space the browser uses.
   const scale = getScale(space);
 
   return {

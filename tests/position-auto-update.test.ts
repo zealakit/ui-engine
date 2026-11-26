@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { autoUpdate } from "../dist/position/auto-update.js";
+import { autoUpdate } from "../dist/internal/position/auto-update.js";
 import type { Cleanup } from "../dist/types/index.js";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -282,7 +282,7 @@ test("[P1] [P4] cleanup removes listeners, observers, and frames; it is idempote
 test("[SSR] without a window autoUpdate is a no-op cleanup", () => {
   const script = `
     const before = Object.getOwnPropertySymbols(globalThis);
-    const { autoUpdate } = await import("./dist/position/auto-update.js");
+    const { autoUpdate } = await import("./dist/internal/position/auto-update.js");
     const stop = autoUpdate({}, {}, () => {});
     stop();
     stop();
