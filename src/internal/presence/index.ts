@@ -187,3 +187,10 @@ export function createPresence(element: Element, options: PresenceOptions): Pres
     },
   };
 }
+
+export type {
+  AnimationEasing,
+  AnimationTiming,
+  AnimationTimingFunction,
+  ResolvedAnimationTiming,
+} from "./animation.js";
