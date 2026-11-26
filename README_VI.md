@@ -334,6 +334,9 @@ không bao giờ kết thúc (E33). `createPresence` bọc nó với `exit()`, `
 completion, E34) và `destroy()`. Timeout mặc định là 1000 ms; notice truyền 10000 ms cho toast dài
 hơn. `prefers-reduced-motion` là quyết định của package: presence chỉ chờ cái đang chạy, và resolve
 ngay khi package đã bỏ animation (E36).
+`/presence` cũng export các type timing mà các component dùng chung (`AnimationTimingFunction`,
+`AnimationEasing`, `AnimationTiming`, `ResolvedAnimationTiming`): chỉ là type, và mỗi component giữ
+default riêng (E37).
 
 ## Server rendering
 

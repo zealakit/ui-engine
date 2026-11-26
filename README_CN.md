@@ -318,6 +318,8 @@ presence.exit();
 `exit()`、`cancel()`（取消后不会触发完成回调，E34）与 `destroy()`。默认 timeout 为 1000 ms；notice
 为其较长的 toast 传入 10000 ms。`prefers-reduced-motion` 由 package 决定：presence 只等待实际在运行
 的动画，package 去掉动画时立即 resolve（E36）。
+`/presence` 还导出各 component 共用的 timing 类型（`AnimationTimingFunction`、`AnimationEasing`、
+`AnimationTiming`、`ResolvedAnimationTiming`）：仅类型，且每个 component 保留自己的默认值（E37）。
 
 ## Server rendering
 

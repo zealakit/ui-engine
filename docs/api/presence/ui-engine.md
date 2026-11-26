@@ -84,6 +84,39 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[AnimationEasing](./ui-engine.animationeasing.md)
+
+
+</td><td>
+
+Presets plus any valid CSS timing function (for example `cubic-bezier(...)`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
+[AnimationTiming](./ui-engine.animationtiming.md)
+
+
+</td><td>
+
+The timing part of a component's animation option (E37). Every field is optional; each component documents its own defaults and may add fields of its own.
+
+
+</td></tr>
+<tr><td>
+
+[AnimationTimingFunction](./ui-engine.animationtimingfunction.md)
+
+
+</td><td>
+
+Built-in timing presets.
+
+
+</td></tr>
+<tr><td>
+
 [Presence](./ui-engine.presence.md)
 
 
@@ -101,6 +134,17 @@ A handle over one element's exit.
 </td><td>
 
 Options for [createPresence()](./ui-engine.createpresence.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[ResolvedAnimationTiming](./ui-engine.resolvedanimationtiming.md)
+
+
+</td><td>
+
+`AnimationTiming` after a component has applied its defaults (E37).
 
 
 </td></tr>

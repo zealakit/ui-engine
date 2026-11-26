@@ -337,6 +337,9 @@ element's animations never end (E33). `createPresence` wraps it with `exit()`, `
 completion after a cancel, E34) and `destroy()`. The default timeout is 1000 ms; notice passes
 10000 ms for its longer toasts. `prefers-reduced-motion` is the package's decision: presence waits
 for whatever is actually running, and resolves at once when the package removed the animation (E36).
+`/presence` also exports the timing types shared by components (`AnimationTimingFunction`,
+`AnimationEasing`, `AnimationTiming`, `ResolvedAnimationTiming`): types only, and each component
+keeps its own defaults (E37).
 
 ## Server rendering
 

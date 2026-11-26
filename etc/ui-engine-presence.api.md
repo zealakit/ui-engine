@@ -5,6 +5,20 @@
 ```ts
 
 // @public
+export type AnimationEasing = AnimationTimingFunction | "ease" | "ease-in" | "ease-out" | (string & {});
+
+// @public
+export type AnimationTiming = {
+    enabled?: boolean;
+    duration?: number;
+    delay?: number;
+    easing?: AnimationEasing;
+};
+
+// @public
+export type AnimationTimingFunction = "ease-in-out" | "linear";
+
+// @public
 export function createPresence(element: Element, options: PresenceOptions): Presence;
 
 // @public
@@ -23,6 +37,14 @@ export type PresenceOptions = {
     timeout?: number;
     subtree?: boolean;
     run?: () => Promise<void>;
+};
+
+// @public
+export type ResolvedAnimationTiming = {
+    enabled: boolean;
+    duration: number;
+    delay: number;
+    easing: AnimationEasing;
 };
 
 // @public
