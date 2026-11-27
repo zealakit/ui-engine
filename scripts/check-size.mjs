@@ -37,6 +37,7 @@ const entries = {
   keyboard: 'export * from "./dist/keyboard/index.js";',
   position: 'export * from "./dist/position/index.js";',
   floating: 'export * from "./dist/floating/index.js";',
+  drag: 'export * from "./dist/drag/index.js";',
   internal: 'export * from "./dist/internal-api/index.js";',
   root: 'export * from "./dist/index.js";',
 };

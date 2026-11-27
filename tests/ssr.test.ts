@@ -133,3 +133,27 @@ test("[P2] listener subscriptions are inert without a document", () => {
   assert.deepEqual(result.addedSymbols, []);
   assert.deepEqual(result.cleanupTypes, ["function", "function"]);
 });
+
+test("[NFR-5] importing /drag with no DOM is inert", () => {
+  const script = `
+    const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
+    const drag = await import("./dist/drag/index.js");
+    const addedSymbols = Object.getOwnPropertySymbols(globalThis)
+      .filter((key) => !beforeSymbols.includes(key))
+      .map(String);
+    console.log(JSON.stringify({
+      documentType: typeof document,
+      addedSymbols,
+      exports: Object.keys(drag).sort(),
+    }));
+  `;
+  const result = runWithoutDom<{
+    documentType: string;
+    addedSymbols: string[];
+    exports: string[];
+  }>(script);
+  assert.equal(result.documentType, "undefined");
+  assert.deepEqual(result.addedSymbols, []);
+  assert.ok(result.exports.includes("createDragSession"));
+  assert.ok(result.exports.includes("getDropZone"));
+});

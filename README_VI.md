@@ -338,6 +338,20 @@ ngay khi package đã bỏ animation (E36).
 `AnimationEasing`, `AnimationTiming`, `ResolvedAnimationTiming`): chỉ là type, và mỗi component giữ
 default riêng (E37).
 
+### Drag (`/drag`)
+
+```ts
+import { createDragSession, getDropZone } from "@zealakit/ui-engine/drag";
+
+const session = createDragSession(handle, {
+  handleOwner: "my-widget",
+  cursor: "grabbing",
+  onMove: ({ delta }) => moveBy(delta.x, delta.y),
+});
+```
+
+`createDragSession` giành quyền gesture toàn trang tại ngưỡng trước khi pointer capture (E23), tôn trọng owner `data-zealakit-gesture-handle` của component khác (E25), hủy khi có `dragstart` gốc (E26) hoặc `Escape` qua temporary layer, giữ interaction lock, gộp các lần di chuyển và `createAutoScroll` tùy chọn vào một vòng `requestAnimationFrame` (NP9), đồng thời chặn `click` sau khi thả. Cũng export `clampPoint`, `snapToStep`, `snapToGrid` và `getDropZone`.
+
 ## Server rendering
 
 Import package không có side effect: không có `window`, `document`, listener hay timer nào bị chạm

@@ -321,6 +321,23 @@ presence.exit();
 `/presence` 还导出各 component 共用的 timing 类型（`AnimationTimingFunction`、`AnimationEasing`、
 `AnimationTiming`、`ResolvedAnimationTiming`）：仅类型，且每个 component 保留自己的默认值（E37）。
 
+### Drag (`/drag`)
+
+```ts
+import { createDragSession, getDropZone } from "@zealakit/ui-engine/drag";
+
+const session = createDragSession(handle, {
+  handleOwner: "my-widget",
+  cursor: "grabbing",
+  onMove: ({ delta }) => moveBy(delta.x, delta.y),
+});
+```
+
+`createDragSession` 在越过阈值时先抢占页面级 gesture 再获取 pointer capture（E23），尊重其他组件的
+`data-zealakit-gesture-handle`（E25），在原生 `dragstart`（E26）或临时层收到 Escape 时取消，获取
+interaction lock，将移动与可选 `createAutoScroll` 合并进同一个 `requestAnimationFrame` 循环（NP9），并抑制
+拖拽结束后的 `click`。同时导出 `clampPoint`、`snapToStep`、`snapToGrid` 和 `getDropZone`。
+
 ## Server rendering
 
 导入 package 没有副作用：在调用 API 之前，不会触碰 `window`、`document`、listener 或 timer。页面

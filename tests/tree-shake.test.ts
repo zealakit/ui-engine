@@ -144,3 +144,15 @@ test("[NP8] importing /presence pulls in no kernel code or page-global state", a
   assert.equal(code.includes("@zealakit/ui-engine/v1/"), false);
   assert.equal(code.includes("getGlobalState"), false);
 });
+
+test("[NP8] importing /drag pulls in no focus, announcer or position code", async () => {
+  const code = await bundleEntry(
+    'import { createDragSession } from "./drag/index.js"; export { createDragSession };',
+  );
+
+  assert.ok(code.includes("createDragSession"));
+  assertAbsent(code, FOCUS_MARKERS, "drag");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "drag");
+  assertAbsent(code, ANNOUNCER_MARKERS, "drag");
+  assert.equal(code.includes("computePosition"), false);
+});

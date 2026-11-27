@@ -59,6 +59,10 @@
       "types": "./dist/presence/index.d.ts",
       "import": "./dist/presence/index.js"
     },
+    "./drag": {
+      "types": "./dist/drag/index.d.ts",
+      "import": "./dist/drag/index.js"
+    },
     "./internal": {
       "types": "./dist/internal-api/index.d.ts",
       "import": "./dist/internal-api/index.js"

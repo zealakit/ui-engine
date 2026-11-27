@@ -341,6 +341,24 @@ for whatever is actually running, and resolves at once when the package removed 
 `AnimationEasing`, `AnimationTiming`, `ResolvedAnimationTiming`): types only, and each component
 keeps its own defaults (E37).
 
+### Drag (`/drag`)
+
+```ts
+import { createDragSession, getDropZone } from "@zealakit/ui-engine/drag";
+
+const session = createDragSession(handle, {
+  handleOwner: "my-widget",
+  cursor: "grabbing",
+  onMove: ({ delta }) => moveBy(delta.x, delta.y),
+});
+```
+
+`createDragSession` claims the page-wide gesture at the threshold before taking pointer capture
+(E23), respects foreign `data-zealakit-gesture-handle` owners (E25), cancels on native `dragstart`
+(E26) or Escape via a temporary layer, acquires the interaction lock, batches moves and optional
+`createAutoScroll` updates into one `requestAnimationFrame` loop (NP9), and suppresses the trailing
+`click`. Also exports `clampPoint`, `snapToStep`, `snapToGrid`, and `getDropZone`.
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are
