@@ -287,6 +287,11 @@ input: `composing`, `data` đang gõ, và `justEnded(event)` — đúng cho ph�
 `container` (E43), hỗ trợ `ensureRendered` bất đồng bộ kèm hủy thao tác cũ (E27), cuộn
 `scrollIntoView` gần nhất (E44) và bỏ qua phím IME (E45).
 
+`parseShortcut` / `matchShortcut` (E46) hỗ trợ đối khớp phím tắt đa nền tảng (`Mod`) và bàn phím
+không phải Latinh (`event.code`), đồng thời bỏ qua AltGr, dead key và IME. `createSeparatorKeys` /
+`handleSeparatorKey` (E47) triển khai điều hướng bàn phím WAI-ARIA Window Splitter hỗ trợ RTL và
+cập nhật `aria-value*`.
+
 ### Positioning (`/position`)
 
 ```ts

@@ -272,6 +272,10 @@ true，因此 Safari 用于确认的 Enter 不会被当成命令。`isImeComposi
 `aria-activedescendant`（E43），支持带过期取消的异步 `ensureRendered`（E27）与最近滚动
 （E44），并忽略 IME 组合键（E45）。
 
+`parseShortcut` / `matchShortcut`（E46）提供跨平台（`Mod`）与非拉丁键盘布局（`event.code`）
+快捷键匹配，并过滤 AltGr、死键与 IME。`createSeparatorKeys` / `handleSeparatorKey`（E47）实现
+支持 RTL 与 `aria-value*` 同步的 WAI-ARIA 窗口分隔器键盘操作。
+
 ### Positioning (`/position`)
 
 ```ts

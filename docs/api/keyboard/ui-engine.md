@@ -64,6 +64,19 @@ Grid navigation (two dimensions) is out of scope (spec §7).
 </td></tr>
 <tr><td>
 
+[createSeparatorKeys(element, options)](./ui-engine.createseparatorkeys.md)
+
+
+</td><td>
+
+Attach WAI-ARIA Window Splitter keyboard handling to a `role="separator"` element (`A.11`<!-- -->, `E47`<!-- -->).
+
+Initializes `aria-valuemin`<!-- -->, `aria-valuemax`<!-- -->, and `aria-valuenow` on `element` and listens only on `element` (`NP1`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
 [createTypeahead(options)](./ui-engine.createtypeahead.md)
 
 
@@ -81,6 +94,19 @@ Only one timer exists while a query is live (P1).
 </td></tr>
 <tr><td>
 
+[handleSeparatorKey(event, options)](./ui-engine.handleseparatorkey.md)
+
+
+</td><td>
+
+Handle a single `keydown` event for a WAI-ARIA Window Splitter (`E47`<!-- -->).
+
+Updates `aria-valuemin`<!-- -->/`aria-valuemax`<!-- -->/`aria-valuenow` when `options.element` is provided, ignores IME composition (`E31`<!-- -->), and calls `preventDefault()` only when the key is handled.
+
+
+</td></tr>
+<tr><td>
+
 [isImeComposing(event)](./ui-engine.isimecomposing.md)
 
 
@@ -89,6 +115,30 @@ Only one timer exists while a query is live (P1).
 Whether a keydown belongs to IME composition (E2).
 
 IME composition must never trigger engine shortcuts (Escape, typeahead). `isComposing` is the standard flag; Safari reports `keyCode === 229` while a composition is active.
+
+
+</td></tr>
+<tr><td>
+
+[matchShortcut(event, binding, options)](./ui-engine.matchshortcut.md)
+
+
+</td><td>
+
+Match a `KeyboardEvent` against a shortcut string or [ParsedShortcut](./ui-engine.parsedshortcut.md) (`E46`<!-- -->).
+
+Resolves `Mod` to `metaKey` on macOS or `ctrlKey` elsewhere, falls back to `event.code` for digits and punctuation on non-Latin layouts, ignores Windows/Linux `AltGr` (`ctrlKey && altKey`<!-- -->) for plain-character shortcuts, ignores `"Dead"` keys, and returns `false` during IME composition (`E31`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
+[parseShortcut(binding)](./ui-engine.parseshortcut.md)
+
+
+</td><td>
+
+Parse a shortcut string such as `"Mod-Shift-z"`<!-- -->, `"Alt+F10"`<!-- -->, or `"F8"` into a normalized [ParsedShortcut](./ui-engine.parsedshortcut.md)<!-- -->.
 
 
 </td></tr>
@@ -148,6 +198,28 @@ One input's composition state (E30, E31).
 </td><td>
 
 Options for [createCompositionGuard()](./ui-engine.createcompositionguard.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[MatchShortcutOptions](./ui-engine.matchshortcutoptions.md)
+
+
+</td><td>
+
+Options for [matchShortcut()](./ui-engine.matchshortcut.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[ParsedShortcut](./ui-engine.parsedshortcut.md)
+
+
+</td><td>
+
+Normalized representation of a keyboard shortcut binding (`D33`<!-- -->).
 
 
 </td></tr>
@@ -216,6 +288,28 @@ Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getItemAt` (`exactOp
 </td><td>
 
 Which arrow keys move focus.
+
+
+</td></tr>
+<tr><td>
+
+[SeparatorKeysOptions](./ui-engine.separatorkeysoptions.md)
+
+
+</td><td>
+
+Options for [handleSeparatorKey()](./ui-engine.handleseparatorkey.md) and [createSeparatorKeys()](./ui-engine.createseparatorkeys.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[SeparatorOrientation](./ui-engine.separatororientation.md)
+
+
+</td><td>
+
+Orientation of a WAI-ARIA Window Splitter (`role="separator"`<!-- -->).
 
 
 </td></tr>

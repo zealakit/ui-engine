@@ -56,11 +56,42 @@ export function createCompositionGuard(element: HTMLElement, options?: Compositi
 // @public
 export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandle;
 
+// Warning: (ae-forgotten-export) The symbol "Cleanup" needs to be exported by the entry point index.d.ts
+//
+// @public
+export function createSeparatorKeys(element: HTMLElement, options: SeparatorKeysOptions): Cleanup;
+
 // @public
 export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle;
 
 // @public
+export function handleSeparatorKey(event: KeyboardEvent, options: SeparatorKeysOptions & {
+    element?: HTMLElement | null;
+}): boolean;
+
+// @public
 export function isImeComposing(event: KeyboardEvent): boolean;
+
+// @public
+export function matchShortcut(event: KeyboardEvent, binding: string | ParsedShortcut, options?: MatchShortcutOptions): boolean;
+
+// @public
+export type MatchShortcutOptions = {
+    platform?: "mac" | "other";
+};
+
+// @public
+export type ParsedShortcut = {
+    readonly mod: boolean;
+    readonly ctrl: boolean;
+    readonly meta: boolean;
+    readonly alt: boolean;
+    readonly shift: boolean;
+    readonly key: string;
+};
+
+// @public
+export function parseShortcut(binding: string): ParsedShortcut;
 
 // @public
 export type RovingDirection = "ltr" | "rtl" | "auto";
@@ -103,6 +134,22 @@ export type RovingFocusOptions = RovingFocusItemOptions | RovingFocusIndexOption
 
 // @public
 export type RovingOrientation = "horizontal" | "vertical" | "both";
+
+// @public
+export type SeparatorKeysOptions = {
+    orientation: SeparatorOrientation;
+    getValue: () => number;
+    min: number | (() => number);
+    max: number | (() => number);
+    step?: number;
+    largeStep?: number;
+    direction?: RovingDirection;
+    onChange: (value: number) => void;
+    onToggle?: () => void;
+};
+
+// @public
+export type SeparatorOrientation = "horizontal" | "vertical";
 
 // @public
 export type TypeaheadHandle = {

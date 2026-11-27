@@ -290,6 +290,11 @@ is re-exported so every handler shares one definition (`isComposing || keyCode =
 on `container` (`E43`), supports async `ensureRendered` with stale-move cancellation (`E27`) and
 nearest scroll-into-view (`E44`), and ignores IME composition (`E45`).
 
+`parseShortcut` / `matchShortcut` (`E46`) provide cross-platform (`Mod`) and non-Latin layout
+(`event.code`) shortcut matching while filtering AltGr, dead keys, and IME composition.
+`createSeparatorKeys` / `handleSeparatorKey` (`E47`) implement WAI-ARIA Window Splitter keyboard
+navigation with RTL support and `aria-value*` updates.
+
 ### Positioning (`/position`)
 
 ```ts
