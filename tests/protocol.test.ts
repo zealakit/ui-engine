@@ -82,6 +82,7 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   const gesture = claimGesture({ element, kind: "drag" });
   const region = createRegion({ element, label: "shape" });
   const lock = acquireInteractionLock({ cursor: "grabbing" });
+  const releaseBg = primary.createModalBackground(element);
 
   assert.deepEqual(topShape("layers"), {
     listeners: "object",
@@ -168,6 +169,17 @@ test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
   assert.deepEqual(Object.keys(hub).sort(), ["listener", "passive", "subscriptions"]);
   assert.equal(kind(hub.subscriptions), "set");
 
+  const modalBgStates = store[stateKey("modal-background")] as WeakMap<
+    Document,
+    { entries: unknown[]; hidden: Map<unknown, unknown> }
+  >;
+  assert.equal(kind(modalBgStates), "weakmap");
+  const docBgState = modalBgStates.get(document);
+  assert.ok(docBgState, "document modal-background state");
+  assert.equal(kind(docBgState.entries), "array");
+  assert.equal(kind(docBgState.hidden), "map");
+
+  releaseBg();
   scope.deactivate();
   layer.release();
   unlock();

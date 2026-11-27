@@ -32,6 +32,8 @@ const entries = {
     'import { createFocusScope } from "./dist/index.js"; export { createFocusScope };',
   createScrollLock:
     'import { createScrollLock } from "./dist/index.js"; export { createScrollLock };',
+  createModalBackground:
+    'import { createModalBackground } from "./dist/index.js"; export { createModalBackground };',
   announce: 'import { announce } from "./dist/index.js"; export { announce };',
   pointer: 'export * from "./dist/pointer/index.js";',
   keyboard: 'export * from "./dist/keyboard/index.js";',

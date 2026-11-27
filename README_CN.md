@@ -184,6 +184,9 @@ unlock(); // idempotent; the page unlocks when the last lock is released
 scrollbar，最后一个 unlock 恢复之前精确的内联 `overflow` 和 `padding-right`（包括
 `!important`）。
 
+`createModalBackground(roots, { exempt })` 同样按文档引用计数（E48），将非豁免的 `body`
+兄弟节点设为 `inert` 与 `aria-hidden="true"`，同时保留 live region 并在清理时恢复原属性。
+
 ### Ids
 
 ```ts

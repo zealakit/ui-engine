@@ -88,6 +88,17 @@ Layers stack in call order, the last registered being the top (§4.1). The engin
 </td></tr>
 <tr><td>
 
+[createModalBackground(roots, options)](./ui-engine.createmodalbackground.md)
+
+
+</td><td>
+
+Mark everything outside `roots` (top-level `document.body` children) as `inert` and `aria-hidden="true"`<!-- -->, preserving live regions and prior attribute values. Reference-counted per document across nested modals (`D31`<!-- -->, `E48`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
 [createScrollLock()](./ui-engine.createscrolllock.md)
 
 
@@ -300,6 +311,17 @@ The handle is the only object a component keeps; releasing it more than once is 
 </td><td>
 
 Options for `createLayer`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[ModalBackgroundOptions](./ui-engine.modalbackgroundoptions.md)
+
+
+</td><td>
+
+Options for [createModalBackground()](./ui-engine.createmodalbackground.md)<!-- -->.
 
 
 </td></tr>

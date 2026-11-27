@@ -51,6 +51,7 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
     "createFocusScope",
     "createId",
     "createLayer",
+    "createModalBackground",
     "createScrollLock",
     "focusElement",
     "getFocusableElements",

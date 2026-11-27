@@ -25,6 +25,9 @@ export function createId(prefix?: string): string;
 export function createLayer(options: LayerOptions): LayerHandle;
 
 // @public
+export function createModalBackground(roots: ElementSource | readonly ElementSource[], options?: ModalBackgroundOptions): Cleanup;
+
+// @public
 export function createScrollLock(): Cleanup;
 
 // @public
@@ -90,6 +93,11 @@ export type LayerOptions = {
     modal?: boolean;
     dismiss?: LayerDismissOptions;
     onDismiss: (reason: DismissReason, event?: Event) => void;
+};
+
+// @public
+export type ModalBackgroundOptions = {
+    exempt?: readonly ElementSource[];
 };
 
 // @public

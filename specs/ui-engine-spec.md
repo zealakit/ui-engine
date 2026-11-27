@@ -365,6 +365,7 @@ Các tình huống dưới đây là nơi các gói hay xử lý lệch nhau. M�
 | E45 | `createActiveDescendant` IME composition guard | Keys during active IME composition (`isImeComposing(event)`) are ignored without changing `aria-activedescendant` |
 | E46 | Cross-layout `matchShortcut` | Matches letters case-insensitively, falls back to `event.code` for digits/punctuation on non-Latin layouts, maps `Mod` to `metaKey` on macOS or `ctrlKey` otherwise, ignores Windows/Linux `AltGr`, dead keys, and `isImeComposing(event)` |
 | E47 | `createSeparatorKeys` APG Window Splitter | Handles `ArrowUp`/`ArrowDown` (`horizontal`) or `ArrowLeft`/`ArrowRight` with RTL swap (`vertical`), `Shift+Arrow` (`largeStep`), `Home`/`End`, optional `Enter` toggle, updates `aria-valuenow`/`aria-valuemin`/`aria-valuemax`, ignores IME, and prevents default only when handled |
+| E48 | `createModalBackground` ref-counted inert manager | Marks non-exempt top-level `document.body` siblings with `inert` and `aria-hidden="true"`, exempts live regions (`[data-zealakit-announcer]`, `[aria-live]`, `role="status"\|"alert"\|"log"`), non-visual tags (`SCRIPT`, `STYLE`, `LINK`, `META`, `TEMPLATE`), and optional `exempt` elements; nested modals stack boundaries and restore prior attributes cleanly (idempotent release) |
 
 ## 9. Kiểm thử bắt buộc
 

@@ -198,6 +198,10 @@ Reference-counted across the page and across engine copies: the first lock hides
 `documentElement` and compensates the scrollbar, the last unlock restores the exact previous
 inline `overflow` and `padding-right` (including `!important`).
 
+`createModalBackground(roots, { exempt })` is likewise reference-counted per document (`E48`),
+marking non-exempt `body` siblings `inert` and `aria-hidden="true"` while preserving live regions
+and restoring prior attributes on cleanup.
+
 ### Ids
 
 ```ts

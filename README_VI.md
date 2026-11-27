@@ -195,6 +195,10 @@ unlock(); // idempotent; the page unlocks when the last lock is released
 `documentElement` và bù scrollbar, unlock cuối cùng khôi phục đúng `overflow` và `padding-right`
 inline trước đó (kể cả `!important`).
 
+`createModalBackground(roots, { exempt })` cũng đếm reference theo từng tài liệu (E48), đặt
+`inert` và `aria-hidden="true"` lên các phần tử ngang cấp trong `body` ngoài vùng ngoại lệ, giữ
+nguyên live region và khôi phục thuộc tính gốc khi dọn dẹp.
+
 ### Ids
 
 ```ts

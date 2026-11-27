@@ -150,3 +150,13 @@ The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document)
 
 `ListenerHub` = `{ subscriptions: Set<{ handler, passive }>; listener: ((event) => void) | null; passive: boolean }`.
 Listeners are attached when the first subscriber arrives and removed with the last one.
+
+## `modal-background`
+The top level is a `WeakMap<Document, ModalBackgroundState>` created lazily only when `document` exists:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `entries` | `Element[][]` | yes | Stack of active modal root sets; the top entry defines the active non-inert boundary. |
+| `hidden` | `Map<HTMLElement, SavedAttributes>` | yes | Top-level `document.body` siblings currently marked `inert` + `aria-hidden="true"` and their original `{ inert: string \| null; ariaHidden: string \| null }` values. |
+
+Releasing an entry pops it from `entries` and re-applies the previous top entry, or restores all saved attributes and deletes the document entry when `entries` becomes empty.

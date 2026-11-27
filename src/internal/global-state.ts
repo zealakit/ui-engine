@@ -25,7 +25,8 @@ export type StateName =
   | "listeners"
   | "gestures"
   | "regions"
-  | "interaction-lock";
+  | "interaction-lock"
+  | "modal-background";
 
 /** Shape protocol version. Bump only with an engine major release. */
 export const PROTOCOL = 1;

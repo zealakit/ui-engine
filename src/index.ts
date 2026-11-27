@@ -1,6 +1,8 @@
 export { announce, clearAnnouncements } from "./announcer/index.js";
 export { createId } from "./id/index.js";
 export { createLayer, getTopLayer, subscribeLayers } from "./internal/layer/index.js";
+export { createModalBackground } from "./internal/modal-background.js";
+export type { ModalBackgroundOptions } from "./internal/modal-background.js";
 export { createScrollLock } from "./scroll-lock/index.js";
 export {
   createFocusScope,
