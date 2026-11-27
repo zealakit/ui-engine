@@ -158,3 +158,32 @@ test("[NFR-5] importing /drag with no DOM is inert", () => {
   assert.ok(result.exports.includes("createDragSession"));
   assert.ok(result.exports.includes("getDropZone"));
 });
+
+test("[NFR-5] importing /clipboard with no DOM is inert and helpers run in Node", () => {
+  const script = `
+    const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
+    const clipboard = await import("./dist/clipboard/index.js");
+    const addedSymbols = Object.getOwnPropertySymbols(globalThis)
+      .filter((key) => !beforeSymbols.includes(key))
+      .map(String);
+    console.log(JSON.stringify({
+      documentType: typeof document,
+      addedSymbols,
+      exports: Object.keys(clipboard).sort(),
+      safeHttps: clipboard.isSafeUrlScheme("https://example.com"),
+      safeJs: clipboard.isSafeUrlScheme("javascript:alert(1)"),
+    }));
+  `;
+  const result = runWithoutDom<{
+    documentType: string;
+    addedSymbols: string[];
+    exports: string[];
+    safeHttps: boolean;
+    safeJs: boolean;
+  }>(script);
+  assert.equal(result.documentType, "undefined");
+  assert.deepEqual(result.addedSymbols, []);
+  assert.deepEqual(result.exports, ["isSafeUrlScheme", "parseUriList", "readDataTransfer"]);
+  assert.equal(result.safeHttps, true);
+  assert.equal(result.safeJs, false);
+});

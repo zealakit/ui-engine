@@ -14,6 +14,7 @@ const entries = [
   { name: "ui-engine-presence", dts: "dist/presence/index.d.ts", dir: "api/presence" },
   { name: "ui-engine-floating", dts: "dist/floating/index.d.ts", dir: "api/floating" },
   { name: "ui-engine-drag", dts: "dist/drag/index.d.ts", dir: "api/drag" },
+  { name: "ui-engine-clipboard", dts: "dist/clipboard/index.d.ts", dir: "api/clipboard" },
   // D36: internal API report only; never generated into docs/api.
   {
     name: "ui-engine-internal",

@@ -156,3 +156,18 @@ test("[NP8] importing /drag pulls in no focus, announcer or position code", asyn
   assertAbsent(code, ANNOUNCER_MARKERS, "drag");
   assert.equal(code.includes("computePosition"), false);
 });
+
+test("[NP8] importing /clipboard pulls in no layer, focus, drag, or position code", async () => {
+  const code = await bundleEntry(
+    'import { readDataTransfer, isSafeUrlScheme } from "./clipboard/index.js"; export { readDataTransfer, isSafeUrlScheme };',
+  );
+
+  assert.ok(code.includes("readDataTransfer"));
+  assert.ok(code.includes("isSafeUrlScheme"));
+  assertAbsent(code, LAYER_MARKERS, "clipboard");
+  assertAbsent(code, FOCUS_MARKERS, "clipboard");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "clipboard");
+  assertAbsent(code, ANNOUNCER_MARKERS, "clipboard");
+  assert.equal(code.includes("computePosition"), false);
+  assert.equal(code.includes("createDragSession"), false);
+});

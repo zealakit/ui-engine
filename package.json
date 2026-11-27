@@ -63,6 +63,10 @@
       "types": "./dist/drag/index.d.ts",
       "import": "./dist/drag/index.js"
     },
+    "./clipboard": {
+      "types": "./dist/clipboard/index.d.ts",
+      "import": "./dist/clipboard/index.js"
+    },
     "./internal": {
       "types": "./dist/internal-api/index.d.ts",
       "import": "./dist/internal-api/index.js"

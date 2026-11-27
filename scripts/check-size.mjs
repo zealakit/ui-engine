@@ -40,6 +40,7 @@ const entries = {
   position: 'export * from "./dist/position/index.js";',
   floating: 'export * from "./dist/floating/index.js";',
   drag: 'export * from "./dist/drag/index.js";',
+  clipboard: 'export * from "./dist/clipboard/index.js";',
   internal: 'export * from "./dist/internal-api/index.js";',
   root: 'export * from "./dist/index.js";',
 };

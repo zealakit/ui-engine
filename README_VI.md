@@ -365,6 +365,19 @@ const session = createDragSession(handle, {
 
 `createDragSession` giành quyền gesture toàn trang tại ngưỡng trước khi pointer capture (E23), tôn trọng owner `data-zealakit-gesture-handle` của component khác (E25), hủy khi có `dragstart` gốc (E26) hoặc `Escape` qua temporary layer, giữ interaction lock, gộp các lần di chuyển và `createAutoScroll` tùy chọn vào một vòng `requestAnimationFrame` (NP9), đồng thời chặn `click` sau khi thả. Cũng export `clampPoint`, `snapToStep`, `snapToGrid` và `getDropZone`.
 
+### Clipboard (`/clipboard`)
+
+```ts
+import { isSafeUrlScheme, readDataTransfer } from "@zealakit/ui-engine/clipboard";
+
+const payload = readDataTransfer(event.clipboardData);
+const safe = isSafeUrlScheme(payload.uriList[0] ?? "");
+```
+
+`readDataTransfer` trích xuất `files`, `text`, `html`, `uriList` (`parseUriList`) và MIME tùy chỉnh
+dạng thô mà không bao giờ parse HTML vào DOM (E49, NS8), còn `isSafeUrlScheme` chặn các URL
+`javascript:`, `vbscript:` và `data:` không phải ảnh (E50, NS9).
+
 ## Server rendering
 
 Import package không có side effect: không có `window`, `document`, listener hay timer nào bị chạm

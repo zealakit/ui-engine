@@ -372,6 +372,19 @@ const session = createDragSession(handle, {
 `createAutoScroll` updates into one `requestAnimationFrame` loop (NP9), and suppresses the trailing
 `click`. Also exports `clampPoint`, `snapToStep`, `snapToGrid`, and `getDropZone`.
 
+### Clipboard (`/clipboard`)
+
+```ts
+import { isSafeUrlScheme, readDataTransfer } from "@zealakit/ui-engine/clipboard";
+
+const payload = readDataTransfer(event.clipboardData);
+const safe = isSafeUrlScheme(payload.uriList[0] ?? "");
+```
+
+`readDataTransfer` extracts raw `files`, `text`, `html`, `uriList` (`parseUriList`), and custom
+MIME values without ever parsing HTML into the DOM (`E49`, `NS8`), while `isSafeUrlScheme` blocks
+obfuscated `javascript:`, `vbscript:`, and non-image `data:` URLs (`E50`, `NS9`).
+
 ## Server rendering
 
 Importing the package has no side effects: no `window`, `document`, listeners, or timers are

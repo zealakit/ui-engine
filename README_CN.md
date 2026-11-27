@@ -349,6 +349,19 @@ const session = createDragSession(handle, {
 interaction lock，将移动与可选 `createAutoScroll` 合并进同一个 `requestAnimationFrame` 循环（NP9），并抑制
 拖拽结束后的 `click`。同时导出 `clampPoint`、`snapToStep`、`snapToGrid` 和 `getDropZone`。
 
+### Clipboard (`/clipboard`)
+
+```ts
+import { isSafeUrlScheme, readDataTransfer } from "@zealakit/ui-engine/clipboard";
+
+const payload = readDataTransfer(event.clipboardData);
+const safe = isSafeUrlScheme(payload.uriList[0] ?? "");
+```
+
+`readDataTransfer` 仅提取原始 `files`、`text`、`html`、`uriList`（`parseUriList`）与自定义
+MIME 值，绝不在 DOM 中解析 HTML（E49、NS8）；`isSafeUrlScheme` 拦截混淆的 `javascript:`、
+`vbscript:` 与非图片 `data:` URL（E50、NS9）。
+
 ## Server rendering
 
 导入 package 没有副作用：在调用 API 之前，不会触碰 `window`、`document`、listener 或 timer。页面
