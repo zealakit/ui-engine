@@ -3,7 +3,7 @@
   "entry": ["scripts/*.mjs", "e2e/fixtures/**/*.js"],
   "project": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.ts", "e2e/**/*.ts", "e2e/**/*.js"],
   "ignoreExportsUsedInFile": true,
-  "ignore": ["dist/**", "docs/**", "etc/**", "temp/**", "coverage/**"],
+  "ignore": ["dist/**", "docs/**", "etc/**", "temp/**", "coverage/**", "monitor/**"],
   "ignoreDependencies": [
     "@microsoft/api-extractor",
     "@microsoft/api-documenter",

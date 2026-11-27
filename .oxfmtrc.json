@@ -20,6 +20,8 @@
     "**/*.yaml",
     "**/*.yml",
     ".changeset/**",
-    "plans/**"
+    "plans/**",
+    "monitor/reports/**",
+    "**/*.html"
   ]
 }

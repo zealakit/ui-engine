@@ -178,6 +178,7 @@
     "**/coverage/**",
     "**/*.tsbuildinfo",
     "plans/**",
-    "specs/**"
+    "specs/**",
+    "monitor/reports/**"
   ]
 }

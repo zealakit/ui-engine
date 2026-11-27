@@ -33,3 +33,7 @@ e2e/fixtures/copies/
 
 # API Extractor scratch
 temp/
+
+# Dependency monitor
+monitor/reports/*
+!monitor/reports/.gitkeep
