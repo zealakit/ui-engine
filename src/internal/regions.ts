@@ -13,8 +13,6 @@ declare const process: { env: Record<string, string | undefined> } | undefined;
 
 /**
  * Options for {@link createRegion}.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export type RegionOptions = {
   /** The region's root element (or a getter for it). */
@@ -30,8 +28,6 @@ export type RegionOptions = {
 
 /**
  * A registered focus region.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export type RegionHandle = {
   /** Page-unique id, `zealakit-region-<n>`. */
@@ -370,8 +366,6 @@ function legacyOwningRecord(state: RegionsState, target: Node): RegionRecord | n
  *
  * @param options The element, optional parent id and label.
  * @returns The region handle.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function createRegion(options: RegionOptions): RegionHandle {
   const state = getRegionsState();
@@ -431,8 +425,6 @@ export function createRegion(options: RegionOptions): RegionHandle {
  *
  * @param target A node inside a region.
  * @returns The region id, or `null` when the node is outside every region.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function getOwningRegion(target: Node | null): string | null {
   if (target === null) {

@@ -34,6 +34,7 @@ const entries = {
     'import { createScrollLock } from "./dist/index.js"; export { createScrollLock };',
   createModalBackground:
     'import { createModalBackground } from "./dist/index.js"; export { createModalBackground };',
+  createRegion: 'import { createRegion } from "./dist/index.js"; export { createRegion };',
   announce: 'import { announce } from "./dist/index.js"; export { announce };',
   pointer: 'export * from "./dist/pointer/index.js";',
   keyboard: 'export * from "./dist/keyboard/index.js";',

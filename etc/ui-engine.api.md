@@ -28,6 +28,9 @@ export function createLayer(options: LayerOptions): LayerHandle;
 export function createModalBackground(roots: ElementSource | readonly ElementSource[], options?: ModalBackgroundOptions): Cleanup;
 
 // @public
+export function createRegion(options: RegionOptions): RegionHandle;
+
+// @public
 export function createScrollLock(): Cleanup;
 
 // @public
@@ -62,6 +65,9 @@ export function getFocusableElements(container: Element): HTMLElement[];
 
 // @public
 export function getModality(): Modality;
+
+// @public
+export function getOwningRegion(target: Node | null): string | null;
 
 // @public
 export function getTopLayer(): LayerHandle | null;
@@ -108,6 +114,20 @@ export type OutsidePressPredicate = (event: PointerEvent) => boolean;
 
 // @public
 export type Politeness = "polite" | "assertive";
+
+// @public
+export type RegionHandle = {
+    readonly id: string;
+    update(): void;
+    release(): void;
+};
+
+// @public
+export type RegionOptions = {
+    element: HTMLElement | (() => HTMLElement | null) | null;
+    parent?: string | null;
+    label?: string | null;
+};
 
 // @public
 export function subscribeLayers(listener: (layers: readonly LayerHandle[]) => void): Cleanup;

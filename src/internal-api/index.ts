@@ -8,7 +8,9 @@
  */
 export { cancelActiveGesture, claimGesture, getActiveGesture } from "../internal/gestures.js";
 export type { GestureClaim, GestureInfo, GestureOptions } from "../internal/gestures.js";
+/** @deprecated Use the root `@zealakit/ui-engine` export instead. Removed in 1.0.0. */
 export { createRegion, getOwningRegion } from "../internal/regions.js";
+/** @deprecated Use the root `@zealakit/ui-engine` export instead. Removed in 1.0.0. */
 export type { RegionHandle, RegionOptions } from "../internal/regions.js";
 export {
   acquireInteractionLock,

@@ -187,6 +187,9 @@ Return focus is skipped when the user already moved outside the scope (§5 rule 
 reports the last input kind (`"keyboard"`, `"pointer"`, `"virtual"`) for focus-ring styling;
 `subscribeModality` observes changes.
 
+`createRegion({ element, parent, label })` and `getOwningRegion(target)` register F6 landmark
+regions from the root entry (`D30`; the `/internal` aliases remain deprecated during `1.0.0-beta.1`).
+
 ### Scroll lock
 
 ```ts

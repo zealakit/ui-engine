@@ -99,6 +99,19 @@ Mark everything outside `roots` (top-level `document.body` children) as `inert` 
 </td></tr>
 <tr><td>
 
+[createRegion(options)](./ui-engine.createregion.md)
+
+
+</td><td>
+
+Register a focus region (§14.1).
+
+Regions form a flat document-order cycle for F6 within their own document; a region inside another one is part of the same cycle. The first region attaches the shared `keydown` and `focusin` subscriptions on the document of the realm that created it, and the last release detaches them (§14.7, P1/P2). A same-origin iframe therefore cycles its own regions through its own engine copy; the parent page never sees its keys (§14.8, E20).
+
+
+</td></tr>
+<tr><td>
+
 [createScrollLock()](./ui-engine.createscrolllock.md)
 
 
@@ -146,6 +159,17 @@ A candidate must match the focusable selector, have `tabIndex >= 0`<!-- -->, be 
 The input modality most recently used by the user (§5 rule 5).
 
 Before any input this is `"keyboard"` (D7), so focus rings show until the user proves otherwise.
+
+
+</td></tr>
+<tr><td>
+
+[getOwningRegion(target)](./ui-engine.getowningregion.md)
+
+
+</td><td>
+
+The innermost region that owns `target` (§14.2).
 
 
 </td></tr>
@@ -361,6 +385,28 @@ Returning `false` means the layer claims the press: the outside-press walk stops
 How urgent an announcement is.
 
 - `polite`<!-- -->: read when the screen reader is idle; use for status updates. - `assertive`<!-- -->: interrupts speech; reserve it for errors and time-sensitive information.
+
+
+</td></tr>
+<tr><td>
+
+[RegionHandle](./ui-engine.regionhandle.md)
+
+
+</td><td>
+
+A registered focus region.
+
+
+</td></tr>
+<tr><td>
+
+[RegionOptions](./ui-engine.regionoptions.md)
+
+
+</td><td>
+
+Options for [createRegion()](./ui-engine.createregion.md)<!-- -->.
 
 
 </td></tr>

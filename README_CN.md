@@ -173,6 +173,9 @@ unlock();
 当用户已经移到 scope 外时，跳过 focus 归还（§5 rule 3）。`getModality()` 报告最近一次输入类型
 （`"keyboard"`、`"pointer"`、`"virtual"`）用于 focus-ring 样式；`subscribeModality` 观察变化。
 
+`createRegion({ element, parent, label })` 与 `getOwningRegion(target)` 从根入口导出 F6 区域
+注册（`D30`；`/internal` 中的别名在 `1.0.0-beta.1` 期间保留为 deprecated）。
+
 ### Scroll lock
 
 ```ts
