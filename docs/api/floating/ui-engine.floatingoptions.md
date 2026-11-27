@@ -19,6 +19,7 @@ export type FloatingOptions = {
     strategy?: Strategy;
     portal?: Element | null | "auto";
     inside?: ElementSource[];
+    parent?: FloatingHandle | LayerHandle | null;
     trapFocus?: boolean;
     restoreFocus?: boolean | ElementSource;
     dismiss?: {
@@ -28,5 +29,5 @@ export type FloatingOptions = {
     onOpenChange?: (open: boolean, reason?: FloatingCloseReason) => void;
 };
 ```
-**References:** [FloatingCloseReason](./ui-engine.floatingclosereason.md)
+**References:** [FloatingHandle](./ui-engine.floatinghandle.md)<!-- -->, [FloatingCloseReason](./ui-engine.floatingclosereason.md)
 

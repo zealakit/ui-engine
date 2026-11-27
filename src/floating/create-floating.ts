@@ -15,6 +15,18 @@ import type {
 
 const DEFAULT_OFFSET = 4;
 
+const floatingLayers = new WeakMap<FloatingHandle, () => LayerHandle | null>();
+
+function resolveParentLayer(
+  parent: FloatingHandle | LayerHandle | null | undefined,
+): LayerHandle | null {
+  if (!parent) return null;
+  const fromFloating = floatingLayers.get(parent as FloatingHandle);
+  if (fromFloating) return fromFloating();
+  if ("id" in parent && "release" in parent) return parent;
+  return null;
+}
+
 /**
  * Create a floating panel: positioned beside an anchor, moved into the right portal target,
  * dismissed by Escape and outside press through one non-modal layer, and closed after its exit
@@ -177,6 +189,7 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
       const dismiss = options.dismiss ?? {};
       session.layer = createLayer({
         element: panel,
+        parent: resolveParentLayer(options.parent),
         inside: insideList(),
         modal: false,
         dismiss: {
@@ -205,7 +218,10 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
     setOptions(patch: Partial<FloatingOptions>): void {
       options = { ...options, ...patch };
       if (!open) return;
-      session.layer?.update({ inside: insideList() });
+      session.layer?.update({
+        inside: insideList(),
+        ...(patch.parent !== undefined ? { parent: resolveParentLayer(options.parent) } : {}),
+      });
       reposition();
     },
     destroy(): void {
@@ -219,6 +235,7 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
     },
   };
 
+  floatingLayers.set(handle, () => session.layer);
   return handle;
 }
 

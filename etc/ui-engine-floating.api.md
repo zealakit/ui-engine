@@ -30,6 +30,7 @@ export type FloatingOptions = {
     strategy?: Strategy;
     portal?: Element | null | "auto";
     inside?: ElementSource[];
+    parent?: FloatingHandle | LayerHandle | null;
     trapFocus?: boolean;
     restoreFocus?: boolean | ElementSource;
     dismiss?: {
@@ -51,6 +52,7 @@ export function resolvePortalTarget(anchor: PositionReference): HTMLElement | nu
 // dist/floating/types.d.ts:17:5 - (ae-forgotten-export) The symbol "FlipOptions" needs to be exported by the entry point index.d.ts
 // dist/floating/types.d.ts:19:5 - (ae-forgotten-export) The symbol "ShiftOptions" needs to be exported by the entry point index.d.ts
 // dist/floating/types.d.ts:21:5 - (ae-forgotten-export) The symbol "Strategy" needs to be exported by the entry point index.d.ts
+// dist/floating/types.d.ts:35:5 - (ae-forgotten-export) The symbol "LayerHandle" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

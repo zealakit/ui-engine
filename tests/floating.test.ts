@@ -366,3 +366,99 @@ test("[F11] open() uses the same target that resolvePortalTarget reports", () =>
   handle.destroy();
   layer.release();
 });
+
+test("[F7] closing a parent FloatingHandle dismisses its child with reason 'parent-dismissed'", async () => {
+  const parentAnchor = el("button");
+  const parentPanel = el();
+  const childAnchor = el("button", parentPanel);
+  const childPanel = el();
+  const childReasons: string[] = [];
+
+  const parent = createFloating({ anchor: parentAnchor, floating: parentPanel });
+  const child = createFloating({
+    anchor: childAnchor,
+    floating: childPanel,
+    parent,
+    onOpenChange: (open, reason) => {
+      if (!open && reason) childReasons.push(reason);
+    },
+  });
+
+  parent.open();
+  child.open();
+  assert.equal(parent.isOpen, true);
+  assert.equal(child.isOpen, true);
+
+  await parent.close();
+  assert.equal(child.isOpen, false);
+  assert.deepEqual(childReasons, ["parent-dismissed"]);
+
+  child.destroy();
+  parent.destroy();
+});
+
+test("[F7] clicking inside a portaled child FloatingHandle does not dismiss the parent", () => {
+  const parentAnchor = el("button");
+  const parentPanel = el();
+  const childAnchor = el("button", parentPanel);
+  const childPanel = el();
+  const childButton = el("button", childPanel);
+
+  const parent = createFloating({ anchor: parentAnchor, floating: parentPanel });
+  const child = createFloating({ anchor: childAnchor, floating: childPanel, parent });
+
+  parent.open();
+  child.open();
+  pointer(childButton);
+
+  assert.equal(parent.isOpen, true);
+  assert.equal(child.isOpen, true);
+
+  child.destroy();
+  parent.destroy();
+});
+
+test("[F7] Escape closes only the topmost child FloatingHandle while keeping parent open", () => {
+  const parentAnchor = el("button");
+  const parentPanel = el();
+  const childAnchor = el("button", parentPanel);
+  const childPanel = el();
+
+  const parent = createFloating({ anchor: parentAnchor, floating: parentPanel });
+  const child = createFloating({ anchor: childAnchor, floating: childPanel, parent });
+
+  parent.open();
+  child.open();
+  press(childPanel, "Escape");
+
+  assert.equal(child.isOpen, false);
+  assert.equal(parent.isOpen, true);
+
+  child.destroy();
+  parent.destroy();
+});
+
+test("[F7] accepts a raw LayerHandle as parent and cascades on release", () => {
+  const dialog = el();
+  const anchor = el("button", dialog);
+  const panel = el();
+  const reasons: string[] = [];
+
+  const dialogLayer = createLayer({ element: dialog, modal: true, onDismiss: () => {} });
+  const floating = createFloating({
+    anchor,
+    floating: panel,
+    parent: dialogLayer,
+    onOpenChange: (open, reason) => {
+      if (!open && reason) reasons.push(reason);
+    },
+  });
+
+  floating.open();
+  assert.equal(floating.isOpen, true);
+  dialogLayer.release();
+  assert.equal(floating.isOpen, false);
+  assert.deepEqual(reasons, ["parent-dismissed"]);
+
+  floating.destroy();
+});

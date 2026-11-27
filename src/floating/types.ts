@@ -39,6 +39,12 @@ export type FloatingOptions = {
   portal?: Element | null | "auto";
   /** Extra elements that count as inside (for example the field). */
   inside?: ElementSource[];
+  /**
+   * Optional parent floating panel or layer. Closing or releasing the parent
+   * dismisses this panel with `"parent-dismissed"`, and presses inside this
+   * panel count as inside the parent (`F7`, `E12`).
+   */
+  parent?: FloatingHandle | LayerHandle | null;
   /** Contain Tab inside the panel while open. Defaults to `false`. */
   trapFocus?: boolean;
   /** Focus this element on close. `true` returns focus to the element focused before open. */

@@ -582,7 +582,7 @@ subpath imports only its own files, `types/` and `internal/`).
 | F4 | An outside press closes this panel with `outside-press`. A press inside the anchor, the panel or `inside` does not |
 | F5 | `close()` waits for the exit animation, then moves the panel back to its place. It resolves after the restore. A second `close()` while closing returns the same pending exit, also when called from inside `onOpenChange(false)`; the wait for the animation starts after that callback returns |
 | F6 | `open()` during an exit cancels the pending restore; the panel stays in the portal |
-| F7 | *Not implemented.* `parent-dismissed` is in the reason union but no option sets a parent yet |
+| F7 | `parent` links a child floating panel to a parent `FloatingHandle` or `LayerHandle`. Closing or releasing the parent closes open children with `"parent-dismissed"`, and presses inside a child count as inside the parent (E12) |
 | F8 | `restoreFocus` returns focus after a close by Escape or outside press, or when focus was inside the panel |
 | F9 | `destroy()` while open releases everything, restores the panel and does not call `onOpenChange` |
 | F10 | `onOpenChange` is called once per change of open state; a closed panel reports its reason once |
