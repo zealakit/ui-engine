@@ -19,6 +19,19 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[createActiveDescendant(options)](./ui-engine.createactivedescendant.md)
+
+
+</td><td>
+
+Create an `aria-activedescendant` navigation controller (`X25`<!-- -->).
+
+DOM focus remains on `container` while `aria-activedescendant` tracks the active logical index (`E43`<!-- -->), scrolling mounted items into view without stealing focus (`E44`<!-- -->) and ignoring IME composition keys (`E45`<!-- -->, `E31`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
 [createCompositionGuard(element, options)](./ui-engine.createcompositionguard.md)
 
 
@@ -95,6 +108,28 @@ Description
 
 </th></tr></thead>
 <tbody><tr><td>
+
+[ActiveDescendantHandle](./ui-engine.activedescendanthandle.md)
+
+
+</td><td>
+
+Controller for `aria-activedescendant` keyboard navigation (`X25`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
+[ActiveDescendantOptions](./ui-engine.activedescendantoptions.md)
+
+
+</td><td>
+
+Options for [createActiveDescendant()](./ui-engine.createactivedescendant.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
 
 [CompositionGuard](./ui-engine.compositionguard.md)
 

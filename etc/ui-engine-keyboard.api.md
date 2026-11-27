@@ -5,6 +5,34 @@
 ```ts
 
 // @public
+export type ActiveDescendantHandle = {
+    setActive(index: number): void;
+    getActiveIndex(): number;
+    getActiveId(): string | null;
+    handleKeyDown(event: KeyboardEvent): boolean;
+    clear(): void;
+    refresh(): void;
+    destroy(): void;
+};
+
+// @public
+export type ActiveDescendantOptions = {
+    container: ElementSource;
+    count: () => number;
+    getIdAt: (index: number) => string | null;
+    getItemAt?: (index: number) => HTMLElement | null;
+    isDisabledAt?: (index: number) => boolean;
+    ensureRendered?: (index: number) => void | Promise<void>;
+    orientation?: RovingOrientation;
+    direction?: RovingDirection;
+    wrap?: boolean;
+    homeEnd?: boolean;
+    initialIndex?: number;
+    scrollIntoView?: boolean;
+    onActiveChange?: (index: number, id: string | null) => void;
+};
+
+// @public
 export type CompositionGuard = {
     readonly composing: boolean;
     readonly data: string;
@@ -18,6 +46,9 @@ export type CompositionGuardOptions = {
     onUpdate?: (text: string) => void;
     onEnd?: (text: string) => void;
 };
+
+// @public
+export function createActiveDescendant(options: ActiveDescendantOptions): ActiveDescendantHandle;
 
 // @public
 export function createCompositionGuard(element: HTMLElement, options?: CompositionGuardOptions): CompositionGuard;
@@ -108,6 +139,10 @@ export type TypeaheadItemOptions = {
 
 // @public
 export type TypeaheadOptions = TypeaheadItemOptions | TypeaheadIndexOptions;
+
+// Warnings were encountered during analysis:
+//
+// dist/keyboard/active-descendant.d.ts:8:5 - (ae-forgotten-export) The symbol "ElementSource" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

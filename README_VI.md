@@ -283,6 +283,10 @@ input: `composing`, `data` đang gõ, và `justEnded(event)` — đúng cho ph�
 `compositionend`, nên Enter chốt của Safari không bị coi là lệnh. `isImeComposing` được re-export
 để mọi handler dùng chung một định nghĩa (`isComposing || keyCode === 229`).
 
+`createActiveDescendant(options)` điều khiển `aria-activedescendant` mà vẫn giữ DOM focus trên
+`container` (E43), hỗ trợ `ensureRendered` bất đồng bộ kèm hủy thao tác cũ (E27), cuộn
+`scrollIntoView` gần nhất (E44) và bỏ qua phím IME (E45).
+
 ### Positioning (`/position`)
 
 ```ts

@@ -268,6 +268,10 @@ menu.addEventListener("keydown", (event) => {
 true，因此 Safari 用于确认的 Enter 不会被当成命令。`isImeComposing` 一并导出，让所有 handler 共用
 一个定义（`isComposing || keyCode === 229`）。
 
+`createActiveDescendant(options)` 在保持 DOM focus 留在 `container` 的同时更新
+`aria-activedescendant`（E43），支持带过期取消的异步 `ensureRendered`（E27）与最近滚动
+（E44），并忽略 IME 组合键（E45）。
+
 ### Positioning (`/position`)
 
 ```ts

@@ -286,6 +286,10 @@ key press. The two modes are a discriminated union, so mixing `items` with `coun
 after `compositionend` so Safari's committing Enter is not treated as a command. `isImeComposing`
 is re-exported so every handler shares one definition (`isComposing || keyCode === 229`).
 
+`createActiveDescendant(options)` drives `aria-activedescendant` navigation while keeping DOM focus
+on `container` (`E43`), supports async `ensureRendered` with stale-move cancellation (`E27`) and
+nearest scroll-into-view (`E44`), and ignores IME composition (`E45`).
+
 ### Positioning (`/position`)
 
 ```ts
