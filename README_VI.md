@@ -185,7 +185,7 @@ báo loại input gần nhất (`"keyboard"`, `"pointer"`, `"virtual"`) để st
 `subscribeModality` theo dõi thay đổi.
 
 `createRegion({ element, parent, label })` và `getOwningRegion(target)` đăng ký vùng F6 từ root
-entry (`D30`; các alias ở `/internal` được giữ lại ở trạng thái deprecated trong `1.0.0-beta.1`).
+entry (`D30`).
 
 ### Scroll lock
 

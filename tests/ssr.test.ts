@@ -94,9 +94,7 @@ test("[NFR-5] importing /internal without a DOM is inert until a claim is made",
     "acquireInteractionLock",
     "cancelActiveGesture",
     "claimGesture",
-    "createRegion",
     "getActiveGesture",
-    "getOwningRegion",
     "releaseInteractionLocksFor",
   ]);
 });

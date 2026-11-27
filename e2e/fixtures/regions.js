@@ -1,5 +1,5 @@
 import { createFocusScope, createLayer } from "/dist/index.js";
-import { createRegion } from "/dist/internal-api/index.js";
+import { createRegion } from "/dist/index.js";
 
 const dialog = document.getElementById("dialog");
 const openButton = document.getElementById("open");

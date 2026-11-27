@@ -19,9 +19,6 @@ export function cancelActiveGesture(reason: string): boolean;
 // @internal
 export function claimGesture(options: GestureOptions): GestureClaim | null;
 
-// @public
-export function createRegion(options: RegionOptions): RegionHandle;
-
 // Warning: (ae-internal-missing-underscore) The name "GestureClaim" should be prefixed with an underscore because the declaration is marked as @internal
 //
 // @internal
@@ -56,9 +53,6 @@ export type GestureOptions = {
 // @internal
 export function getActiveGesture(): GestureInfo | null;
 
-// @public
-export function getOwningRegion(target: Node | null): string | null;
-
 // Warning: (ae-internal-missing-underscore) The name "InteractionLock" should be prefixed with an underscore because the declaration is marked as @internal
 //
 // @internal
@@ -78,20 +72,6 @@ export type InteractionLockOptions = {
     cursor?: string | null;
     userSelect?: string | null;
     gestureId?: string | null;
-};
-
-// @public
-export type RegionHandle = {
-    readonly id: string;
-    update(): void;
-    release(): void;
-};
-
-// @public
-export type RegionOptions = {
-    element: HTMLElement | (() => HTMLElement | null) | null;
-    parent?: string | null;
-    label?: string | null;
 };
 
 // Warning: (ae-internal-missing-underscore) The name "releaseInteractionLocksFor" should be prefixed with an underscore because the declaration is marked as @internal

@@ -188,7 +188,7 @@ reports the last input kind (`"keyboard"`, `"pointer"`, `"virtual"`) for focus-r
 `subscribeModality` observes changes.
 
 `createRegion({ element, parent, label })` and `getOwningRegion(target)` register F6 landmark
-regions from the root entry (`D30`; the `/internal` aliases remain deprecated during `1.0.0-beta.1`).
+regions from the root entry (`D30`).
 
 ### Scroll lock
 
