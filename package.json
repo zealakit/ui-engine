@@ -99,6 +99,11 @@
     "test:coverage": "pnpm build && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=89 --test-coverage-include=\"dist/**\" --test-coverage-exclude=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=75 --test-coverage-include=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts",
     "check:api-changeset": "node scripts/check-api-changeset.mjs",
     "readme:check": "node scripts/check-readmes.mjs",
+    "npm:publish:check": "node --strip-types scripts/npm-publish.ts check",
+    "npm:publish": "node --strip-types scripts/npm-publish.ts publish",
+    "release:check": "pnpm npm:publish:check",
+    "release": "node --strip-types scripts/npm-publish.ts publish",
+    "release:beta": "node --strip-types scripts/npm-publish.ts publish --tag beta",
     "monitor": "node --strip-types monitor/server.ts"
   },
   "devDependencies": {
