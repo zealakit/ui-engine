@@ -11,7 +11,7 @@ Tài liệu này hướng dẫn cách cài đặt, kết hợp và phát hành �
 Cài đặt `@zealakit/ui-engine` một lần duy nhất cùng các gói Zealakit UI mà ứng dụng sử dụng:
 
 ```bash
-pnpm add @zealakit/ui-engine@beta
+pnpm add @zealakit/ui-engine
 ```
 
 ### Trong thư viện component

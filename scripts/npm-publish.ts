@@ -82,25 +82,6 @@ function parseArgs(argv: string[]): { mode: "check" | "publish"; tag: string | u
   return { mode, tag };
 }
 
-function resolvePrereleaseTag(
-  version: string,
-  requestedTag: string | undefined,
-): string | undefined {
-  const dashIndex = version.indexOf("-");
-  const isPrerelease = dashIndex !== -1;
-  if (!isPrerelease) {
-    return requestedTag;
-  }
-  if (requestedTag) {
-    return requestedTag;
-  }
-  const preId = version.slice(dashIndex + 1).split(".")[0];
-  if (!preId) {
-    fail(`prerelease version ${version} requires an explicit --tag <tag>.`);
-  }
-  return preId;
-}
-
 function validateManifest(): PackageJson {
   const pkgPath = path.join(PROJECT_ROOT, "package.json");
   const manifest = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as PackageJson;
@@ -121,10 +102,9 @@ function validateManifest(): PackageJson {
   return manifest;
 }
 
-const { mode, tag: requestedTag } = parseArgs(process.argv.slice(2));
+const { mode, tag } = parseArgs(process.argv.slice(2));
 const manifest = validateManifest();
 const version = manifest.version as string;
-const tag = resolvePrereleaseTag(version, requestedTag);
 
 console.log(`Running pre-publish checks for ${manifest.name}@${version}...`);
 run("pnpm", ["check"]);

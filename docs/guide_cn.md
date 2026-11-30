@@ -11,7 +11,7 @@
 在应用中将 `@zealakit/ui-engine` 与所使用的 Zealakit UI 包一起安装一次即可：
 
 ```bash
-pnpm add @zealakit/ui-engine@beta
+pnpm add @zealakit/ui-engine
 ```
 
 ### 在组件库中

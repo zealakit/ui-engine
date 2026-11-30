@@ -33,7 +33,7 @@ engine release, never a patch, and a package that imports it declares the peer a
 In an app, install the engine once next to the Zealakit packages it powers:
 
 ```bash
-npm install @zealakit/ui-engine@beta @zealakit/overlay-react
+npm install @zealakit/ui-engine @zealakit/overlay-react
 ```
 
 In a package that consumes the engine, declare it as a peer **and** a dev dependency, and never as

@@ -21,8 +21,8 @@ Framework-agnostic, zero-dependency interaction kernel shared across Zealakit UI
 Install once per app alongside Zealakit component packages:
 
 ```bash
-pnpm add @zealakit/ui-engine@beta
-# or: npm install @zealakit/ui-engine@beta
+pnpm add @zealakit/ui-engine
+# or: npm install @zealakit/ui-engine
 ```
 
 ### Library / Adapter Package

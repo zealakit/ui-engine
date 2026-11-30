@@ -30,7 +30,7 @@ export 都带有 TSDoc，并在
 在应用中，将 engine 安装一次，放在它支持的 Zealakit 包旁边：
 
 ```bash
-npm install @zealakit/ui-engine@beta @zealakit/overlay-react
+npm install @zealakit/ui-engine @zealakit/overlay-react
 ```
 
 在消费 engine 的包中，将其声明为 peer **和** dev dependency，绝不要声明为普通 dependency：

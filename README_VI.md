@@ -31,7 +31,7 @@ Zealakit: không có cam kết SemVer và không được tài liệu hóa ở �
 Trong ứng dụng, cài engine một lần cạnh các gói Zealakit mà nó hỗ trợ:
 
 ```bash
-npm install @zealakit/ui-engine@beta @zealakit/overlay-react
+npm install @zealakit/ui-engine @zealakit/overlay-react
 ```
 
 Trong một gói dùng engine, khai báo nó là peer **và** dev dependency, không bao giờ là dependency

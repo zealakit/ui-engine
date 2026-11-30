@@ -11,7 +11,7 @@ This guide explains how to install, compose, and ship applications or component 
 Install `@zealakit/ui-engine` once alongside the Zealakit UI packages you use:
 
 ```bash
-pnpm add @zealakit/ui-engine@beta
+pnpm add @zealakit/ui-engine
 ```
 
 ### In a component library
