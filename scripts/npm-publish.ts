@@ -135,11 +135,13 @@ if (existing.status === 0 && existing.stdout.trim() === version) {
   fail(`${manifest.name}@${version} is already published on npm.`);
 }
 
+const isCi = Boolean(process.env.CI);
 const publishArgs = [
   "publish",
   "--access",
   "public",
   "--no-git-checks",
+  ...(isCi ? ["--provenance"] : ["--no-provenance"]),
   ...(tag ? ["--tag", tag] : []),
 ];
 console.log(`Publishing ${manifest.name}@${version}${tag ? ` (tag: ${tag})` : ""}...`);
