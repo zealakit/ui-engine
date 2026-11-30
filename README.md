@@ -6,7 +6,7 @@ Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime 
 layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page.
 Zero runtime dependencies, no framework runtime, no styling.
 
-Status: **`1.0.0-beta.1`, not yet on npm — the API may change until `1.0.0`.** The technical spec
+Status: **`1.0.0-beta.1` — beta pre-release; APIs may change until `1.0.0`.** The technical spec
 and the decisions taken while implementing it live in
 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
 
@@ -15,24 +15,25 @@ and the decisions taken while implementing it live in
 
 ## API reference
 
-Generated from the public entries and committed under
-[`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
-(with `pointer/`, `keyboard/`, and `position/` next to it). Every public export carries TSDoc; the
-API report files in `etc/` are reviewed in pull requests. The page-global contract between engine
-copies is written down in
+Start with the [Integration Guide](https://github.com/zealakit/ui-engine/blob/main/docs/guide.md)
+and the [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). Every
+public export carries TSDoc and is tracked in API reports under
+[`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)
+(with one report per subpath). The page-global contract between engine copies is written down in
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
-Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard` and `/position`. The
-`@zealakit/ui-engine/internal` entry is for Zealakit packages only: it has no SemVer promise and
-is not documented here. It changes only in a **minor** engine release, never a patch, and a package
-that imports it declares the peer as `~<minor>` (during the beta: exactly `1.0.0-beta.1`).
+Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`,
+`/presence`, `/drag`, and `/clipboard`. The `@zealakit/ui-engine/internal` entry is for Zealakit
+packages only: it has no SemVer promise and is not documented here. It changes only in a **minor**
+engine release, never a patch, and a package that imports it declares the peer as `~<minor>`
+(during the beta: exactly `1.0.0-beta.1`).
 
 ## Install
 
 In an app, install the engine once next to the Zealakit packages it powers:
 
 ```bash
-npm install @zealakit/ui-engine @zealakit/overlay-react
+npm install @zealakit/ui-engine@beta @zealakit/overlay-react
 ```
 
 In a package that consumes the engine, declare it as a peer **and** a dev dependency, and never as
@@ -46,11 +47,7 @@ a regular dependency:
 ```
 
 The app owns the single installed copy. No package may put the engine in `dependencies` or bundle
-it into its own `dist`.
-
-**Trying it before it is on npm:** point a consumer at this folder with `"@zealakit/ui-engine":
-"link:../ui-engine"`, or build a tarball with `pnpm pack` and install that `.tgz`. Keep at most
-one copy installed; see the next section.
+it into its own `dist`. Keep at most one copy installed; see the next section.
 
 ## One engine per page
 
@@ -82,10 +79,13 @@ import {
   createFocusScope,
   createId,
   createLayer,
+  createModalBackground,
+  createRegion,
   createScrollLock,
   focusElement,
   getFocusableElements,
   getModality,
+  getOwningRegion,
   getTopLayer,
   isFocusable,
   subscribeLayers,
@@ -336,6 +336,33 @@ alignment; options are `offset` (`number | { mainAxis, crossAxis, alignmentAxis 
 `autoUpdate` owns per-instance listeners and observers (D20), coalesces updates into one per frame,
 and removes everything in its cleanup. The engine's own parity harness compares it with
 `@floating-ui/dom` on Chromium, Firefox, and WebKit.
+
+### Floating (`/floating`)
+
+```ts
+import { createFloating } from "@zealakit/ui-engine/floating";
+
+const floating = createFloating({
+  anchor: trigger,
+  floating: () => panel,
+  placement: "bottom-start",
+  offset: 8,
+  flip: true,
+  shift: true,
+  portal: "auto",
+  inside: [trigger],
+  onOpenChange: (open) => {
+    panel.hidden = !open;
+  },
+});
+
+floating.open();
+```
+
+`createFloating` wires positioning, `autoUpdate`, portal target resolution (`resolvePortalTarget`),
+layer dismissal, and optional focus trapping into one handle (`open()`, `close()`, `setOptions()`,
+`destroy()`). Use `portal: "auto"` so popovers opened inside a modal dialog stay outside inert
+ancestors.
 
 ### Presence (`/presence`)
 

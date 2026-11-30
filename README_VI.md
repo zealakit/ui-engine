@@ -6,7 +6,7 @@ Kernel không phụ thuộc framework, được các gói Zealakit UI dùng chun
 cả trang, điều phối layer dismissal, focus scope, scroll lock và id cho mọi bản sao engine trên
 trang. Không có runtime dependency, không có framework runtime, không có styling.
 
-Trạng thái: **`1.0.0-beta.1`, chưa có trên npm — API có thể thay đổi cho đến `1.0.0`.** Đặc tả kỹ
+Trạng thái: **`1.0.0-beta.1` — bản beta thử nghiệm; API có thể thay đổi cho đến `1.0.0`.** Đặc tả kỹ
 thuật và các quyết định trong quá trình triển khai nằm trong
 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
 
@@ -15,23 +15,23 @@ thuật và các quyết định trong quá trình triển khai nằm trong
 
 ## API reference
 
-Được sinh từ các entry công khai và commit dưới
-[`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
-(với `pointer/`, `keyboard/`, và `position/` bên cạnh). Mọi export công khai đều có TSDoc; các
-file API report trong `etc/` được review trong pull request. Contract toàn trang giữa các bản sao
-engine được ghi lại trong
+Bắt đầu với [Hướng dẫn tích hợp](https://github.com/zealakit/ui-engine/blob/main/docs/guide_vi.md)
+và [Agent Skill (EN)](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). Mọi
+export công khai đều có TSDoc và được theo dõi trong API report tại
+[`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)
+(mỗi subpath một file). Contract toàn trang giữa các bản sao engine được ghi lại trong
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md).
 
-Các entry công khai: `@zealakit/ui-engine`, `/pointer`, `/keyboard` và `/position`. Entry
-`@zealakit/ui-engine/internal` chỉ dành cho các gói Zealakit: không có cam kết SemVer và không
-được tài liệu hóa ở đây.
+Các entry công khai: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`,
+`/presence`, `/drag` và `/clipboard`. Entry `@zealakit/ui-engine/internal` chỉ dành cho các gói
+Zealakit: không có cam kết SemVer và không được tài liệu hóa ở đây.
 
 ## Install
 
 Trong ứng dụng, cài engine một lần cạnh các gói Zealakit mà nó hỗ trợ:
 
 ```bash
-npm install @zealakit/ui-engine @zealakit/overlay-react
+npm install @zealakit/ui-engine@beta @zealakit/overlay-react
 ```
 
 Trong một gói dùng engine, khai báo nó là peer **và** dev dependency, không bao giờ là dependency
@@ -45,11 +45,7 @@ thường:
 ```
 
 Ứng dụng sở hữu bản cài duy nhất. Không gói nào được đưa engine vào `dependencies` hoặc bundle nó
-vào `dist` của mình.
-
-**Thử trước khi có trên npm:** trỏ consumer vào thư mục này bằng `"@zealakit/ui-engine":
-"link:../ui-engine"`, hoặc build tarball với `pnpm pack` rồi cài file `.tgz` đó. Giữ tối đa một
-bản cài; xem phần tiếp theo.
+vào `dist` của mình. Giữ tối đa một bản cài; xem phần tiếp theo.
 
 ## One engine per page
 
@@ -80,10 +76,13 @@ import {
   createFocusScope,
   createId,
   createLayer,
+  createModalBackground,
+  createRegion,
   createScrollLock,
   focusElement,
   getFocusableElements,
   getModality,
+  getOwningRegion,
   getTopLayer,
   isFocusable,
   subscribeLayers,
@@ -333,6 +332,33 @@ biết RTL; tùy chọn gồm `offset` (`number | { mainAxis, crossAxis, alignme
 `autoUpdate` sở hữu listener và observer cho từng instance (D20), gộp update thành một lần mỗi frame,
 và dọn sạch mọi thứ trong cleanup. Parity harness của engine so sánh nó với `@floating-ui/dom` trên
 Chromium, Firefox, và WebKit.
+
+### Floating (`/floating`)
+
+```ts
+import { createFloating } from "@zealakit/ui-engine/floating";
+
+const floating = createFloating({
+  anchor: trigger,
+  floating: () => panel,
+  placement: "bottom-start",
+  offset: 8,
+  flip: true,
+  shift: true,
+  portal: "auto",
+  inside: [trigger],
+  onOpenChange: (open) => {
+    panel.hidden = !open;
+  },
+});
+
+floating.open();
+```
+
+`createFloating` kết hợp định vị, `autoUpdate`, phân giải đích portal (`resolvePortalTarget`),
+layer dismissal và tùy chọn focus trap trong một handle (`open()`, `close()`, `setOptions()`,
+`destroy()`). Dùng `portal: "auto"` để popover mở bên trong modal dialog không bị kẹt bởi phần tử
+`inert`.
 
 ### Presence (`/presence`)
 

@@ -5,7 +5,7 @@
 与框架无关的内核，由 Zealakit UI 包共享：一个页面级 runtime，为页面上每个 engine 副本协调
 layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 framework runtime，无 styling。
 
-状态：**`1.0.0-beta.1`，尚未发布到 npm — 在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中
+状态：**`1.0.0-beta.1` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中
 的决策位于 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/)。
 
 > **Note**
@@ -13,23 +13,24 @@ layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 fr
 
 ## API reference
 
-从公开 entry 生成并提交在
-[`docs/api/root/index.md`](https://github.com/zealakit/ui-engine/blob/main/docs/api/root/index.md)
-下（旁边还有 `pointer/`、`keyboard/` 和 `position/`）。每个公开 export 都带有 TSDoc；`etc/` 中的
-API report 文件在 pull request 中审查。engine 副本之间的页面级契约写在
+先阅读 [集成指南](https://github.com/zealakit/ui-engine/blob/main/docs/guide_cn.md) 与
+[Agent Skill (EN)](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md)。每个公开
+export 都带有 TSDoc，并在
+[`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)
+（按子路径分文件）中维护 API report。engine 副本之间的页面级契约写在
 [`specs/protocol-v1.md`](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md) 中。
 
-公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard` 和 `/position`。
-`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：没有 SemVer 承诺，也不在此处文档化。
-它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；引入它的包声明 peer 为 `~<minor>`
-（beta 期间为精确的 `1.0.0-beta.1`）。
+公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、
+`/presence`、`/drag` 和 `/clipboard`。`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：
+没有 SemVer 承诺，也不在此处文档化。它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；
+引入它的包声明 peer 为 `~<minor>`（beta 期间为精确的 `1.0.0-beta.1`）。
 
 ## Install
 
 在应用中，将 engine 安装一次，放在它支持的 Zealakit 包旁边：
 
 ```bash
-npm install @zealakit/ui-engine @zealakit/overlay-react
+npm install @zealakit/ui-engine@beta @zealakit/overlay-react
 ```
 
 在消费 engine 的包中，将其声明为 peer **和** dev dependency，绝不要声明为普通 dependency：
@@ -42,9 +43,7 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 ```
 
 应用拥有唯一安装副本。任何包都不得将 engine 放入 `dependencies`，也不得将其打包进自己的 `dist`。
-
-**在发布到 npm 之前试用：** 用 `"@zealakit/ui-engine": "link:../ui-engine"` 将 consumer 指向此
-文件夹，或用 `pnpm pack` 构建 tarball 并安装该 `.tgz`。最多只安装一个副本；参见下一节。
+最多只安装一个副本；参见下一节。
 
 ## One engine per page
 
@@ -73,10 +72,13 @@ import {
   createFocusScope,
   createId,
   createLayer,
+  createModalBackground,
+  createRegion,
   createScrollLock,
   focusElement,
   getFocusableElements,
   getModality,
+  getOwningRegion,
   getTopLayer,
   isFocusable,
   subscribeLayers,
@@ -316,6 +318,32 @@ stop();
 `autoUpdate` 持有每个实例的 listener 和 observer（D20），将更新合并为每帧一次，并在 cleanup 中
 移除所有内容。engine 自带的 parity harness 在 Chromium、Firefox 和 WebKit 上与
 `@floating-ui/dom` 对比。
+
+### Floating (`/floating`)
+
+```ts
+import { createFloating } from "@zealakit/ui-engine/floating";
+
+const floating = createFloating({
+  anchor: trigger,
+  floating: () => panel,
+  placement: "bottom-start",
+  offset: 8,
+  flip: true,
+  shift: true,
+  portal: "auto",
+  inside: [trigger],
+  onOpenChange: (open) => {
+    panel.hidden = !open;
+  },
+});
+
+floating.open();
+```
+
+`createFloating` 将定位、`autoUpdate`、portal 目标解析（`resolvePortalTarget`）、layer dismissal
+与可选焦点捕获整合到单一 handle（`open()`、`close()`、`setOptions()`、`destroy()`）中。使用
+`portal: "auto"` 可避免模态框内的浮层被 `inert` 祖先节点阻塞。
 
 ### Presence (`/presence`)
 
