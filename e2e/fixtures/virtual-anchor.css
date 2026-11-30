@@ -1,0 +1,29 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#scroller {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  width: 320px;
+  height: 180px;
+  overflow: auto;
+}
+
+#editor {
+  height: 900px;
+  padding: 8px;
+  background: #eef;
+}
+
+#floating {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 32px;
+  background: #333;
+}

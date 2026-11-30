@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>regions fixture</title>
+    <link rel="stylesheet" href="/fixture.css" />
+    <script src="/security.js"></script>
+  </head>
+  <body>
+    <section id="one" tabindex="0" aria-label="Region one">
+      one
+      <button id="one-button" type="button">One button</button>
+    </section>
+    <section id="two" tabindex="0" aria-label="Region two">
+      two
+      <section id="nested" tabindex="0" aria-label="Nested region">
+        nested
+        <input id="nested-input" aria-label="nested input" />
+      </section>
+    </section>
+    <section id="three" tabindex="0" aria-label="Region three">three</section>
+
+    <button id="open" type="button">Open modal</button>
+    <div id="dialog" class="panel" role="dialog" aria-modal="true" tabindex="-1" hidden>
+      <section id="dialog-region" aria-label="Dialog region">
+        dialog
+        <button id="dialog-button" type="button">Dialog button</button>
+      </section>
+      <section id="dialog-actions" aria-label="Dialog actions">
+        <button id="close" type="button">Close</button>
+      </section>
+    </div>
+
+    <iframe id="frame" title="cross origin" src="http://127.0.0.1:4174/regions-child.html"></iframe>
+    <iframe id="same-frame" title="same origin" src="/regions-frame.html"></iframe>
+    <script type="module" src="/regions.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+#combo {
+  width: 220px;
+  padding: 6px 8px;
+  border: 1px solid #333;
+}
+
+#listbox {
+  width: 220px;
+  height: 120px;
+  overflow-y: auto;
+  border: 1px solid #999;
+  position: relative;
+}
+
+#spacer {
+  height: 2000px;
+  position: relative;
+}
+
+.option {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  line-height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}

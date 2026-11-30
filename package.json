@@ -1,0 +1,129 @@
+{
+  "name": "@zealakit/ui-engine",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "description": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
+  "keywords": [
+    "headless",
+    "accessibility",
+    "a11y",
+    "ui",
+    "zealakit",
+    "kernel"
+  ],
+  "author": "nqhed - Huy Ed. Nguyen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/ui-engine.git"
+  },
+  "homepage": "https://github.com/zealakit/ui-engine#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/ui-engine/issues"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./pointer": {
+      "types": "./dist/pointer/index.d.ts",
+      "import": "./dist/pointer/index.js"
+    },
+    "./keyboard": {
+      "types": "./dist/keyboard/index.d.ts",
+      "import": "./dist/keyboard/index.js"
+    },
+    "./position": {
+      "types": "./dist/position/index.d.ts",
+      "import": "./dist/position/index.js"
+    },
+    "./floating": {
+      "types": "./dist/floating/index.d.ts",
+      "import": "./dist/floating/index.js"
+    },
+    "./presence": {
+      "types": "./dist/presence/index.d.ts",
+      "import": "./dist/presence/index.js"
+    },
+    "./drag": {
+      "types": "./dist/drag/index.d.ts",
+      "import": "./dist/drag/index.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard/index.d.ts",
+      "import": "./dist/clipboard/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal-api/index.d.ts",
+      "import": "./dist/internal-api/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "test": "pnpm build && node --import ./tests/setup.ts --test tests/*.test.ts",
+    "test:watch": "node --import ./tests/setup.ts --test --watch tests/*.test.ts",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check:package": "node scripts/check-package.mjs",
+    "check:source": "node scripts/check-source.mjs",
+    "check:publish": "node scripts/check-publish.mjs",
+    "size": "pnpm build && node scripts/check-size.mjs",
+    "changeset": "changeset",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source && pnpm check:unused && pnpm check:spec && pnpm readme:check",
+    "clean": "rm -rf dist coverage",
+    "prepack": "pnpm build",
+    "test:e2e": "pnpm build && node scripts/build-parity-fixture.mjs && node scripts/build-e2e-bundles.mjs && playwright test",
+    "api:check": "pnpm build && node scripts/api.mjs check",
+    "api:update": "pnpm build && node scripts/api.mjs update",
+    "api:docs": "pnpm build && node scripts/api.mjs docs",
+    "api:docs:check": "pnpm build && node scripts/api.mjs docs-check",
+    "check:unused": "knip",
+    "check:spec": "node scripts/check-spec-coverage.mjs",
+    "test:coverage": "pnpm build && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=89 --test-coverage-include=\"dist/**\" --test-coverage-exclude=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts && node --import ./tests/setup.ts --test --experimental-test-coverage --test-coverage-lines=75 --test-coverage-include=\"dist/{pointer,keyboard,position}/**\" tests/*.test.ts",
+    "check:api-changeset": "node scripts/check-api-changeset.mjs",
+    "readme:check": "node scripts/check-readmes.mjs",
+    "npm:publish:check": "node --strip-types scripts/npm-publish.ts check",
+    "npm:publish": "node --strip-types scripts/npm-publish.ts publish",
+    "release:check": "pnpm npm:publish:check",
+    "release": "node --strip-types scripts/npm-publish.ts publish",
+    "release:beta": "node --strip-types scripts/npm-publish.ts publish --tag beta",
+    "monitor": "node --strip-types monitor/server.ts"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@changesets/cli": "3.0.3",
+    "@floating-ui/dom": "1.8.0",
+    "@microsoft/api-documenter": "7.26.10",
+    "@microsoft/api-extractor": "7.52.14",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "^21.0.4",
+    "knip": "5.66.2",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "publint": "0.3.25",
+    "typescript": "^6.0.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

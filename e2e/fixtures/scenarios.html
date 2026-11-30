@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>scenarios fixture</title>
+    <link rel="stylesheet" href="/fixture.css" />
+    <script src="/security.js"></script>
+  </head>
+  <body>
+    <div id="editor" class="editor" contenteditable="true">
+      <p id="editor-text">Editor text</p>
+      <div id="table" class="table" tabindex="-1" contenteditable="false" hidden>
+        <button id="table-btn" type="button">table action</button>
+      </div>
+      <div id="grid" class="grid" contenteditable="false" hidden>
+        <div id="cell" class="cell" tabindex="-1">
+          <span id="cell-text">R1C1</span>
+          <input id="cell-input" type="text" aria-label="cell editor" hidden />
+        </div>
+      </div>
+    </div>
+    <div id="empty" class="empty"></div>
+    <div id="select-panel" class="select-panel" hidden>
+      <div id="option-1" tabindex="-1">Option one</div>
+    </div>
+    <div id="editor-menu" class="menu" hidden>editor menu</div>
+    <div id="grid-menu" class="menu" hidden>grid menu</div>
+    <button id="open-dialog-a" type="button">Open dialog A</button>
+    <div id="dialog-a" class="dialog-panel" tabindex="-1" hidden>
+      <button id="a-btn" type="button">A action</button>
+      <button id="open-dialog-b" type="button">Open dialog B</button>
+    </div>
+    <div id="dialog-b" class="dialog-panel" tabindex="-1" hidden>
+      <button id="b-btn" type="button">B action</button>
+    </div>
+    <script type="module" src="/scenarios.js"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+#scroll-box {
+  width: 240px;
+  height: 160px;
+  overflow: auto;
+  border: 1px solid #ccc;
+}
+
+#scroll-content {
+  width: 600px;
+  height: 600px;
+  position: relative;
+}
+
+#drag-box {
+  width: 100px;
+  height: 60px;
+  background: #ddd;
+  touch-action: none;
+  user-select: none;
+}
+
+#inner-handle {
+  width: 40px;
+  height: 24px;
+  background: #999;
+}
+
+#scaled-wrap {
+  transform: scale(0.5);
+  transform-origin: top left;
+  width: 200px;
+  height: 120px;
+}
+
+#scaled-box {
+  width: 200px;
+  height: 120px;
+  background: #cde;
+  touch-action: none;
+}

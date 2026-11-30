@@ -1,0 +1,28 @@
+---
+description: Zealakit UI Engine conventions — zero dependencies, page-global state, spec-first
+alwaysApply: true
+---
+
+# Zealakit UI Engine conventions
+
+- Single public package. `package.json` has no `dependencies`, no peer dependencies, and no
+  install scripts.
+- Never import React, Vue, Svelte, or another `@zealakit/*` package. The engine is
+  framework-agnostic and the thing others peer on.
+- No `window` / `document` access at import time. `getGlobalState` is lazy; create DOM-backed
+  state only when a `document` exists.
+- Page-wide state goes through `getGlobalState` and a versioned `Symbol.for` key. Never use bare
+  module-level variables for shared state. Use `Map` / `WeakMap` for shared collections.
+- `src/internal/` is never exported. The only exception is the `./internal` subpath (D36),
+  which maps to `src/internal-api/` and exports only allow-listed page-wide coordinators tagged
+  `@internal` (no SemVer). Subpaths may import only their own files, `types/`, and `internal/`;
+  `types/` imports nothing but itself.
+- No `innerHTML` / `outerHTML` / `insertAdjacentHTML`, no `eval` / `new Function`, no injected
+  `<style>`, no `setAttribute("style")`.
+- Do not export unimplemented APIs. Every public export has TSDoc and a test title carrying the
+  spec code, e.g. `[S3]`, `[P1]`, `[§3.4]`.
+- Spec first: read the spec section, write the test with the spec code, then the code. If they
+  disagree, change the code. Ask before implementing rules marked *proposed*.
+- TypeScript: `type` aliases not `interface`, `import type`, `.js` relative specifiers, strict
+  mode, files `kebab-case`.
+- Verify with `pnpm check` before reporting work as done.

@@ -1,0 +1,39 @@
+# Local
+.DS_Store
+*.local
+*.log*
+
+# Local-only plans (read locally, never committed)
+plans/
+
+# Dependencies / build
+node_modules
+dist/
+**/dist/
+*.tsbuildinfo
+
+# Caches
+.pnpm-store
+
+# IDE
+.vscode/settings.json
+!.vscode/extensions.json
+.idea
+
+# Test / coverage
+coverage
+
+# Playwright artifacts and generated parity bundle
+e2e/fixtures/*.bundle.js
+playwright-report/
+test-results/
+
+# Generated e2e engine copies
+e2e/fixtures/copies/
+
+# API Extractor scratch
+temp/
+
+# Dependency monitor
+monitor/reports/*
+!monitor/reports/.gitkeep

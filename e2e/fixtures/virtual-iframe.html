@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>virtual anchor in a same-origin iframe</title>
+    <link rel="stylesheet" href="/fixture.css" />
+    <script src="/security.js"></script>
+  </head>
+  <body>
+    <p>Parent page. The virtual anchor's context element lives in the iframe.</p>
+    <iframe
+      id="frame"
+      title="editable region"
+      src="/virtual-iframe-child.html"
+      width="420"
+      height="220"
+    ></iframe>
+    <div id="toolbar" role="toolbar" hidden></div>
+    <script type="module" src="/virtual-iframe.js"></script>
+  </body>
+</html>

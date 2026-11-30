@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>focus fixture</title>
+    <link rel="stylesheet" href="/fixture.css" />
+    <script src="/security.js"></script>
+  </head>
+  <body>
+    <button id="trigger" type="button">Open dialog</button>
+    <div id="dialog" class="panel" role="dialog" aria-modal="true" tabindex="-1" hidden>
+      <button id="first" type="button">First</button>
+      <button id="middle-hidden" class="hidden" type="button">Hidden</button>
+      <button id="last" type="button">Last</button>
+    </div>
+    <script type="module" src="/focus.js"></script>
+  </body>
+</html>
