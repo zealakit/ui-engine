@@ -136,13 +136,19 @@ if (existing.status === 0 && existing.stdout.trim() === version) {
 }
 
 const isCi = Boolean(process.env.CI);
+const resolvedTag =
+  tag ??
+  /-(alpha|beta|rc|next)\./i.exec(version)?.[1]?.toLowerCase() ??
+  (version.includes("-") ? "next" : undefined);
 const publishArgs = [
   "publish",
   "--access",
   "public",
   "--no-git-checks",
   ...(isCi ? ["--provenance"] : ["--no-provenance"]),
-  ...(tag ? ["--tag", tag] : []),
+  ...(resolvedTag ? ["--tag", resolvedTag] : []),
 ];
-console.log(`Publishing ${manifest.name}@${version}${tag ? ` (tag: ${tag})` : ""}...`);
+console.log(
+  `Publishing ${manifest.name}@${version}${resolvedTag ? ` (tag: ${resolvedTag})` : ""}...`,
+);
 run("pnpm", publishArgs);

@@ -9,7 +9,7 @@ on:
       tag:
         description: npm dist-tag to publish under (for example next or beta)
         required: true
-        default: next
+        default: beta
         type: string
 
 permissions:
@@ -35,6 +35,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm check:publish
+      - run: pnpm size
+      - run: pnpm api:check
+      - run: pnpm api:docs:check
       - name: Refuse a private package
         # Only the user removes `private` (D23). This keeps a premature run from
         # publishing anything.

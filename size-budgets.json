@@ -21,6 +21,16 @@
       "gzip": 967,
       "brotli": 860
     },
+    "createModalBackground": {
+      "minified": 2850,
+      "gzip": 1350,
+      "brotli": 1200
+    },
+    "createRegion": {
+      "minified": 10500,
+      "gzip": 4000,
+      "brotli": 3650
+    },
     "announce": {
       "minified": 2568,
       "gzip": 1115,
@@ -52,14 +62,24 @@
       "brotli": 2768
     },
     "presence": {
-      "min": 1800,
-      "gzip": 700,
-      "entry": "dist/presence/index.js"
+      "minified": 1100,
+      "gzip": 620,
+      "brotli": 550
     },
     "floating": {
       "minified": 28550,
       "gzip": 9550,
       "brotli": 8600
+    },
+    "drag": {
+      "minified": 21000,
+      "gzip": 7200,
+      "brotli": 6600
+    },
+    "clipboard": {
+      "minified": 2150,
+      "gzip": 1100,
+      "brotli": 980
     }
   }
 }
