@@ -462,3 +462,68 @@ test("[F7] accepts a raw LayerHandle as parent and cascades on release", () => {
 
   floating.destroy();
 });
+
+test("[TEST-UE-05] createFloating and resolvePortalTarget work with cross-realm elements", async () => {
+  const foreignAnchor = document.createElement("button");
+  const foreignPanel = document.createElement("div");
+  document.body.append(foreignAnchor, foreignPanel);
+
+  const foreignDoc = {
+    body: document.body,
+    documentElement: document.documentElement,
+    defaultView: {
+      getComputedStyle: (target: Element) =>
+        target.tagName === "BUTTON"
+          ? getComputedStyle(foreignAnchor)
+          : getComputedStyle(foreignPanel),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+    },
+  };
+
+  // Strip the realm prototype chain so `instanceof Element` / `instanceof HTMLElement` is false
+  // while preserving DOM methods via a wrapper object.
+  const wrapForeign = <T extends HTMLElement>(el: T): T =>
+    ({
+      nodeType: el.nodeType,
+      tagName: el.tagName,
+      style: el.style,
+      dataset: el.dataset,
+      isConnected: el.isConnected,
+      ownerDocument: foreignDoc,
+      parentNode: el.parentNode,
+      parentElement: el.parentElement,
+      offsetWidth: el.offsetWidth,
+      offsetHeight: el.offsetHeight,
+      offsetParent: el.offsetParent,
+      getRootNode: () => el.getRootNode(),
+      getBoundingClientRect: () => el.getBoundingClientRect(),
+      getAttribute: (n: string) => el.getAttribute(n),
+      setAttribute: (n: string, v: string) => el.setAttribute(n, v),
+      removeAttribute: (n: string) => el.removeAttribute(n),
+      contains: (other: Node | null) => el.contains(other),
+      focus: () => el.focus(),
+    }) as unknown as T;
+
+  const anchor = wrapForeign(foreignAnchor);
+  const panel = wrapForeign(foreignPanel);
+  assert.equal(anchor instanceof HTMLElement, false);
+  assert.equal(panel instanceof Element, false);
+
+  assert.equal(resolvePortalTarget(anchor), document.body);
+
+  const floating = createFloating({
+    anchor,
+    floating: panel,
+    portal: null,
+  });
+
+  floating.open();
+  assert.equal(floating.isOpen, true);
+  await floating.close();
+  assert.equal(floating.isOpen, false);
+
+  floating.destroy();
+});

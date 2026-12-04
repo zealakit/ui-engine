@@ -454,3 +454,49 @@ test("[§5] the focusable helper still works with the public API in place", () =
 
   assert.deepEqual(getFocusableElements(panel.container), panel.buttons);
 });
+
+test("[TEST-UE-01] open ShadowRoot inside trapped FocusScope allows Tab/Shift+Tab inside shadow DOM", () => {
+  const container = document.createElement("div");
+  container.tabIndex = -1;
+  const before = document.createElement("button");
+  before.textContent = "before";
+  const host = document.createElement("div");
+  const shadow = host.attachShadow({ mode: "open" });
+  const s1 = document.createElement("button");
+  s1.textContent = "s1";
+  const s2 = document.createElement("button");
+  s2.textContent = "s2";
+  shadow.append(s1, s2);
+  const after = document.createElement("button");
+  after.textContent = "after";
+  container.append(before, host, after);
+  document.body.append(container);
+
+  const scope = createFocusScope({ container, trap: true });
+  scope.activate();
+  assert.equal(document.activeElement, before);
+
+  // Focusing inside the open ShadowRoot stays contained in the scope.
+  s1.focus();
+  assert.equal(shadow.activeElement, s1);
+
+  const shadowTab = pressKey(s1, { key: "Tab" });
+  assert.equal(shadowTab.defaultPrevented, false);
+
+  s2.focus();
+  const shadowShiftTab = pressKey(s2, { key: "Tab", shiftKey: true });
+  assert.equal(shadowShiftTab.defaultPrevented, false);
+
+  // Light DOM boundary still wraps cleanly.
+  after.focus();
+  const wrapForward = pressKey(after, { key: "Tab" });
+  assert.equal(wrapForward.defaultPrevented, true);
+  assert.equal(document.activeElement, before);
+
+  before.focus();
+  const wrapBackward = pressKey(before, { key: "Tab", shiftKey: true });
+  assert.equal(wrapBackward.defaultPrevented, true);
+  assert.equal(document.activeElement, after);
+
+  scope.deactivate();
+});

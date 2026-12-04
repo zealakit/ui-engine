@@ -3,6 +3,7 @@ import { getComposedPath, isPrimaryPointer } from "../internal/pointer.js";
 import { claimGesture, type GestureClaim } from "../internal/gestures.js";
 import { acquireInteractionLock, type InteractionLock } from "../internal/interaction-lock.js";
 import { createLayer } from "../internal/layer/create-layer.js";
+import { isElement } from "../internal/realm.js";
 import type { LayerHandle } from "../types/index.js";
 import { createAutoScroll } from "./auto-scroll.js";
 import type {
@@ -40,7 +41,7 @@ function hasForeignHandle(
 ): boolean {
   for (const node of path) {
     if (node === root) return false;
-    if (!(node instanceof HTMLElement)) continue;
+    if (!isElement(node)) continue;
     const declared = node.getAttribute(GESTURE_HANDLE_ATTR);
     if (declared === null || declared === "") continue;
     if (owner === undefined || declared !== owner) return true;
@@ -339,7 +340,7 @@ export function createDragSession(
     const pointerType = normalizePointerType(event.pointerType);
     if (!allowedTypes.has(pointerType)) return;
 
-    if (options.handleSelector && event.target instanceof Element) {
+    if (options.handleSelector && isElement(event.target)) {
       if (!event.target.closest(options.handleSelector)) return;
     }
 

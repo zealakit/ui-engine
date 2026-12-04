@@ -186,6 +186,19 @@ function assertApprovedManifest(manifestId: string): ManifestInfo {
   return match;
 }
 
+function parseExactSemVer(input: string): SemVer | null {
+  const trimmed = input.trim().replace(/^v/, "");
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(trimmed);
+  if (!match) return null;
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+    prerelease: match[4] ?? null,
+    raw: `${match[1]}.${match[2]}.${match[3]}${match[4] ? `-${match[4]}` : ""}`,
+  };
+}
+
 function parseSemVer(input: string): SemVer | null {
   const token =
     input
@@ -616,10 +629,11 @@ async function applyUpdate(
   }
 
   const from = block[request.dependency] ?? "";
-  const exact = request.targetVersion;
-  if (!parseSemVer(exact)) {
-    throw new Error(`Invalid target version: ${exact}`);
+  const parsedTarget = parseExactSemVer(request.targetVersion);
+  if (!parsedTarget) {
+    throw new Error(`Invalid target version: ${request.targetVersion}`);
   }
+  const exact = parsedTarget.raw;
   const to = request.preserveRange ? preserveRange(from, exact) : exact;
 
   if (options.dryRun) {
@@ -635,7 +649,7 @@ async function applyUpdate(
 
   try {
     // Refresh the lockfile from manifests without upgrading unrelated ranges.
-    await execFileAsync("pnpm", ["install"], { cwd: ROOT });
+    await execFileAsync("pnpm", ["install", "--ignore-scripts"], { cwd: ROOT });
     return { dryRun: false, from, to, lockfileSynced: true };
   } catch (error) {
     await fsp.writeFile(manifest.absolutePackageJson, original, "utf8");
@@ -711,6 +725,26 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     const dryRun =
       Boolean((body as { dryRun?: boolean }).dryRun) || url.searchParams.get("dryRun") === "1";
     const request = validateUpdateRequest(body);
+    const current = listDeclarations().find(
+      (row) =>
+        row.manifestId === request.manifestId &&
+        row.dependency === request.dependency &&
+        row.depType === request.depType,
+    );
+    if (current) {
+      const currentParsed = parseSemVer(current.declared);
+      const targetParsed = parseExactSemVer(request.targetVersion);
+      if (
+        currentParsed &&
+        targetParsed &&
+        targetParsed.major > currentParsed.major &&
+        (body as { allowMajor?: boolean }).allowMajor !== true
+      ) {
+        throw new Error(
+          `Refusing major upgrade for ${request.dependency} (${currentParsed.raw} → ${targetParsed.raw}) without allowMajor`,
+        );
+      }
+    }
     const result = await applyUpdate(request, { dryRun });
     sendJson(res, 200, { ok: true, ...request, ...result });
     return;

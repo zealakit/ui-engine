@@ -1,4 +1,5 @@
 import type { FocusScopeRecord, FocusScopesState } from "../index.js";
+import { composedContains } from "../composed.js";
 import {
   dispatchDismiss,
   findRecord,
@@ -62,7 +63,7 @@ function rememberLastFocused(state: FocusScopesState, target: EventTarget | null
     }
 
     const container = resolveElement(record.options.container);
-    if (container !== null && container.contains(node)) {
+    if (container !== null && composedContains(container, node)) {
       record.lastFocused = node as HTMLElement;
       return;
     }
@@ -196,7 +197,7 @@ function containsTarget(container: Element, target: EventTarget | null): boolean
     return false;
   }
 
-  return container === node || container.contains(node);
+  return composedContains(container, node);
 }
 
 /** Cross-realm node check: avoids `instanceof` for iframe realms. */

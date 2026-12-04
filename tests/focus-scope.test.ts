@@ -420,3 +420,42 @@ test("[§5] scenario 1 focus path: nested scopes return focus level by level", (
   editorScope.deactivate();
   assert.equal(document.activeElement, trigger);
 });
+
+test("[TEST-UE-01] open ShadowRoot preserves initialFocus when already inside and restores returnFocus", () => {
+  const triggerHost = document.createElement("div");
+  const triggerShadow = triggerHost.attachShadow({ mode: "open" });
+  const shadowTrigger = document.createElement("button");
+  triggerShadow.append(shadowTrigger);
+  document.body.append(triggerHost);
+
+  const container = document.createElement("div");
+  container.tabIndex = -1;
+  const lightBtn = document.createElement("button");
+  const innerHost = document.createElement("div");
+  const innerShadow = innerHost.attachShadow({ mode: "open" });
+  const innerBtn = document.createElement("button");
+  innerShadow.append(innerBtn);
+  container.append(lightBtn, innerHost);
+  document.body.append(container);
+
+  // 1. Focus inside container's open ShadowRoot before activate(): initialFocus short-circuits.
+  innerBtn.focus();
+  assert.equal(innerShadow.activeElement, innerBtn);
+  const preFocusedScope = createFocusScope({ container, initialFocus: "first" });
+  preFocusedScope.activate();
+  assert.equal(innerShadow.activeElement, innerBtn);
+  preFocusedScope.deactivate();
+
+  // 2. Focus on shadowTrigger -> activate scope -> move focus into innerShadow -> deactivate returns to shadowTrigger.
+  shadowTrigger.focus();
+  assert.equal(triggerShadow.activeElement, shadowTrigger);
+  const scope = createFocusScope({ container, trap: true });
+  scope.activate();
+  assert.equal(document.activeElement, lightBtn);
+
+  innerBtn.focus();
+  assert.equal(innerShadow.activeElement, innerBtn);
+
+  scope.deactivate();
+  assert.equal(triggerShadow.activeElement, shadowTrigger);
+});
