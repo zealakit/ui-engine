@@ -2,6 +2,8 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/README_VI.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/README_CN.md)
 
+![Zealakit UI Engine cover](https://github.com/zealakit/ui-engine/blob/main/assets/images/ui-engine-cover.jpg?raw=true)
+
 Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates
 layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page.
 Zero runtime dependencies, no framework runtime, no styling.

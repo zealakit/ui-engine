@@ -2,6 +2,8 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/README_VI.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/README_CN.md)
 
+![Zealakit UI Engine cover](https://github.com/zealakit/ui-engine/blob/main/assets/images/ui-engine-cover.jpg?raw=true)
+
 Kernel không phụ thuộc framework, được các gói Zealakit UI dùng chung: một runtime duy nhất cho
 cả trang, điều phối layer dismissal, focus scope, scroll lock và id cho mọi bản sao engine trên
 trang. Không có runtime dependency, không có framework runtime, không có styling.
