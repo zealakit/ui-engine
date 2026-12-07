@@ -13,7 +13,7 @@ function patchEngine({ version, protocol }) {
         let contents = await readFile(args.path, "utf8");
         if (version) {
           contents = contents.replace(
-            'export const ENGINE_VERSION = "1.0.0-beta.1";',
+            'export const ENGINE_VERSION = "1.0.0-beta.2";',
             `export const ENGINE_VERSION = "${version}";`,
           );
         }

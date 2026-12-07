@@ -5,7 +5,7 @@
 与框架无关的内核，由 Zealakit UI 包共享：一个页面级 runtime，为页面上每个 engine 副本协调
 layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 framework runtime，无 styling。
 
-状态：**`1.0.0-beta.1` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中
+状态：**`1.0.0-beta.2` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中
 的决策位于 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/)。
 
 > **Note**
@@ -23,7 +23,7 @@ export 都带有 TSDoc，并在
 公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、
 `/presence`、`/drag` 和 `/clipboard`。`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：
 没有 SemVer 承诺，也不在此处文档化。它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；
-引入它的包声明 peer 为 `~<minor>`（beta 期间为精确的 `1.0.0-beta.1`）。
+引入它的包声明 peer 为 `~<minor>`（beta 期间为精确的 `1.0.0-beta.2`）。
 
 ## Install
 
@@ -37,8 +37,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2" }
 }
 ```
 
