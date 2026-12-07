@@ -6,7 +6,7 @@ Kernel không phụ thuộc framework, được các gói Zealakit UI dùng chun
 cả trang, điều phối layer dismissal, focus scope, scroll lock và id cho mọi bản sao engine trên
 trang. Không có runtime dependency, không có framework runtime, không có styling.
 
-Trạng thái: **`1.0.0-beta.1` — bản beta thử nghiệm; API có thể thay đổi cho đến `1.0.0`.** Đặc tả kỹ
+Trạng thái: **`1.0.0-beta.2` — bản beta thử nghiệm; API có thể thay đổi cho đến `1.0.0`.** Đặc tả kỹ
 thuật và các quyết định trong quá trình triển khai nằm trong
 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
 
@@ -39,8 +39,8 @@ thường:
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2" }
 }
 ```
 

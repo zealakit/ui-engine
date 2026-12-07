@@ -71,3 +71,10 @@ test("[E50] [NS9] isSafeUrlScheme allows safe schemes and blocks obfuscated java
   assert.equal(isSafeUrlScheme("data:image/png;base64,AAA", { allowDataImage: true }), true);
   assert.equal(isSafeUrlScheme("data:image/svg+xml,<svg/>", { allowDataImage: true }), false);
 });
+
+test("[TEST-UE-04] isSafeUrlScheme rejects protocol-relative URLs under allowRelative true and false", () => {
+  assert.equal(isSafeUrlScheme("//attacker.example/x"), false);
+  assert.equal(isSafeUrlScheme("//attacker.example/x", { allowRelative: true }), false);
+  assert.equal(isSafeUrlScheme("//attacker.example/x", { allowRelative: false }), false);
+  assert.equal(isSafeUrlScheme("%2f%2fattacker.example/x", { allowRelative: true }), false);
+});

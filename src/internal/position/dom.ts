@@ -1,4 +1,5 @@
 import type { Coords, PositionBoundary, PositionReference, Rect } from "./types.js";
+import { isHtmlElement } from "../realm.js";
 
 /**
  * DOM measurement for `/position`.
@@ -310,7 +311,7 @@ export function getClippingRect(
  * @returns The scale factor per axis; `1` when unmeasurable.
  */
 export function getScale(element: Element | null): { x: number; y: number } {
-  if (element === null || !(element instanceof HTMLElement)) {
+  if (element === null || !isHtmlElement(element) || typeof element.offsetWidth !== "number") {
     return { x: 1, y: 1 };
   }
   const rect = element.getBoundingClientRect();

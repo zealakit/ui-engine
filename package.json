@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/ui-engine",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
   "keywords": [
     "headless",
@@ -107,17 +107,17 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@changesets/cli": "3.0.3",
+    "@changesets/cli": "3.1.0",
     "@floating-ui/dom": "1.8.0",
-    "@microsoft/api-documenter": "7.26.10",
-    "@microsoft/api-extractor": "7.52.14",
-    "@playwright/test": "1.65.1",
-    "@types/node": "^24.19.0",
+    "@microsoft/api-documenter": "7.30.21",
+    "@microsoft/api-extractor": "7.60.2",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.11",
     "esbuild": "0.28.2",
     "happy-dom": "^21.0.4",
-    "knip": "5.66.2",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
+    "knip": "5.88.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "publint": "0.3.25",
     "typescript": "^6.0.3"
   },

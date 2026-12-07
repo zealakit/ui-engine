@@ -1,6 +1,7 @@
 import type { Cleanup, ElementSource } from "../types/index.js";
 import { resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
+import { isHtmlElement, isWeakMap } from "./realm.js";
 
 /**
  * Options for {@link createModalBackground}.
@@ -21,7 +22,7 @@ type DocumentState = {
 };
 
 function isModalBackgroundStates(value: unknown): boolean {
-  return value instanceof WeakMap;
+  return isWeakMap(value);
 }
 
 function getStates(): WeakMap<Document, DocumentState> {
@@ -87,7 +88,7 @@ function apply(state: DocumentState, documentRef: Document): void {
   }
 
   for (const child of body.children) {
-    if (!(child instanceof HTMLElement)) continue;
+    if (!isHtmlElement(child)) continue;
     if (active.has(child) || isLiveRegion(child) || isNonVisual(child)) continue;
     if (state.hidden.has(child)) continue;
 

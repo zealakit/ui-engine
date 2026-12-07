@@ -8,6 +8,7 @@ import { getGlobalState } from "./global-state.js";
 import { nextId } from "./ids.js";
 import { isImeComposing } from "./ime.js";
 import { addFocusInListener, addKeydownListener } from "./listener-hub.js";
+import { isMap, isNode, isWeakMap } from "./realm.js";
 
 declare const process: { env: Record<string, string | undefined> } | undefined;
 
@@ -81,7 +82,7 @@ function isRegionRecord(value: unknown): value is RegionRecord {
   const element = record.element;
   return (
     typeof record.id === "string" &&
-    (element === null || element instanceof Object || typeof element === "function") &&
+    (element === null || typeof element === "object" || typeof element === "function") &&
     (record.parent === null || typeof record.parent === "string") &&
     (record.label === null || typeof record.label === "string") &&
     (record.mounted === undefined || typeof record.mounted === "boolean")
@@ -91,7 +92,7 @@ function isRegionRecord(value: unknown): value is RegionRecord {
 function isRegionsState(state: RegionsState): boolean {
   const candidate = state as Partial<RegionsState>;
   const { records, lastFocused } = candidate;
-  if (!(records instanceof Map) || !(lastFocused instanceof WeakMap)) {
+  if (!isMap(records) || !isWeakMap(lastFocused)) {
     return false;
   }
   for (const record of records.values()) {
@@ -103,7 +104,7 @@ function isRegionsState(state: RegionsState): boolean {
   const byElement = candidate.byElement;
   return (
     (detach === null || detach === undefined || typeof detach === "function") &&
-    (byElement === undefined || byElement instanceof WeakMap)
+    (byElement === undefined || isWeakMap(byElement))
   );
 }
 
@@ -125,7 +126,7 @@ function getRegionsState(): RegionsState {
  * been connected so E21 only prunes regions that really mounted.
  */
 function recordElement(state: RegionsState, record: RegionRecord): HTMLElement | null {
-  const element = record.element instanceof Function ? record.element() : record.element;
+  const element = typeof record.element === "function" ? record.element() : record.element;
   if (element !== null && isConnected(element)) {
     record.mounted = true;
     indexElement(state, record, element);
@@ -491,8 +492,9 @@ function cycle(state: RegionsState, event: KeyboardEvent, direction: 1 | -1): vo
   // when it is in a region, otherwise the document that produced the key event.
   const eventDocument = (event.target as Node | null)?.ownerDocument ?? document;
   const activeInEventDocument = eventDocument.activeElement;
-  const activeOwner =
-    activeInEventDocument instanceof Node ? owningRecord(state, activeInEventDocument) : null;
+  const activeOwner = isNode(activeInEventDocument)
+    ? owningRecord(state, activeInEventDocument)
+    : null;
   const cycleDocument =
     (activeOwner === null ? null : recordElement(state, activeOwner)?.ownerDocument) ??
     eventDocument;
@@ -506,7 +508,7 @@ function cycle(state: RegionsState, event: KeyboardEvent, direction: 1 | -1): vo
 
   const active = cycleDocument.activeElement;
   let index = -1;
-  if (active instanceof Node) {
+  if (isNode(active)) {
     // The innermost owning region is the current position; an outer region that
     // merely contains a nested one must not win (that would ping-pong).
     const owner = owningRecord(state, active);
@@ -543,7 +545,7 @@ function onFocusIn(event: FocusEvent): void {
   // would remember the host instead of the element that really got focus.
   const path = typeof event.composedPath === "function" ? event.composedPath() : [];
   const origin = path[0];
-  const target = origin instanceof Node ? origin : (event.target as Node | null);
+  const target = isNode(origin) ? origin : (event.target as Node | null);
   if (target === null || typeof target.nodeType !== "number") {
     return;
   }

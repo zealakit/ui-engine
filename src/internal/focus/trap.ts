@@ -1,4 +1,5 @@
 import type { FocusScopeRecord } from "../index.js";
+import { composedContains } from "../composed.js";
 import { getFocusScopesState, getTopScope, resolveElement } from "../index.js";
 import {
   firstVisibleElement,
@@ -53,18 +54,20 @@ export function handleTabKey(event: KeyboardEvent): void {
   }
 
   const active = getDeepActiveElement();
-  const inside = active !== null && (active === container || container.contains(active));
+  const inside = active !== null && composedContains(container, active);
+  const inShadow = active !== null && active.getRootNode() !== container.getRootNode();
   const isCandidate = active !== null && candidates.includes(active as HTMLElement);
+  const isLightNonCandidate = !inShadow && !isCandidate;
 
   if (event.shiftKey) {
-    if (!inside || !isCandidate || active === first) {
+    if (!inside || isLightNonCandidate || active === first) {
       event.preventDefault();
       focusElement(last);
     }
     return;
   }
 
-  if (!inside || !isCandidate || active === last) {
+  if (!inside || isLightNonCandidate || active === last) {
     event.preventDefault();
     focusElement(first);
   }

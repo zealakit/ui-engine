@@ -1,6 +1,7 @@
 import type { ElementSource } from "../types/index.js";
 import { devWarn, isImeComposing, resolveElement } from "../internal/index.js";
 import { focusElement } from "../internal/focusable.js";
+import { isElement, isPromiseLike } from "../internal/realm.js";
 
 /** Which arrow keys move focus. */
 export type RovingOrientation = "horizontal" | "vertical" | "both";
@@ -259,7 +260,7 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     for (const item of renderedItems()) {
       item.tabIndex = item === activeItem ? 0 : -1;
     }
-    if (container === null || !(container instanceof HTMLElement)) {
+    if (container === null || !isElement(container)) {
       return;
     }
     if (activeItem === null) {
@@ -291,7 +292,7 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     if (indexMode) {
       // Render first, then focus. A newer move bumps the token and wins (E27).
       const pending = ensureRendered(index);
-      if (pending instanceof Promise) {
+      if (isPromiseLike(pending)) {
         void pending.then(() => {
           if (token === focusToken && !destroyed) {
             focusItemAt(index, token);

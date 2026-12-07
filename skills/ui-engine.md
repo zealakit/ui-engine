@@ -32,10 +32,10 @@ Always declare `@zealakit/ui-engine` as both `peerDependencies` and `devDependen
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   }
 }
 ```
@@ -205,7 +205,7 @@ region.release();
 
 ## Stability Rules & Pitfalls
 
-- **`/internal` boundary (`X23`):** `@zealakit/ui-engine/internal` is strictly for sibling Zealakit packages that pin the exact beta version (`1.0.0-beta.1`); never re-export `/internal` types from any public `.d.ts` (`NQ12`).
+- **`/internal` boundary (`X23`):** `@zealakit/ui-engine/internal` is strictly for sibling Zealakit packages that pin the exact beta version (`1.0.0-beta.2`); never re-export `/internal` types from any public `.d.ts` (`NQ12`).
 - **Safe DOM (`NS3`/`P7`/`S1`/`S2`):** Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, or `style.cssText`; construct nodes with `document.createElement`, `textContent`, `setAttribute`, and `style.setProperty`.
 - **SSR safety:** Importing any subpath is side-effect-free. Do not use `createId()` for SSR markup that must match hydration; use framework IDs (`useId` / `$props.id()`) instead.
 - **Explicit cleanup:** Always call `layer.release()`, `scope.deactivate()`, `floating.destroy()`, `presence.destroy()`, `roving.destroy()`, `drag.destroy()`, and `region.release()` on unmount.

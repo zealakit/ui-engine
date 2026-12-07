@@ -201,3 +201,63 @@ test("[§7] computePosition keeps zero-size elements finite", () => {
   assert.ok(Number.isFinite(result.x));
   assert.ok(Number.isFinite(result.y));
 });
+
+test("[TEST-UE-05] computePosition handles cross-realm elements without instanceof HTMLElement", () => {
+  const foreignDoc = {
+    body: document.body,
+    documentElement: document.documentElement,
+    defaultView: {
+      innerWidth: 1024,
+      innerHeight: 768,
+      getComputedStyle: () => ({
+        direction: "ltr",
+        overflowX: "visible",
+        overflowY: "visible",
+        position: "static",
+        transform: "none",
+        borderLeftWidth: "0px",
+        borderTopWidth: "0px",
+        borderRightWidth: "0px",
+        borderBottomWidth: "0px",
+      }),
+    },
+  };
+
+  const makeForeignRectEl = (rect: Rect, offsetParent: Element | null = null) =>
+    ({
+      nodeType: 1,
+      tagName: "DIV",
+      style: {},
+      isConnected: true,
+      ownerDocument: foreignDoc,
+      parentElement: document.body,
+      offsetParent,
+      offsetWidth: rect.width,
+      offsetHeight: rect.height,
+      clientLeft: 0,
+      clientTop: 0,
+      clientWidth: rect.width,
+      clientHeight: rect.height,
+      scrollLeft: 0,
+      scrollTop: 0,
+      getBoundingClientRect: () => ({
+        ...rect,
+        top: rect.y,
+        left: rect.x,
+        right: rect.x + rect.width,
+        bottom: rect.y + rect.height,
+        toJSON: () => ({}),
+      }),
+    }) as unknown as HTMLElement;
+
+  const foreignOffsetParent = makeForeignRectEl({ x: 0, y: 0, width: 200, height: 200 });
+  const reference = makeForeignRectEl({ x: 20, y: 20, width: 80, height: 30 });
+  const floating = makeForeignRectEl({ x: 0, y: 0, width: 100, height: 40 }, foreignOffsetParent);
+  assert.equal(reference instanceof HTMLElement, false);
+  assert.equal(floating instanceof HTMLElement, false);
+  assert.equal(foreignOffsetParent instanceof HTMLElement, false);
+
+  const result = computePosition(reference, floating, { placement: "bottom-start" });
+  assert.ok(Number.isFinite(result.x));
+  assert.ok(Number.isFinite(result.y));
+});

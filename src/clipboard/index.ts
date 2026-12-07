@@ -183,6 +183,9 @@ export function isSafeUrlScheme(url: string, options?: SafeUrlOptions): boolean 
   if (cleaned.startsWith("#")) {
     return options?.allowHash ?? true;
   }
+  if (cleaned.startsWith("//")) {
+    return false;
+  }
   if (cleaned.startsWith("/") || cleaned.startsWith("./") || cleaned.startsWith("../")) {
     return options?.allowRelative ?? true;
   }

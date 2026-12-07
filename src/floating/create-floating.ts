@@ -4,6 +4,7 @@ import { resolveElement } from "../internal/element-source.js";
 import { autoUpdate, computePosition } from "../internal/position/index.js";
 import { waitForExit } from "../internal/presence/index.js";
 import { createLayer } from "../internal/layer/create-layer.js";
+import { isHtmlElement } from "../internal/realm.js";
 import type { DismissReason, LayerHandle } from "../types/index.js";
 import { anchorElement, resolvePortalTarget } from "./portal.js";
 import type {
@@ -184,7 +185,7 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
       open = true;
       generation += 1;
       const focusBefore = getDeepActiveElement();
-      session.returnFocus = focusBefore instanceof HTMLElement ? focusBefore : null;
+      session.returnFocus = isHtmlElement(focusBefore) ? focusBefore : null;
       moveIntoPortal(panel);
       const dismiss = options.dismiss ?? {};
       session.layer = createLayer({

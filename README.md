@@ -6,7 +6,7 @@ Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime 
 layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page.
 Zero runtime dependencies, no framework runtime, no styling.
 
-Status: **`1.0.0-beta.1` — beta pre-release; APIs may change until `1.0.0`.** The technical spec
+Status: **`1.0.0-beta.2` — beta pre-release; APIs may change until `1.0.0`.** The technical spec
 and the decisions taken while implementing it live in
 [`specs/`](https://github.com/zealakit/ui-engine/blob/main/specs/).
 
@@ -26,7 +26,7 @@ Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/f
 `/presence`, `/drag`, and `/clipboard`. The `@zealakit/ui-engine/internal` entry is for Zealakit
 packages only: it has no SemVer promise and is not documented here. It changes only in a **minor**
 engine release, never a patch, and a package that imports it declares the peer as `~<minor>`
-(during the beta: exactly `1.0.0-beta.1`).
+(during the beta: exactly `1.0.0-beta.2`).
 
 ## Install
 
@@ -41,8 +41,8 @@ a regular dependency:
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.2" }
 }
 ```
 

@@ -72,3 +72,71 @@ test("[E17] nested modals stack boundaries and support exempt elements", () => {
   releaseA();
   assert.equal(document.querySelectorAll("[inert]").length, 0);
 });
+
+test("[TEST-UE-02] dynamic sibling appended while createModalBackground is active remains interactive", () => {
+  const bg = document.createElement("main");
+  const modal = document.createElement("div");
+  document.body.append(bg, modal);
+
+  const release = createModalBackground(modal);
+  cleanups.push(release);
+
+  assert.equal(bg.hasAttribute("inert"), true);
+
+  // Appended after activation (e.g. a subsequent portal): snapshot-on-push does not hide it.
+  const dynamicSibling = document.createElement("div");
+  document.body.append(dynamicSibling);
+  assert.equal(dynamicSibling.hasAttribute("inert"), false);
+  assert.equal(dynamicSibling.hasAttribute("aria-hidden"), false);
+
+  release();
+  assert.equal(bg.hasAttribute("inert"), false);
+  assert.equal(dynamicSibling.hasAttribute("inert"), false);
+});
+
+test("[TEST-UE-05] cross-realm elements are marked inert and restored without instanceof HTMLElement", () => {
+  const makeForeignElement = (tagName: string) => {
+    const attrs = new Map<string, string>();
+    return {
+      nodeType: 1,
+      tagName,
+      style: {},
+      isConnected: true,
+      parentElement: null as unknown,
+      ownerDocument: null as unknown,
+      hasAttribute: (name: string) => attrs.has(name),
+      getAttribute: (name: string) => attrs.get(name) ?? null,
+      setAttribute: (name: string, value: string) => {
+        attrs.set(name, value);
+      },
+      removeAttribute: (name: string) => {
+        attrs.delete(name);
+      },
+    };
+  };
+
+  const foreignBg = makeForeignElement("SECTION");
+  const foreignModal = makeForeignElement("DIV");
+  const foreignBody = {
+    ...makeForeignElement("BODY"),
+    children: [foreignBg, foreignModal],
+  };
+  const foreignDoc = { body: foreignBody };
+  foreignBg.parentElement = foreignBody;
+  foreignModal.parentElement = foreignBody;
+  foreignBg.ownerDocument = foreignDoc;
+  foreignModal.ownerDocument = foreignDoc;
+
+  assert.equal(foreignBg instanceof HTMLElement, false);
+
+  const release = createModalBackground(foreignModal as unknown as HTMLElement);
+  cleanups.push(release);
+
+  assert.equal(foreignBg.hasAttribute("inert"), true);
+  assert.equal(foreignBg.getAttribute("aria-hidden"), "true");
+  assert.equal(foreignModal.hasAttribute("inert"), false);
+
+  release();
+  assert.equal(foreignBg.hasAttribute("inert"), false);
+  assert.equal(foreignBg.hasAttribute("aria-hidden"), false);
+});

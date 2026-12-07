@@ -1,5 +1,6 @@
 import type { ElementSource, FocusScopeHandle, FocusScopeOptions } from "../../types/index.js";
 import type { FocusScopeRecord, FocusScopesState } from "../index.js";
+import { composedContains } from "../composed.js";
 import {
   devWarn,
   findRecord,
@@ -136,7 +137,7 @@ function captureRestoreTarget(
 /** §5 `initialFocus` table, with D22 short-circuiting when focus is already in. */
 function applyInitialFocus(record: FocusScopeRecord, container: HTMLElement): void {
   const active = getDeepActiveElement();
-  if (active !== null && (active === container || container.contains(active))) {
+  if (active !== null && composedContains(container, active)) {
     return;
   }
 
@@ -250,7 +251,7 @@ function shouldReturnFocus(record: FocusScopeRecord, options?: { returnFocus?: b
     return true;
   }
 
-  return container === active || container.contains(active);
+  return composedContains(container, active);
 }
 
 /**

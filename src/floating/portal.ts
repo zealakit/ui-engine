@@ -1,11 +1,12 @@
 import { composedContains } from "../internal/composed.js";
 import { resolveElement } from "../internal/element-source.js";
 import { getLayersState } from "../internal/layers.js";
+import { isElement } from "../internal/realm.js";
 import type { PositionReference } from "../internal/position/types.js";
 
 /** The element a reference stands for: itself, or the `contextElement` of a virtual reference. */
 export function anchorElement(anchor: PositionReference): Element | null {
-  if (anchor instanceof Element) return anchor;
+  if (isElement(anchor)) return anchor;
   return anchor.contextElement ?? null;
 }
 

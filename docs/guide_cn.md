@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide_vi.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide_cn.md)
 
-本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.1`）的交互层。
+本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.2`）的交互层。
 
 ## 1. 安装与依赖规则
 
@@ -21,15 +21,15 @@ pnpm add @zealakit/ui-engine
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   }
 }
 ```
 
-如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.1`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
+如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.2`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
 
 ## 2. 公开子路径
 
