@@ -18,9 +18,12 @@ is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every st
 3. **While unpublished (D23)** shapes may still change, but every change updates this file and the
    shape test in the same commit.
 4. **No DOM nodes before `document` exists.** `layers` and `focus-scopes` state exists on the server;
-   region elements only appear once `document` is available (`announcer`).
+   region elements only appear once `document` is available (`announcer`). `createId` uses a local
+   counter when `document` is undefined so SSR requests never mutate `globalThis`.
 5. Collections keyed by page objects are `Set`, `Map`, or `WeakMap`; documents are `WeakMap` keys so
-   detached documents are not retained.
+   detached documents are not retained (`listeners`, `modal-background`).
+6. **Non-extensible safety.** `writeMeta` and version-mismatch warning tracking guard against
+   non-extensible/frozen state objects via `Object.isExtensible`.
 
 ## Trust model
 

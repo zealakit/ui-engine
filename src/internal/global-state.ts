@@ -41,6 +41,7 @@ export const ENGINE_VERSION = "1.0.0-beta.2";
 export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
 
 const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
+const fallbackWarned = new WeakMap<object, Set<string>>();
 
 /**
  * Rejects a state object whose protocol metadata is valid but whose value has
@@ -167,6 +168,10 @@ function readMeta(state: object): StateMeta | null {
 
 /** @param state A freshly created state object. */
 function writeMeta(state: object): void {
+  if (!Object.isExtensible(state)) {
+    return;
+  }
+
   Object.defineProperty(state, STATE_META_KEY, {
     configurable: false,
     enumerable: false,
@@ -186,6 +191,15 @@ function readWarnedVersions(state: object): Set<string> {
     typeof (existing as Set<string>).delete === "function"
   ) {
     return existing as Set<string>;
+  }
+
+  if (!Object.isExtensible(state)) {
+    let local = fallbackWarned.get(state);
+    if (local === undefined) {
+      local = new Set<string>();
+      fallbackWarned.set(state, local);
+    }
+    return local;
   }
 
   const warned = new Set<string>();

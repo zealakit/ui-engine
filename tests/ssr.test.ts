@@ -187,3 +187,31 @@ test("[NFR-5] importing /clipboard with no DOM is inert and helpers run in Node"
   assert.equal(result.safeHttps, true);
   assert.equal(result.safeJs, false);
 });
+
+test("[NFR-5] createId during SSR does not mutate globalThis", () => {
+  const script = `
+    const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
+    const { createId } = await import("./dist/index.js");
+    const first = createId("ssr");
+    const second = createId("ssr");
+    const addedSymbols = Object.getOwnPropertySymbols(globalThis)
+      .filter((key) => !beforeSymbols.includes(key))
+      .map(String);
+    console.log(JSON.stringify({
+      documentType: typeof document,
+      first,
+      second,
+      addedSymbols,
+    }));
+  `;
+  const result = runWithoutDom<{
+    documentType: string;
+    first: string;
+    second: string;
+    addedSymbols: string[];
+  }>(script);
+  assert.equal(result.documentType, "undefined");
+  assert.equal(result.first, "zealakit-ssr-1");
+  assert.equal(result.second, "zealakit-ssr-2");
+  assert.deepEqual(result.addedSymbols, []);
+});

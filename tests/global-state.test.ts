@@ -184,3 +184,35 @@ test("[S3] a cross-realm warned-versions set is reused", () => {
   assert.equal(warnings.length, 1);
   assert.deepEqual([...pairs], [`${otherVersion} -> ${currentVersion}`]);
 });
+
+test("[S3] frozen foreign state does not throw when warning on version mismatch", () => {
+  reset("layers");
+  const currentVersion: string = ENGINE_VERSION;
+  const otherVersion = currentVersion === "0.0.1" ? "0.0.2" : "0.0.1";
+  const frozen: { stack: string[] } = { stack: [] };
+  Object.defineProperty(frozen, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: otherVersion },
+  });
+  Object.freeze(frozen);
+  store[stateKey("layers")] = frozen;
+
+  const originalWarn = console.warn;
+  const warnings: unknown[][] = [];
+  console.warn = (...args: unknown[]): void => {
+    warnings.push(args);
+  };
+  try {
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      frozen,
+    );
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      frozen,
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(warnings.length, 1);
+});

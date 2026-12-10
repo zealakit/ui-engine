@@ -52,8 +52,9 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
 | Agent layer | `.agents/` | Instructions, rules, skills (`ui-engine`, `readme-system`) |
 
-The beta.1 kernel (state protocol, layer stack, focus scope, scroll lock, id) is complete and
-public, and the `/pointer`, `/keyboard`, and `/position` subpaths are public.
+The `1.0.0-beta.2` kernel (state protocol, layer stack, focus scope, scroll lock, id, announcer)
+and subpaths (`/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, `/clipboard`)
+are public.
 
 ## Commands
 
@@ -113,9 +114,9 @@ postinstall). It has no `packages` field and does not make this a monorepo.
 7. **Spec wins.** If code and spec disagree, change the code. Rows marked *proposed* in the spec
    need a decision before they are implemented.
 8. **Release is user-led (D23).** Never publish, tag, push, bump the version, or run
-   `changeset pre enter` / `version` / `publish`. Changesets are notes only; the version stays
-   `1.0.0-beta.1` until the user releases. The release workflow runs in the protected
-   `npm-publish` environment the user creates and refuses unless `private === true` was removed.
+   `changeset pre enter` / `version` / `publish`. Changesets are notes only; the current version
+   is `1.0.0-beta.2` until the user releases. The release workflow runs in the protected
+   `npm-publish` environment the user creates and refuses when `private === true`.
 
 ## Conventions
 
