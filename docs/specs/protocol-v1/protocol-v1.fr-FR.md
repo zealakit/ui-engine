@@ -13,13 +13,10 @@
    `{ protocol, version }`.
 3. **Tant que non publié (D23)**, les formes peuvent encore changer, mais chaque modification met à jour ce fichier et le
    test de forme dans le même commit.
-4. **Aucun nœud DOM avant l'existence de `document`.** L'état `layers` et `focus-scopes` existe sur le serveur ;
-   les éléments de région n'apparaissent qu'une fois `document` disponible (`announcer`). `createId` utilise un compteur
-   local lorsque `document` est indéfini afin que les requêtes SSR ne mutent jamais `globalThis`.
+4. **Aucun nœud DOM avant l'existence de `document`.** Les états `layers` et `focus-scopes` existent sur le serveur ; les éléments de région n'apparaissent qu'une fois `document` disponible (`announcer`). `createId` utilise un compteur local lorsque `document` est `undefined` afin que les requêtes SSR ne mutent jamais `globalThis`, initialise l'état `ids` depuis ce compteur si `document` apparaît ensuite dans le même runtime et valide que `next` est un entier sûr `< Number.MAX_SAFE_INTEGER`.
 5. Les collections indexées par des objets de page sont `Set`, `Map` ou `WeakMap` ; les documents sont des clés `WeakMap` afin que
    les documents détachés ne soient pas retenus (`listeners`, `modal-background`).
-6. **Sécurité de non-extensibilité.** `writeMeta` et le suivi des avertissements de discordance de version protègent contre
-   les objets d'état non extensibles/gelés via `Object.isExtensible`.
+6. **Sécurité de non-extensibilité.** `writeMeta` lève une `TypeError` si une fabrique d'état retourne un objet non extensible afin d'éviter une réinitialisation silencieuse du singleton. Le suivi des avertissements de discordance de version protège contre les objets externes non extensibles et les descripteurs `state-warned` non configurables, en basculant vers une `WeakMap` partagée sur `globalThis` sous `Symbol.for("@zealakit/ui-engine/state-warned-fallback")` (ou locale au module si `globalThis` n'est pas extensible).
 
 ## Modèle de confiance
 

@@ -20,6 +20,10 @@ function walk(dir) {
 // Decided kernel rules: E rows (§8, D1) and every numbered rule of §3–§6.
 const spec = readFileSync(join(root, "docs/specs/ui-engine-spec/ui-engine-spec.vi-VN.md"), "utf8");
 const eCodes = [...spec.matchAll(/^\|\s*(E\d+)\s*\|/gm)].map((match) => match[1]);
+if (eCodes.length === 0) {
+  console.error("check-spec-coverage: no E* requirement codes found in ui-engine-spec.vi-VN.md");
+  process.exit(1);
+}
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
 const ruleCodes = [
   ...range(1, 6).map((n) => `§3.${n}`),
@@ -52,7 +56,7 @@ const testFiles = [
 
 for (const file of testFiles) {
   const source = readFileSync(file, "utf8");
-  const titles = [...source.matchAll(/(?:test|test\.skip)\(\s*(?:`([^`]+)`|"([^"]+)"|'([^']+)')/g)];
+  const titles = [...source.matchAll(/\btest\(\s*(?:`([^`]+)`|"([^"]+)"|'([^']+)')/g)];
   for (const title of titles) {
     const text = title[1] ?? title[2] ?? title[3] ?? "";
     for (const bracket of text.matchAll(/\[([^\]]+)\]/g)) {

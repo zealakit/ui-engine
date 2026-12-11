@@ -9,7 +9,7 @@ const base = "https://github.com/zealakit/ui-engine/blob/main";
 const locales = ["en-US", "vi-VN", "zh-CN", "ru-RU", "es-ES", "ja-JP", "lo-LA", "fr-FR", "de-DE"];
 const overviewFiles = locales.map((locale) => `docs/overview/overview.${locale}.md`);
 const guideFiles = locales.map((locale) => `docs/guide/guide.${locale}.md`);
-const { name } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const { name, version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 const errors = [];
 const fail = (message) => errors.push(message);
@@ -19,7 +19,7 @@ const strip = (text) => text.replace(/```[\s\S]*?```/g, (block) => block.replace
 const headings = (text) =>
   [...text.matchAll(/^(#{1,6}) (.+)$/gm)].map((match) => `${match[1]} ${match[2]}`);
 
-const codeBlocks = (text) => [...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => m[0]);
+const codeBlocks = (text) => [...text.matchAll(/```[^\r\n]*\r?\n([\s\S]*?)```/g)].map((m) => m[0]);
 
 const tableShapes = (text) =>
   strip(text)
@@ -145,27 +145,42 @@ function checkTranslatedGroup(groupName, files, sourceFile, { checkStatus = fals
     if (checkStatus) {
       const sourceStatus = statusCodeSpans(source);
       const status = statusCodeSpans(text);
-      if (JSON.stringify(sourceStatus) !== JSON.stringify(status)) {
+      if (sourceStatus === null) {
+        fail(`${sourceFile}: missing status line`);
+      } else if (status === null) {
+        fail(`${file}: missing status line`);
+      } else if (JSON.stringify(sourceStatus) !== JSON.stringify(status)) {
         fail(`${file}: status line inline code differs from ${sourceFile}`);
       }
     }
   }
 }
 
+function lstatSafe(filePath) {
+  try {
+    return lstatSync(filePath);
+  } catch {
+    return null;
+  }
+}
+
 // 1. Root README.md regular file (no docs/README.md)
+if (lstatSafe(join(root, "docs/README.md")) !== null) {
+  fail("docs/README.md must not exist (keep README.md at root only)");
+}
 const rootReadme = join(root, "README.md");
-if (!existsSync(rootReadme)) {
+const rootStat = lstatSafe(rootReadme);
+if (rootStat === null) {
   fail("README.md is missing");
+} else if (rootStat.isSymbolicLink() || !rootStat.isFile()) {
+  fail("README.md must be a regular file at root (not a symlink)");
 } else {
-  const stat = lstatSync(rootReadme);
-  if (existsSync(join(root, "docs/README.md"))) {
-    fail("docs/README.md must not exist (keep README.md at root only)");
-  }
-  if (stat.isSymbolicLink() || !stat.isFile()) {
-    fail("README.md must be a regular file at root (not a symlink)");
-  }
   const readmeText = readFileSync(rootReadme, "utf8");
   checkCommon("README.md", readmeText, { requireNote: true });
+  const rootStatus = statusCodeSpans(readmeText);
+  if (rootStatus === null || !rootStatus.some((span) => span.includes(version))) {
+    fail(`README.md: status line must mention package version "${version}"`);
+  }
   for (const file of [...overviewFiles, ...guideFiles]) {
     if (!readmeText.includes(`](${base}/${file})`)) {
       fail(`README.md: missing link to ${file}`);

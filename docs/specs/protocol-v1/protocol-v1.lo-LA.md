@@ -13,13 +13,10 @@
    `{ protocol, version }`.
 3. **ໃນຂະນະທີ່ຍັງບໍ່ທັນໄດ້ເຜີຍແຜ່ (D23)** ຮູບຮ່າງອາດຍັງປ່ຽນແປງໄດ້, ແຕ່ທຸກໆການປ່ຽນແປງຕ້ອງອັບເດດໄຟລ໌ນີ້ ແລະ
    ການທົດສອບຮູບຮ່າງໃນ commit ດຽວກັນ.
-4. **ບໍ່ມີ DOM nodes ກ່ອນ `document` ມີຢູ່.** ສະຖານະ `layers` ແລະ `focus-scopes` ມີຢູ່ເທິງ server;
-   ອົງປະກອບ region ຈະປາກົດສະເພາະເມື່ອ `document` ສາມາດໃຊ້ໄດ້ (`announcer`). `createId` ໃຊ້ຕົວນັບພາຍໃນ
-   ເມື່ອ `document` ເປັນ undefined ເພື່ອໃຫ້ SSR requests ບໍ່ປ່ຽນແປງ `globalThis` ເດັດຂາດ.
+4. **ບໍ່ມີ DOM nodes ກ່ອນ `document` ຈະມີຢູ່.** state ຂອງ `layers` ແລະ `focus-scopes` ມີຢູ່ເທິງ server; region elements ຈະປາກົດເມື່ອ `document` ພ້ອມໃຊ້ງານເທົ່ານັ້ນ (`announcer`). `createId` ໃຊ້ local counter ເມື່ອ `document` ເປັນ `undefined` ເພື່ອບໍ່ໃຫ້ SSR requests ປ່ຽນແປງ `globalThis`, ກຳນົດຄ່າເລີ່ມຕົ້ນໃຫ້ `ids` state ຈາກ counter ນັ້ນຖ້າ `document` ປາກົດພາຍຫຼັງໃນ runtime ດຽວກັນ, ແລະ ກວດສອບວ່າ `next` ເປັນ safe integer `< Number.MAX_SAFE_INTEGER`.
 5. Collections ທີ່ໃຊ້ page objects ເປັນ key ແມ່ນ `Set`, `Map`, ຫຼື `WeakMap`; documents ແມ່ນ `WeakMap` keys ເພື່ອບໍ່ໃຫ້
    detached documents ຖືກເກັບຮັກສາໄວ້ (`listeners`, `modal-background`).
-6. **ຄວາມປອດໄພຕໍ່ Non-extensible.** `writeMeta` ແລະ ການຕິດຕາມຄຳເຕືອນ version ບໍ່ກົງກັນປ້ອງກັນ
-   state objects ທີ່ non-extensible/frozen ຜ່ານ `Object.isExtensible`.
+6. **ຄວາມປອດໄພຕໍ່ Non-extensible.** `writeMeta` ຈະໂຍນ `TypeError` ຖ້າ state factory ສົ່ງຄືນ non-extensible object ເພື່ອບໍ່ໃຫ້ singleton ຖືກ reset ໂດຍງຽບໆ. ການຕິດຕາມຄຳເຕືອນ version ບໍ່ກົງກັນປ້ອງກັນທັງ foreign objects ທີ່ non-extensible ແລະ descriptor `state-warned` ທີ່ `configurable: false`, ໂດຍ fallback ໄປໃຊ້ shared `WeakMap` ເທິງ `globalThis` ພາຍໃຕ້ `Symbol.for("@zealakit/ui-engine/state-warned-fallback")` (ຫຼື module-local `WeakMap` ຖ້າ `globalThis` ເປັນ non-extensible).
 
 ## ຮູບແບບຄວາມໄວ້ວາງໃຈ
 

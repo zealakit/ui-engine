@@ -123,7 +123,7 @@ for (const [name, measured] of Object.entries(measurements)) {
 
   for (const metric of metrics) {
     const limit = budget?.[metric];
-    if (typeof limit !== "number" || measured[metric] <= limit) {
+    if (typeof limit !== "number" || limit <= 0 || measured[metric] <= limit) {
       continue;
     }
 

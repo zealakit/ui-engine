@@ -5,7 +5,9 @@ type IdState = {
 };
 
 function isIdState(state: IdState): boolean {
-  return Number.isInteger(state.next) && state.next >= 1;
+  return (
+    Number.isSafeInteger(state.next) && state.next >= 1 && state.next < Number.MAX_SAFE_INTEGER
+  );
 }
 
 let ssrNextId = 1;
@@ -29,7 +31,7 @@ export function nextId(prefix?: string): string {
     id = ssrNextId;
     ssrNextId += 1;
   } else {
-    const state = getGlobalState<IdState>("ids", () => ({ next: 1 }), isIdState);
+    const state = getGlobalState<IdState>("ids", () => ({ next: ssrNextId }), isIdState);
     id = state.next;
     state.next += 1;
   }

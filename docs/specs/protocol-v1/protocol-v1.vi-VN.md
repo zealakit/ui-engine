@@ -13,13 +13,10 @@
    `{ protocol, version }`.
 3. **Khi chưa publish (D23)** cấu trúc vẫn có thể thay đổi, nhưng mọi thay đổi phải cập nhật file này và
    test cấu trúc trong cùng một commit.
-4. **Không tạo node DOM trước khi `document` tồn tại.** Trạng thái `layers` và `focus-scopes` tồn tại trên server;
-   các phần tử region chỉ xuất hiện khi có `document` (`announcer`). `createId` dùng bộ đếm cục bộ
-   khi `document` là undefined để các request SSR không bao giờ làm thay đổi `globalThis`.
+4. **Không có DOM node trước khi `document` tồn tại.** Trạng thái `layers` và `focus-scopes` tồn tại trên server; các phần tử vùng chỉ xuất hiện khi `document` sẵn sàng (`announcer`). `createId` dùng bộ đếm cục bộ khi `document` là `undefined` để request SSR không bao giờ thay đổi `globalThis`, khởi tạo `ids` từ bộ đếm này nếu `document` xuất hiện sau trong cùng runtime, và xác thực `next` là số nguyên an toàn `< Number.MAX_SAFE_INTEGER`.
 5. Các tập hợp khóa theo đối tượng trang là `Set`, `Map`, hoặc `WeakMap`; các document là khóa `WeakMap` để
    các document đã tách không bị giữ lại (`listeners`, `modal-background`).
-6. **An toàn với đối tượng không mở rộng được.** `writeMeta` và cơ chế theo dõi cảnh báo lệch version kiểm tra
-   các đối tượng trạng thái không mở rộng được/bị đóng băng thông qua `Object.isExtensible`.
+6. **An toàn với đối tượng không mở rộng được.** `writeMeta` ném `TypeError` nếu factory trạng thái trả về đối tượng không mở rộng được để singleton không bị reset âm thầm. Cơ chế theo dõi cảnh báo lệch version kiểm tra cả đối tượng ngoài không mở rộng được lẫn descriptor `state-warned` có `configurable: false`, dùng `WeakMap` dùng chung trên `globalThis` dưới khóa `Symbol.for("@zealakit/ui-engine/state-warned-fallback")` (hoặc `WeakMap` cục bộ nếu `globalThis` không mở rộng được).
 
 ## Mô hình tin cậy
 

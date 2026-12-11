@@ -13,13 +13,10 @@
    `{ protocol, version }`。
 3. **未发布期间（D23）** 结构仍可变更，但每次变更必须在同一提交中更新本文件和
    结构测试。
-4. **在 `document` 存在之前不创建 DOM 节点。** `layers` 和 `focus-scopes` 状态在服务端存在；
-   region 元素仅在 `document` 可用时才出现（`announcer`）。`createId` 在 `document` 为 undefined 时
-   使用局部计数器，使 SSR 请求永不修改 `globalThis`。
+4. **在 `document` 存在前不创建 DOM 节点。** `layers` 和 `focus-scopes` 状态在服务端即存在；区域元素仅在 `document` 可用时出现（`announcer`）。当 `document` 为 `undefined` 时，`createId` 使用局部计数器以确保 SSR 请求绝不修改 `globalThis`；若同一运行时随后出现 `document`，则以该计数器初始化 `ids` 状态，并校验 `next` 为 `< Number.MAX_SAFE_INTEGER` 的安全整数。
 5. 以页面对象为键的集合使用 `Set`、`Map` 或 `WeakMap`；document 使用 `WeakMap` 作为键，以便
    已分离的 document 不会被滞留（`listeners`、`modal-background`）。
-6. **不可扩展对象安全性。** `writeMeta` 和版本不匹配警告跟踪通过 `Object.isExtensible`
-   防备不可扩展/冻结的状态对象。
+6. **不可扩展对象安全性。** 若状态工厂返回不可扩展对象，`writeMeta` 直接抛出 `TypeError`，避免单例被静默重置。版本不匹配警告跟踪同时防范不可扩展的外部对象以及 `configurable: false` 的 `state-warned` 属性描述符，并回退到挂载于 `globalThis` 的共享 `WeakMap`（`Symbol.for("@zealakit/ui-engine/state-warned-fallback")`；若 `globalThis` 不可扩展则使用模块局部 `WeakMap`）。
 
 ## 信任模型
 

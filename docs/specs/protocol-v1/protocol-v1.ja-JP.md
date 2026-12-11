@@ -12,13 +12,10 @@
    メタデータは `{ protocol, version }` を保持する列挙不可（non-enumerable）な `Symbol.for("@zealakit/ui-engine/state-meta")` である。
 3. **未公開の間（D23）** は形状を変更できるが、変更するたびに同じコミット内でこのファイルと
    形状テストを更新する。
-4. **`document` が存在する前に DOM ノードを作らない。** `layers` と `focus-scopes` の状態はサーバー上にも存在するが、
-   リージョン要素は `document` が利用可能になった後にのみ現れる（`announcer`）。`createId` は `document` が未定義のとき
-   ローカルカウンターを使用するため、SSR リクエストが `globalThis` を変更することは決してない。
+4. **`document` が存在する前に DOM ノードを生成しない。** `layers` と `focus-scopes` の状態はサーバー上でも存在するが、リージョン要素は `document` が利用可能になってから生成される（`announcer`）。`document` が `undefined` のとき `createId` はローカルカウンタを使用して SSR リクエストが `globalThis` を変更しないようにし、同一ランタイムで後から `document` が現れた場合はそのカウンタ値で `ids` 状態を初期化し、`next` が `< Number.MAX_SAFE_INTEGER` の安全な整数であることを検証する。
 5. ページオブジェクトをキーとするコレクションは `Set`, `Map`, または `WeakMap` とする；デタッチされたドキュメントが
    保持されないよう、ドキュメントは `WeakMap` のキーとする（`listeners`, `modal-background`）。
-6. **非拡張オブジェクトの安全性。** `writeMeta` とバージョン不一致警告の追跡は、`Object.isExtensible` を通じて
-   拡張不可（non-extensible）/凍結（frozen）された状態オブジェクトから保護する。
+6. **非拡張オブジェクトの安全性。** 状態ファクトリが非拡張オブジェクトを返した場合、シングルトンの暗黙的なリセットを防ぐため `writeMeta` は `TypeError` を送出する。バージョン不一致警告の追跡は非拡張の外部オブジェクトおよび `configurable: false` の `state-warned` ディスクリプタから保護し、`Symbol.for("@zealakit/ui-engine/state-warned-fallback")` 下の `globalThis` 共有 `WeakMap`（`globalThis` が非拡張の場合はモジュールローカル `WeakMap`）へフォールバックする。
 
 ## 信頼モデル
 

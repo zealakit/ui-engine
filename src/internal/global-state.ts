@@ -41,7 +41,27 @@ export const ENGINE_VERSION = "1.0.0-beta.3";
 export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
 
 const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
-const fallbackWarned = new WeakMap<object, Set<string>>();
+const STATE_WARNED_FALLBACK_KEY = Symbol.for("@zealakit/ui-engine/state-warned-fallback");
+const localFallbackWarned = new WeakMap<object, Set<string>>();
+
+function getFallbackWarned(): WeakMap<object, Set<string>> {
+  const store = globalThis as unknown as GlobalStore;
+  const existing = store[STATE_WARNED_FALLBACK_KEY];
+  if (
+    typeof existing === "object" &&
+    existing !== null &&
+    typeof (existing as WeakMap<object, Set<string>>).get === "function" &&
+    typeof (existing as WeakMap<object, Set<string>>).set === "function"
+  ) {
+    return existing as WeakMap<object, Set<string>>;
+  }
+  if (!Object.isExtensible(globalThis)) {
+    return localFallbackWarned;
+  }
+  const map = new WeakMap<object, Set<string>>();
+  store[STATE_WARNED_FALLBACK_KEY] = map;
+  return map;
+}
 
 /**
  * Rejects a state object whose protocol metadata is valid but whose value has
@@ -169,7 +189,7 @@ function readMeta(state: object): StateMeta | null {
 /** @param state A freshly created state object. */
 function writeMeta(state: object): void {
   if (!Object.isExtensible(state)) {
-    return;
+    throw new TypeError("[@zealakit/ui-engine] State factory must return an extensible object.");
   }
 
   Object.defineProperty(state, STATE_META_KEY, {
@@ -193,13 +213,15 @@ function readWarnedVersions(state: object): Set<string> {
     return existing as Set<string>;
   }
 
-  if (!Object.isExtensible(state)) {
-    let local = fallbackWarned.get(state);
-    if (local === undefined) {
-      local = new Set<string>();
-      fallbackWarned.set(state, local);
+  const descriptor = Object.getOwnPropertyDescriptor(state, STATE_WARNED_KEY);
+  if (!Object.isExtensible(state) || (descriptor !== undefined && !descriptor.configurable)) {
+    const fallback = getFallbackWarned();
+    let shared = fallback.get(state);
+    if (shared === undefined) {
+      shared = new Set<string>();
+      fallback.set(state, shared);
     }
-    return local;
+    return shared;
   }
 
   const warned = new Set<string>();

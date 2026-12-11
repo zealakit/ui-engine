@@ -215,3 +215,18 @@ test("[NFR-5] createId during SSR does not mutate globalThis", () => {
   assert.equal(result.second, "zealakit-ssr-2");
   assert.deepEqual(result.addedSymbols, []);
 });
+
+test("[NFR-5] createId does not collide when document appears after SSR calls", () => {
+  const script = `
+    const { createId } = await import("./dist/index.js");
+    const first = createId("mix");
+    const second = createId("mix");
+    globalThis.document = {};
+    const third = createId("mix");
+    console.log(JSON.stringify({ first, second, third }));
+  `;
+  const result = runWithoutDom<{ first: string; second: string; third: string }>(script);
+  assert.equal(result.first, "zealakit-mix-1");
+  assert.equal(result.second, "zealakit-mix-2");
+  assert.equal(result.third, "zealakit-mix-3");
+});

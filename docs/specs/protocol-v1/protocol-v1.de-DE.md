@@ -13,13 +13,10 @@
    `{ protocol, version }`.
 3. **Solange unveröffentlicht (D23)** dürfen sich Formen noch ändern, aber jede Änderung aktualisiert diese Datei und den
    Form-Test im selben Commit.
-4. **Keine DOM-Knoten vor Existenz von `document`.** `layers`- und `focus-scopes`-Zustand existiert auf dem Server;
-   Region-Elemente erscheinen erst, sobald `document` verfügbar ist (`announcer`). `createId` nutzt einen lokalen
-   Zähler, wenn `document` undefined ist, sodass SSR-Requests niemals `globalThis` mutieren.
+4. **Keine DOM-Knoten vor der Existenz von `document`.** Die Zustände `layers` und `focus-scopes` existieren auf dem Server; Region-Elemente erscheinen erst, sobald `document` verfügbar ist (`announcer`). `createId` verwendet bei `document === undefined` einen lokalen Zähler, damit SSR-Anfragen `globalThis` nicht mutieren, initialisiert den `ids`-Zustand aus diesem Zähler, falls `document` später in derselben Runtime erscheint, und validiert `next` als sichere Ganzzahl `< Number.MAX_SAFE_INTEGER`.
 5. Collections, die nach Seitenobjekten geschlüsselt sind, sind `Set`, `Map` oder `WeakMap`; Dokumente sind `WeakMap`-Schlüssel, sodass
    getrennte Dokumente nicht festgehalten werden (`listeners`, `modal-background`).
-6. **Sicherheit bei Nicht-Erweiterbarkeit.** `writeMeta` und die Verfolgung von Versionskonflikt-Warnungen schützen über
-   `Object.isExtensible` vor nicht-erweiterbaren/eingefrorenen Zustandsobjekten.
+6. **Sicherheit bei Nicht-Erweiterbarkeit.** `writeMeta` wirft einen `TypeError`, wenn eine Zustands-Factory ein nicht-erweiterbares Objekt zurückgibt, damit Singletons nicht still zurückgesetzt werden. Die Verfolgung von Versionskonflikt-Warnungen schützt gegen nicht-erweiterbare Fremdobjekte sowie nicht-konfigurierbare `state-warned`-Deskriptoren und fällt auf eine geteilte `WeakMap` auf `globalThis` unter `Symbol.for("@zealakit/ui-engine/state-warned-fallback")` zurück (oder eine modullokale `WeakMap`, falls `globalThis` nicht erweiterbar ist).
 
 ## Vertrauensmodell
 
