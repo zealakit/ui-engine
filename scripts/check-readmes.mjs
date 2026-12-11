@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Verifies the README system described in .agents/skills/readme-system/SKILL.md.
-import { existsSync, readFileSync } from "node:fs";
+// Verifies the README & localized docs system described in .agents/skills/readme-system/SKILL.md.
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = "https://github.com/zealakit/ui-engine/blob/main";
-const files = ["README.md", "README_VI.md", "README_CN.md"];
+const locales = ["en-US", "vi-VN", "zh-CN", "ru-RU", "es-ES", "ja-JP", "lo-LA", "fr-FR", "de-DE"];
+const overviewFiles = locales.map((locale) => `docs/overview/overview.${locale}.md`);
+const guideFiles = locales.map((locale) => `docs/guide/guide.${locale}.md`);
 const { name } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 const errors = [];
@@ -25,7 +27,7 @@ const tableShapes = (text) =>
     .filter((line) => line.startsWith("|"))
     .map((line) => (line.match(/(?<!\\)\|/g) ?? []).length);
 
-const STATUS_LINE = /^(Status:|Trạng thái:|状态：)/;
+const STATUS_LINE = /^(Status:|Trạng thái:|状态：|Статус:|Estado:|ステータス:|ສະຖານະ:|Statut\s*:)/;
 /** A cell is "fixed" when it holds only inline code, numbers, punctuation and spaces. */
 const FIXED_CELL = /^[\s\p{N}\p{P}]*$/u;
 const codeSpans = (text) => [...text.matchAll(/`([^`]*)`/g)].map((match) => match[1]);
@@ -63,80 +65,137 @@ const statusCodeSpans = (text) => {
   return codeSpans(paragraph.join("\n"));
 };
 
-const texts = {};
-for (const file of files) {
-  const path = join(root, file);
-  if (!existsSync(path)) {
-    fail(`${file} is missing`);
-    continue;
+function checkCommon(file, text, { requireNote = false } = {}) {
+  const prose = strip(text);
+  if (!text.startsWith(`# ${name}`)) {
+    fail(`${file}: H1 must start with "# ${name}"`);
   }
-  texts[file] = readFileSync(path, "utf8");
+  if (/\]\((?!https?:\/\/|#|mailto:)/.test(prose)) {
+    fail(`${file}: relative link found`);
+  }
+  if (/!\[[^\]]*\]\((?!https?:\/\/)/.test(prose)) {
+    fail(`${file}: image must use an absolute URL`);
+  }
+  if (
+    /\]\(https:\/\/github\.com\/zealakit\/ui-engine\/blob\/main[^)]*\.(png|jpe?g|gif|svg)(?!\?raw=true)/.test(
+      prose,
+    )
+  ) {
+    fail(`${file}: image URL must end with ?raw=true`);
+  }
+  if (requireNote && !prose.includes("> **Note**")) {
+    fail(`${file}: missing > **Note**`);
+  }
+  if (/\bTODO\b/.test(prose)) {
+    fail(`${file}: contains TODO`);
+  }
 }
 
-const english = texts["README.md"];
-
-if (english) {
-  if (!english.startsWith(`# ${name}\n`)) {
-    fail(`README.md: H1 must be "# ${name}"`);
+function checkTranslatedGroup(groupName, files, sourceFile, { checkStatus = false } = {}) {
+  const texts = {};
+  for (const file of files) {
+    const path = join(root, file);
+    if (!existsSync(path)) {
+      fail(`${file} is missing`);
+      continue;
+    }
+    texts[file] = readFileSync(path, "utf8");
   }
+
+  const source = texts[sourceFile];
+  if (!source) return;
 
   for (const file of files) {
     const text = texts[file];
     if (!text) continue;
     const prose = strip(text);
+    checkCommon(file, text, { requireNote: checkStatus });
 
-    if (!text.startsWith(`# ${name}\n`)) {
-      fail(`${file}: H1 must be "# ${name}"`);
-    }
-    if (/\]\((?!https?:\/\/|#|mailto:)/.test(prose)) {
-      fail(`${file}: relative link found`);
-    }
-    if (/!\[[^\]]*\]\((?!https?:\/\/)/.test(prose)) {
-      fail(`${file}: image must use an absolute URL`);
-    }
-    if (
-      /\]\(https:\/\/github\.com\/zealakit\/ui-engine\/blob\/main[^)]*\.(png|jpe?g|gif|svg)(?!\?raw=true)/.test(
-        prose,
-      )
-    ) {
-      fail(`${file}: image URL must end with ?raw=true`);
-    }
-    if (!prose.includes("> **Note**")) fail(`${file}: missing > **Note**`);
-    if (/\bTODO\b/.test(prose)) fail(`${file}: contains TODO`);
-    for (const language of files) {
-      if (!text.includes(`](${base}/${language})`)) {
-        fail(`${file}: language switcher misses ${language}`);
+    for (const target of files) {
+      if (!text.includes(`](${base}/${target})`)) {
+        fail(`${file}: language switcher misses ${target}`);
       }
     }
 
-    if (file === "README.md") continue;
+    if (file === sourceFile) continue;
+
     const same = (label, left, right) => {
       if (JSON.stringify(left) !== JSON.stringify(right)) {
-        fail(`${file}: ${label} differ from README.md`);
+        fail(`${file}: ${label} differ from ${sourceFile}`);
       }
     };
-    same("headings", headings(strip(english)), headings(prose));
-    same("code blocks", codeBlocks(english), codeBlocks(text));
-    same("table shapes", tableShapes(english), tableShapes(prose));
+    same("headings", headings(strip(source)), headings(prose));
+    same("code blocks", codeBlocks(source), codeBlocks(text));
+    same("table shapes", tableShapes(source), tableShapes(prose));
 
-    const englishRows = tableCells(english);
+    const sourceRows = tableCells(source);
     const rows = tableCells(text);
-    for (const [index, englishRow] of englishRows.entries()) {
+    for (const [index, sourceRow] of sourceRows.entries()) {
       const row = rows[index];
       if (!row) continue;
-      for (const [cellIndex, englishCell] of englishRow.entries()) {
+      for (const [cellIndex, sourceCell] of sourceRow.entries()) {
         const cell = row[cellIndex];
         if (!cell) continue;
-        if (JSON.stringify(englishCell) !== JSON.stringify(cell)) {
-          fail(`${file}: table row ${index + 1} cell ${cellIndex + 1} differs from README.md`);
+        if (JSON.stringify(sourceCell) !== JSON.stringify(cell)) {
+          fail(`${file}: table row ${index + 1} cell ${cellIndex + 1} differs from ${sourceFile}`);
         }
       }
     }
 
-    const englishStatus = statusCodeSpans(english);
-    const status = statusCodeSpans(text);
-    if (JSON.stringify(englishStatus) !== JSON.stringify(status)) {
-      fail(`${file}: status line inline code differs from README.md`);
+    if (checkStatus) {
+      const sourceStatus = statusCodeSpans(source);
+      const status = statusCodeSpans(text);
+      if (JSON.stringify(sourceStatus) !== JSON.stringify(status)) {
+        fail(`${file}: status line inline code differs from ${sourceFile}`);
+      }
+    }
+  }
+}
+
+// 1. Root README.md regular file (no docs/README.md)
+const rootReadme = join(root, "README.md");
+if (!existsSync(rootReadme)) {
+  fail("README.md is missing");
+} else {
+  const stat = lstatSync(rootReadme);
+  if (existsSync(join(root, "docs/README.md"))) {
+    fail("docs/README.md must not exist (keep README.md at root only)");
+  }
+  if (stat.isSymbolicLink() || !stat.isFile()) {
+    fail("README.md must be a regular file at root (not a symlink)");
+  }
+  const readmeText = readFileSync(rootReadme, "utf8");
+  checkCommon("README.md", readmeText, { requireNote: true });
+  for (const file of [...overviewFiles, ...guideFiles]) {
+    if (!readmeText.includes(`](${base}/${file})`)) {
+      fail(`README.md: missing link to ${file}`);
+    }
+  }
+}
+
+// 2. Overview & Guide 9-locale parity
+checkTranslatedGroup("overview", overviewFiles, "docs/overview/overview.en-US.md", {
+  checkStatus: true,
+});
+checkTranslatedGroup("guide", guideFiles, "docs/guide/guide.en-US.md", { checkStatus: false });
+
+// 3. Specs 9-locale presence & index parity
+const specNames = ["brd", "decisions", "protocol-v1", "ui-engine-spec"];
+const specReadmePath = join(root, "docs/specs/README.md");
+if (!existsSync(specReadmePath)) {
+  fail("docs/specs/README.md is missing");
+} else {
+  const specReadme = readFileSync(specReadmePath, "utf8");
+  for (const spec of specNames) {
+    for (const locale of locales) {
+      const rel = `docs/specs/${spec}/${spec}.${locale}.md`;
+      const abs = join(root, rel);
+      if (!existsSync(abs) || readFileSync(abs, "utf8").trim().length === 0) {
+        fail(`${rel}: missing or empty`);
+      }
+      if (!specReadme.includes(`(${spec}/${spec}.${locale}.md)`)) {
+        fail(`docs/specs/README.md: missing link to ${spec}/${spec}.${locale}.md`);
+      }
     }
   }
 }
@@ -145,4 +204,6 @@ if (errors.length > 0) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`README check passed (${files.length} files).`);
+console.log(
+  `README & docs check passed (${overviewFiles.length} overviews, ${guideFiles.length} guides, ${specNames.length * locales.length} specs, root README.md).`,
+);

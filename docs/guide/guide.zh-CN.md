@@ -1,12 +1,12 @@
-# @zealakit/ui-engine 集成指南
+# @zealakit/ui-engine Integration Guide
 
-[English](https://github.com/zealakit/ui-engine/blob/main/docs/guide.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide_vi.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide_cn.md)
+[English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.2`）的交互层。
+本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.3`）的交互层。
 
-## 1. 安装与依赖规则
+## 1. Installation & Dependency Rules
 
-### 在应用中
+### In an application
 
 在应用中将 `@zealakit/ui-engine` 与所使用的 Zealakit UI 包一起安装一次即可：
 
@@ -14,24 +14,24 @@
 pnpm add @zealakit/ui-engine
 ```
 
-### 在组件库中
+### In a component library
 
 始终将 `@zealakit/ui-engine` 声明在 `peerDependencies` 和 `devDependencies` 中——绝不要放入 `dependencies`，也不要将其打包进组件库的构建产物：
 
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   }
 }
 ```
 
-如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.2`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
+如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.3`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
 
-## 2. 公开子路径
+## 2. Public Subpaths
 
 | 子路径 | 用途 | 核心导出 |
 | --- | --- | --- |
@@ -44,9 +44,9 @@ pnpm add @zealakit/ui-engine
 | `@zealakit/ui-engine/drag` | 手势安全的指针拖拽会话 | `createDragSession`, `createAutoScroll`, `getDropZone`, `clampPoint`, `snapToStep`, `snapToGrid` |
 | `@zealakit/ui-engine/clipboard` | 安全的 `DataTransfer` 与 URL 校验 | `readDataTransfer`, `parseUriList`, `isSafeUrlScheme` |
 
-## 3. 核心配方
+## 3. Core Recipes
 
-### 模态对话框（Modal Dialog）
+### Modal Dialog
 
 组合 `createLayer`、`createFocusScope`、`createScrollLock` 与 `createModalBackground`，让嵌套对话框、浮层与滚动锁在整个页面上保持一致协调：
 
@@ -90,7 +90,7 @@ function openDialog(dialogEl: HTMLElement, onClose: () => void) {
 }
 ```
 
-### 浮层（Popover 或 Menu）
+### Floating Popover or Menu
 
 需要一体化的定位、自动更新、portal 解析、层关闭与可选焦点管理时，使用 `@zealakit/ui-engine/floating`：
 
@@ -120,7 +120,7 @@ triggerButton.addEventListener("click", () => {
 });
 ```
 
-### 键盘 Roving Focus 与 Typeahead
+### Keyboard Roving Focus & Vietnamese Typeahead
 
 ```ts
 import { createRovingFocus, createTypeahead } from "@zealakit/ui-engine/keyboard";
@@ -147,7 +147,7 @@ listbox.addEventListener("keydown", (event) => {
 });
 ```
 
-### 退出动画（`@zealakit/ui-engine/presence`）
+### Exit Animations (`@zealakit/ui-engine/presence`)
 
 ```ts
 import { createPresence } from "@zealakit/ui-engine/presence";
@@ -160,22 +160,21 @@ panel.dataset.state = "closed";
 presence.exit();
 ```
 
-## 4. 服务端渲染（SSR）
+## 4. Server Rendering (SSR)
 
 - 导入 `@zealakit/ui-engine` 的任何子路径都没有副作用，模块加载阶段不会访问 `window` 或 `document`。
 - `createId()` 仅用于纯客户端或 vanilla 代码；SSR 场景请使用框架自带的 hydration 安全 ID 机制（React/Vue 的 `useId`、Svelte 5 的 `$props.id()`）。
 
-## 5. 安全与 CSP 保障
+## 5. Security & CSP Guarantees
 
 - 不使用 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`eval` 或 `style.cssText`。
 - 所有样式均通过 CSSOM（`element.style.setProperty`）写入，完整兼容严格 CSP 与 Trusted Types。
 - 页面级协调通过 `globalThis` 上带版本的 `Symbol.for("@zealakit/ui-engine/v1/...")` key 实现，前提是同源脚本可信。
 
-## 6. 相关文档
+## 6. Further Reading
 
-- [README（中文）](https://github.com/zealakit/ui-engine/blob/main/README_CN.md)
-- [README (English)](https://github.com/zealakit/ui-engine/blob/main/README.md)
-- [Protocol v1 契约](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md)
-- [Engine 技术规范](https://github.com/zealakit/ui-engine/blob/main/specs/ui-engine-spec.md)
-- [架构决策](https://github.com/zealakit/ui-engine/blob/main/specs/decisions.md)
+- [概览（中文）](https://github.com/zealakit/ui-engine/blob/main/docs/overview/overview.zh-CN.md)
+- [Protocol v1 契约](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.zh-CN.md)
+- [Engine 技术规范](https://github.com/zealakit/ui-engine/blob/main/docs/specs/ui-engine-spec/ui-engine-spec.zh-CN.md)
+- [架构决策](https://github.com/zealakit/ui-engine/blob/main/docs/specs/decisions/decisions.zh-CN.md)
 - [Changelog](https://github.com/zealakit/ui-engine/blob/main/CHANGELOG.md)

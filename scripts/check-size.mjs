@@ -101,7 +101,11 @@ if (jsonOutput) {
 }
 
 const metrics = ["minified", "gzip", "brotli"];
-const labels = { minified: "min", gzip: "gzip", brotli: "brotli" };
+const labels = {
+  minified: "minified (bytes)",
+  gzip: "gzip (bytes)",
+  brotli: "brotli (bytes)",
+};
 const warnings = [];
 
 function pad(value, width) {
@@ -111,7 +115,7 @@ function pad(value, width) {
 console.log("");
 console.log("Size report (bytes) — size never blocks a release (spec §12)");
 console.log(
-  `${"entry".padEnd(18)}${pad(labels.minified, 10)}${pad(labels.gzip, 10)}${pad(labels.brotli, 10)}  budget (min/gzip/brotli)`,
+  `${"entry".padEnd(22)}${pad(labels.minified, 18)}${pad(labels.gzip, 14)}${pad(labels.brotli, 16)}  budget (bytes: min/gzip/brotli)`,
 );
 
 for (const [name, measured] of Object.entries(measurements)) {
@@ -133,7 +137,7 @@ for (const [name, measured] of Object.entries(measurements)) {
   const budgetText = budget ? `${budget.minified}/${budget.gzip}/${budget.brotli}` : "not budgeted";
 
   console.log(
-    `${name.padEnd(18)}${pad(measured.minified, 10)}${pad(measured.gzip, 10)}${pad(measured.brotli, 10)}  ${budgetText}`,
+    `${name.padEnd(22)}${pad(measured.minified, 18)}${pad(measured.gzip, 14)}${pad(measured.brotli, 16)}  ${budgetText}`,
   );
 }
 

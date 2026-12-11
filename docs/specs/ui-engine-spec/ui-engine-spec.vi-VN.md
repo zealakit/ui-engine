@@ -461,8 +461,7 @@ Mỗi yêu cầu có cách kiểm tra cụ thể để CI tự chặn. Con số 
 
 ## 13. Bộ điều phối nội bộ: gesture (D26, D36)
 
-`@zealakit/ui-engine/internal` giữ trạng thái `gestures` để cả trang chỉ có một gesture đang hoạt
-động (kéo thả, resize cột, kéo block). Gói dùng nó qua subpath nội bộ, không đọc `globalThis`.
+`@zealakit/ui-engine/internal` giữ trạng thái `gestures` để cả trang chỉ có một gesture đang hoạt động (kéo thả, resize cột, kéo block). Gói dùng nó qua subpath nội bộ, không đọc `globalThis`.
 
 ```ts
 type GestureRecord = {
@@ -492,15 +491,11 @@ Quy tắc:
    một lần). Claim chưa từng mount thì vẫn là chủ: nó chỉ kết thúc bằng `release()` hoặc
    `cancelActiveGesture`, vì phần tử có thể mount sau (portal, render lười).
 
-Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp
-tạm) và `pointercancel` thuộc về drag session trong gói.
+Bộ điều phối **không thêm listener và không thêm timer** (P1). Pointer event, Escape (qua một lớp tạm) và `pointercancel` thuộc về drag session trong gói.
 
 ### `§13.7` Khoá tương tác toàn trang (interaction lock)
 
-Khi một gesture chạy, con trỏ và việc bôi đen văn bản là hiệu ứng **toàn trang**. Nếu mỗi gói tự
-lưu và khôi phục `body.style`, hai gesture lồng nhau (hoặc hai bản engine) sẽ ghi đè giá trị của
-nhau và để lại trang bị khoá. Vì vậy nó là trạng thái nội bộ của engine, đếm tham chiếu như scroll
-lock (D26, X24).
+Khi một gesture chạy, con trỏ và việc bôi đen văn bản là hiệu ứng **toàn trang**. Nếu mỗi gói tự lưu và khôi phục `body.style`, hai gesture lồng nhau (hoặc hai bản engine) sẽ ghi đè giá trị của nhau và để lại trang bị khoá. Vì vậy nó là trạng thái nội bộ của engine, đếm tham chiếu như scroll lock (D26, X24).
 
 ```ts
 type InteractionLockOptions = {
@@ -532,8 +527,7 @@ Quy tắc:
 
 ## 14. Bộ điều phối nội bộ: vùng focus F6 (D26, D36)
 
-Trạng thái `regions` giữ cây vùng focus và vùng nào đang sở hữu bàn phím. Gói dùng nó qua
-`@zealakit/ui-engine/internal`.
+Trạng thái `regions` giữ cây vùng focus và vùng nào đang sở hữu bàn phím. Gói dùng nó qua `@zealakit/ui-engine/internal`.
 
 ```ts
 type RegionRecord = {
@@ -584,10 +578,7 @@ Quy tắc:
 
 ## 15. `/floating`: panel anchored to an element (00-E3, FQ1–FQ7)
 
-Public subpath `@zealakit/ui-engine/floating`. `createFloating` places a panel beside an anchor,
-moves it to a portal target while open, dismisses it through one non-modal layer, and closes it
-after its exit animation. Its implementation lives in `src/internal/` and `src/floating/` (the
-subpath imports only its own files, `types/` and `internal/`).
+Public subpath `@zealakit/ui-engine/floating`. `createFloating` places a panel beside an anchor, moves it to a portal target while open, dismisses it through one non-modal layer, and closes it after its exit animation. Its implementation lives in `src/internal/` and `src/floating/` (the subpath imports only its own files, `types/` and `internal/`).
 
 | Code | Rule |
 | --- | --- |
@@ -603,7 +594,4 @@ subpath imports only its own files, `types/` and `internal/`).
 | F10 | `onOpenChange` is called once per change of open state; a closed panel reports its reason once |
 | F11 | `resolvePortalTarget(anchor)` returns the target `"auto"` uses: the content of the innermost open modal layer containing the anchor, else `document.body`; `null` without a document. A framework renders into it and passes `portal: null` |
 
-**`/position`, `strategy: "absolute"`.** `offsetParent` names a static `body`, `td`, `th` or
-`table`, which contain no absolute child. These are skipped; an unpositioned document element
-stands for the initial containing block (viewport rect plus page scroll). The page scroll is
-never added on top of a body or html rect, which already includes it.
+**`/position`, `strategy: "absolute"`.** `offsetParent` names a static `body`, `td`, `th` or `table`, which contain no absolute child. These are skipped; an unpositioned document element stands for the initial containing block (viewport rect plus page scroll). The page scroll is never added on top of a body or html rect, which already includes it.

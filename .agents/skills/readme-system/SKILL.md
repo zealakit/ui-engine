@@ -26,8 +26,8 @@ when this file changes.
 | Absolute base | `https://github.com/zealakit/ui-engine/blob/main` | Every cross-link |
 | Cover image | none (omit the cover line) | README |
 | License line | `MIT` (as in the current README) | Last section |
-| Languages | EN `README.md`, VI `README_VI.md`, CN `README_CN.md` | Switcher, parity |
-| Units | the repo root only | Checker |
+| Languages | `en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE` | Switcher, parity |
+| Units | `README.md` (root short overview), `docs/overview/overview.<locale>.md`, `docs/guide/guide.<locale>.md` | Checker |
 | Layout | custom (section 3) | Section order |
 | Internal agent files | `.agents/**` | Never linked from the README |
 | Checker | `pnpm readme:check` (part of `pnpm check`): structure, links, switcher, heading/code-block/table-shape parity, table values, status-line version | Pre-flight |
@@ -41,19 +41,20 @@ Canonical `> **Note**` (same meaning in every language; prose translated, names 
 
 ## 1. File structure
 
-- `README.md` (source) + `README_VI.md` + `README_CN.md`, all at the repo root.
+- `README.md` lives at root as a regular file (short overview linking to `docs/overview/`, `docs/guide/guide.*.md`, and `docs/specs/`).
+- Full overviews live in `docs/overview/overview.<locale>.md`, integration guides in `docs/guide/guide.<locale>.md`, and technical specs in `docs/specs/<spec>/<spec>.<locale>.md` across all 9 locales (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`).
 - Headings stay in English in every translation so anchors match. Prose, table cells, and code
   comments follow the target language.
 - Translations match the source exactly for heading text and order, code block contents, and
   table shape (column count and order). Only prose differs.
 - Do not translate: package names, exports, option names, CSS/ARIA attributes, spec codes
   (`E1`, `P4`, `§3.2`), file paths, command names.
-- Spec files, `docs/api/`, and the changelog stay English only.
+- Generated API docs under `docs/api/` and `CHANGELOG.md` stay English only.
 
 ## 2. Mandatory order
 
 1. `# @zealakit/ui-engine`
-2. Language switcher: `[English](<base>/README.md) | [Tiếng Việt](<base>/README_VI.md) | [中文](<base>/README_CN.md)`.
+2. Language switcher linking all 9 locales (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`).
 3. One tagline paragraph (what it is, who it is for) and one sentence on what it does not do.
 4. Status line: version, "not yet on npm" while the package is `private`.
 5. Canonical `> **Note**`.

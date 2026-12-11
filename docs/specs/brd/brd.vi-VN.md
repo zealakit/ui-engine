@@ -114,7 +114,7 @@ Ngoài phạm vi:
 - Code gắn với framework (hook, composable, rune): thuộc adapter.
 - Controller của overlay (tooltip, context menu, popover): vẫn nằm trong `overlay-core`.
 
-Giao thức singleton: mọi trạng thái toàn trang nằm dưới key `Symbol.for("@zealakit/ui-engine/v<N>/<tên>")`. Hai bản engine cùng `v<N>` dùng chung trạng thái. Khi cấu trúc trạng thái thay đổi thì tăng `N`; chỉ được tăng cùng một major của engine.
+Giao thức singleton: mọi trạng thái toàn trang nằm dưới key `Symbol.for("@zealakit/ui-engine/v<N>/<name>")`. Hai bản engine cùng `v<N>` dùng chung trạng thái. Khi cấu trúc trạng thái thay đổi thì tăng `N`; chỉ được tăng cùng một major của engine.
 
 ## 7. Thay đổi theo từng gói
 

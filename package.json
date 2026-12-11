@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/ui-engine",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
   "keywords": [
     "headless",

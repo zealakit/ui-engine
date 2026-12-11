@@ -62,7 +62,7 @@ The engine only gets logic that **two or more packages** use with **the same sem
 
 ## Protocol rules (spec §3)
 
-- The exact v1 field list lives in `specs/protocol-v1.md`; `tests/protocol.test.ts` (`[§3.2]`)
+- The exact v1 field list lives in `docs/specs/protocol-v1/protocol-v1.en-US.md` (and its translations); `tests/protocol.test.ts` (`[§3.2]`)
   compares every state shape against it. Update both in the same commit as any shape change.
 
 1. State names are a closed union (`StateName`). Adding names is additive.
@@ -167,9 +167,11 @@ pnpm check
   access, bare
   imports, and subpath crossing. `scripts/check-package.mjs` guards the published surface
   (`files`, `publishConfig`, `sideEffects`, zero dependencies, `exports`).
-- `pnpm readme:check` verifies `README.md`, `README_VI.md` and `README_CN.md`: links, the
-  canonical Note, the switcher, heading/code-block/table-shape parity, the fixed table values
-  (numbers, defaults, inline code) and the inline code in the status line, all against English.
+- `pnpm readme:check` verifies the root `README.md` symlink (`README.md`), all 9 localized
+  overviews (`docs/overview/overview.<locale>.md`), all 9 guides (`docs/guide/guide.<locale>.md`), and
+  all 36 spec translations (`docs/specs/<spec>/<spec>.<locale>.md`): links, the canonical Note,
+  the switcher, heading/code-block/table-shape parity, fixed table values (numbers, defaults,
+  inline code), and status-line inline code against English.
 - `pnpm check:publish` packs the artefact and runs `publint` + `attw` (`esm-only`) on it.
   `pnpm size` prints per-entry bytes; size never blocks a release.
 - `tests/tree-shake.test.ts` proves a one-export import keeps the other modules out.

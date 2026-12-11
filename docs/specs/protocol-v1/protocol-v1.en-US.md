@@ -1,12 +1,8 @@
 # Protocol v1 (published contract)
 
-`@zealakit/ui-engine` keeps every page-wide object on `globalThis` under
-`Symbol.for("@zealakit/ui-engine/v1/<name>")`. Two engine copies (duplicate installs, micro-frontends)
-therefore share one layer stack, one focus-scope stack, one scroll lock, one id sequence, one
-announcer, and one listener hub per document.
+`@zealakit/ui-engine` keeps every page-wide object on `globalThis` under `Symbol.for("@zealakit/ui-engine/v1/<name>")`. Two engine copies (duplicate installs, micro-frontends) therefore share one layer stack, one focus-scope stack, one scroll lock, one id sequence, one announcer, and one listener hub per document.
 
-`PROTOCOL = 1` is part of the key. A `v2` engine can exist next to `v1` without seeing it. This file
-is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every state shape against it.
+`PROTOCOL = 1` is part of the key. A `v2` engine can exist next to `v1` without seeing it. This file is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every state shape against it.
 
 ## Rules
 
@@ -27,10 +23,7 @@ is the exact `v1` contract; `tests/protocol.test.ts` (`[§3.2]`) checks every st
 
 ## Trust model
 
-Page-global state under `Symbol.for("@zealakit/ui-engine/v1/...")` is writable by any same-origin
-script. The validators protect the engine against missing or malformed shapes — including state
-written by another copy or a stale version — not against hostile code. The protocol therefore
-assumes same-origin code is trusted; do not run untrusted scripts on the same origin.
+Page-global state under `Symbol.for("@zealakit/ui-engine/v1/...")` is writable by any same-origin script. The validators protect the engine against missing or malformed shapes — including state written by another copy or a stale version — not against hostile code. The protocol therefore assumes same-origin code is trusted; do not run untrusted scripts on the same origin.
 
 ## `layers`
 
@@ -40,8 +33,7 @@ assumes same-origin code is trusted; do not run untrusted scripts on the same or
 | `subscribers` | `Set<(layers) => void>` | yes | `subscribeLayers` listeners. |
 | `listeners` | `{ keydown, pointerdown }` | yes | Cleanups for the shared dismissal listeners (both may be `null`). |
 
-`LayerRecord` fields: `id: string`, `handle: LayerHandle`, `options: NormalizedLayerOptions`,
-`released: boolean`.
+`LayerRecord` fields: `id: string`, `handle: LayerHandle`, `options: NormalizedLayerOptions`, `released: boolean`.
 
 ## `focus-scopes`
 
@@ -62,8 +54,7 @@ assumes same-origin code is trusted; do not run untrusted scripts on the same or
 | `count` | `number` | yes | Reference count; `0` means unlocked. |
 | `saved` | `SavedScrollLockStyles \| null` | yes | Inline styles captured at the first lock; `null` when unlocked. |
 
-`SavedScrollLockStyles` = `{ overflow: SavedProperty; paddingRight: SavedProperty }` where
-`SavedProperty` = `{ value: string; priority: string }`.
+`SavedScrollLockStyles` = `{ overflow: SavedProperty; paddingRight: SavedProperty }` where `SavedProperty` = `{ value: string; priority: string }`.
 
 ## `ids`
 
@@ -82,21 +73,15 @@ assumes same-origin code is trusted; do not run untrusted scripts on the same or
 
 ## `gestures`
 
-One active page-wide gesture (drag, resize, block move), claimed by the innermost listener that
-crosses its movement threshold (§13).
+One active page-wide gesture (drag, resize, block move), claimed by the innermost listener that crosses its movement threshold (§13).
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `owner` | `GestureRecord \| null` | yes | The current claimant, or `null` when the page is idle. |
 
-`GestureRecord` = `{ id: string; kind: string; element: ElementSource; pointerId: number \| null;
-cancel: (reason: string) => void; mounted?: boolean }`. `mounted` is additive and optional: it is
-set once the element has resolved to a connected node, so E19 pruning never mistakes a
-not-yet-mounted element for a removed one.
+`GestureRecord` = `{ id: string; kind: string; element: ElementSource; pointerId: number \| null; cancel: (reason: string) => void; mounted?: boolean }`. `mounted` is additive and optional: it is set once the element has resolved to a connected node, so E19 pruning never mistakes a not-yet-mounted element for a removed one.
 
-Trust note: like every v1 state, this is writable by any same-origin script. The validator rejects
-a bad shape (a non-record owner, a missing `cancel`) and the state is recreated, but it cannot stop
-hostile code from taking the claim.
+Trust note: like every v1 state, this is writable by any same-origin script. The validator rejects a bad shape (a non-record owner, a missing `cancel`) and the state is recreated, but it cannot stop hostile code from taking the claim.
 
 ## `regions`
 
@@ -108,23 +93,15 @@ Focus regions and the F6 cycle (§14).
 | `lastFocused` | `WeakMap<Element, Element>` | yes | Region element → the element focused last inside it. |
 | `detach` | `(() => void) \| null` | yes | Releases the shared `keydown`/`focusin` subscriptions; `null` when unused. |
 
-`RegionRecord` = `{ id: string; element: ElementSource; parent: string | null; label: string | null;
-mounted?: boolean }`. `mounted` is additive and optional: it is set once the element has resolved
-to a connected node, so E21 pruning never drops a region that has not mounted yet.
+`RegionRecord` = `{ id: string; element: ElementSource; parent: string | null; label: string | null; mounted?: boolean }`. `mounted` is additive and optional: it is set once the element has resolved to a connected node, so E21 pruning never drops a region that has not mounted yet.
 
-`parent` never decides ownership (that is containment in `getOwningRegion`); it only orders the F6
-cycle, visiting a registered child right after its parent instead of at its own document position.
-A cycle only includes regions whose element belongs to the cycled document; the shared listeners
-live on the document where the engine copy runs, so an iframe cycles its own regions.
+`parent` never decides ownership (that is containment in `getOwningRegion`); it only orders the F6 cycle, visiting a registered child right after its parent instead of at its own document position. A cycle only includes regions whose element belongs to the cycled document; the shared listeners live on the document where the engine copy runs, so an iframe cycles its own regions.
 
-Trust note: same as `gestures`. Any same-origin script can add, remove, or relabel a region; the
-validator only rejects a bad shape (a non-`Map` `records`, a malformed record) and recreates the
-state.
+Trust note: same as `gestures`. Any same-origin script can add, remove, or relabel a region; the validator only rejects a bad shape (a non-`Map` `records`, a malformed record) and recreates the state.
 
 ## `interaction-lock`
 
-Page-wide cursor and text-selection lock held while a gesture runs (§13.7, X24). Reference-counted
-across every engine copy on the page, so nested drags restore the page exactly once.
+Page-wide cursor and text-selection lock held while a gesture runs (§13.7, X24). Reference-counted across every engine copy on the page, so nested drags restore the page exactly once.
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -133,13 +110,9 @@ across every engine copy on the page, so nested drags restore the page exactly o
 | `saved` | `SavedInteractionStyles \| null` | yes | Page values captured at the first acquire; `null` when unlocked. |
 | `owners` | `Map<string, InteractionLockRequest>` | yes | Lock id → the request that lock currently wants. |
 
-`SavedInteractionStyles` = `{ cursor: SavedProperty; userSelect: SavedProperty;
-webkitUserSelect: SavedProperty }` using the same `SavedProperty` type as `scroll-lock`.
-`InteractionLockRequest` = `{ cursor: string | null; userSelect: string | null;
-gestureId: string | null }`.
+`SavedInteractionStyles` = `{ cursor: SavedProperty; userSelect: SavedProperty; webkitUserSelect: SavedProperty }` using the same `SavedProperty` type as `scroll-lock`. `InteractionLockRequest` = `{ cursor: string | null; userSelect: string | null; gestureId: string | null }`.
 
-Trust note: same as `gestures`. The validator rejects a non-`Map` `owners`, a negative or
-non-finite `count`, and a malformed `saved`/request record, then recreates the state.
+Trust note: same as `gestures`. The validator rejects a non-`Map` `owners`, a negative or non-finite `count`, and a malformed `saved`/request record, then recreates the state.
 
 ## `listeners`
 The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document). Each entry:
@@ -151,8 +124,7 @@ The top level is a `WeakMap<Document, DocumentListeners>` (one hub per document)
 | `focusin` | `ListenerHub` | optional (D8) | Capture listener; added in place for older copies. |
 | `focusout` | `ListenerHub` | optional (D8) | Capture listener; added in place for older copies. |
 
-`ListenerHub` = `{ subscriptions: Set<{ handler, passive }>; listener: ((event) => void) | null; passive: boolean }`.
-Listeners are attached when the first subscriber arrives and removed with the last one.
+`ListenerHub` = `{ subscriptions: Set<{ handler, passive }>; listener: ((event) => void) | null; passive: boolean }`. Listeners are attached when the first subscriber arrives and removed with the last one.
 
 ## `modal-background`
 The top level is a `WeakMap<Document, ModalBackgroundState>` created lazily only when `document` exists:

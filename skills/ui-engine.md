@@ -32,10 +32,10 @@ Always declare `@zealakit/ui-engine` as both `peerDependencies` and `devDependen
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   }
 }
 ```
@@ -205,7 +205,7 @@ region.release();
 
 ## Stability Rules & Pitfalls
 
-- **`/internal` boundary (`X23`):** `@zealakit/ui-engine/internal` is strictly for sibling Zealakit packages that pin the exact beta version (`1.0.0-beta.2`); never re-export `/internal` types from any public `.d.ts` (`NQ12`).
+- **`/internal` boundary (`X23`):** `@zealakit/ui-engine/internal` is strictly for sibling Zealakit packages that pin the exact beta version (`1.0.0-beta.3`); never re-export `/internal` types from any public `.d.ts` (`NQ12`).
 - **Safe DOM (`NS3`/`P7`/`S1`/`S2`):** Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, or `style.cssText`; construct nodes with `document.createElement`, `textContent`, `setAttribute`, and `style.setProperty`.
 - **SSR safety:** Importing any subpath is side-effect-free. Do not use `createId()` for SSR markup that must match hydration; use framework IDs (`useId` / `$props.id()`) instead.
 - **Explicit cleanup:** Always call `layer.release()`, `scope.deactivate()`, `floating.destroy()`, `presence.destroy()`, `roving.destroy()`, `drag.destroy()`, and `region.release()` on unmount.
@@ -214,10 +214,10 @@ region.release();
 ## Related Documentation (EN)
 
 - [Package README](https://github.com/zealakit/ui-engine/blob/main/README.md)
-- [Integration Guide](https://github.com/zealakit/ui-engine/blob/main/docs/guide.md)
-- [Protocol v1 Specification](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md)
-- [Engine Technical Specification](https://github.com/zealakit/ui-engine/blob/main/specs/ui-engine-spec.md)
-- [Architecture Decisions](https://github.com/zealakit/ui-engine/blob/main/specs/decisions.md)
+- [Integration Guide](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md)
+- [Protocol v1 Specification](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.en-US.md)
+- [Engine Technical Specification](https://github.com/zealakit/ui-engine/blob/main/docs/specs/ui-engine-spec/ui-engine-spec.en-US.md)
+- [Architecture Decisions](https://github.com/zealakit/ui-engine/blob/main/docs/specs/decisions/decisions.en-US.md)
 - [Changelog](https://github.com/zealakit/ui-engine/blob/main/CHANGELOG.md)
 - [API Report — Root](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)
 - [API Report — Floating](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine-floating.api.md)

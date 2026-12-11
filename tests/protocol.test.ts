@@ -68,7 +68,7 @@ test("[§3.1] a v2 key is invisible to v1 state lookups", () => {
   }
 });
 
-test("[§3.2] protocol v1 state shapes match specs/protocol-v1.md", () => {
+test("[§3.2] protocol v1 state shapes match docs/specs/protocol-v1/protocol-v1.en-US.md", () => {
   const element = document.createElement("div");
   const trigger = document.createElement("button");
   element.tabIndex = -1;

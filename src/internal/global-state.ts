@@ -35,7 +35,7 @@ export const PROTOCOL = 1;
  * Engine version recorded on state so mixed installs can warn in development.
  * Keep in sync with `version` in `package.json` when releasing.
  */
-export const ENGINE_VERSION = "1.0.0-beta.2";
+export const ENGINE_VERSION = "1.0.0-beta.3";
 
 /** Non-enumerable marker that stores `{ protocol, version }` on each state. */
 export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");

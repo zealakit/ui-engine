@@ -18,7 +18,7 @@ function walk(dir) {
 }
 
 // Decided kernel rules: E rows (§8, D1) and every numbered rule of §3–§6.
-const spec = readFileSync(join(root, "specs/ui-engine-spec.md"), "utf8");
+const spec = readFileSync(join(root, "docs/specs/ui-engine-spec/ui-engine-spec.vi-VN.md"), "utf8");
 const eCodes = [...spec.matchAll(/^\|\s*(E\d+)\s*\|/gm)].map((match) => match[1]);
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
 const ruleCodes = [
