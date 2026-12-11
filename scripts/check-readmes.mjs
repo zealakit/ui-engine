@@ -156,6 +156,21 @@ function checkTranslatedGroup(groupName, files, sourceFile, { checkStatus = fals
   }
 }
 
+function checkSingleLineSwitcher(file, text, targets) {
+  const line = text
+    .split("\n")
+    .find((candidate) => targets.every((target) => candidate.includes(`](${base}/${target})`)));
+  if (!line) {
+    fail(`${file}: language links must be on a single line`);
+    return;
+  }
+  const expectedSeparatorCount = targets.length - 1;
+  const actualSeparatorCount = (line.match(/ · /g) ?? []).length;
+  if (actualSeparatorCount < expectedSeparatorCount) {
+    fail(`${file}: language links on switcher line must be separated by " · "`);
+  }
+}
+
 function lstatSafe(filePath) {
   try {
     return lstatSync(filePath);
@@ -181,11 +196,12 @@ if (rootStat === null) {
   if (rootStatus === null || !rootStatus.some((span) => span.includes(version))) {
     fail(`README.md: status line must mention package version "${version}"`);
   }
-  for (const file of [...overviewFiles, ...guideFiles]) {
+  for (const file of [...overviewFiles, "docs/guide/guide.en-US.md", "docs/specs/README.md"]) {
     if (!readmeText.includes(`](${base}/${file})`)) {
       fail(`README.md: missing link to ${file}`);
     }
   }
+  checkSingleLineSwitcher("README.md", readmeText, overviewFiles);
 }
 
 // 2. Overview & Guide 9-locale parity
