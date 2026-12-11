@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/ui-engine",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
   "keywords": [
     "headless",
@@ -85,7 +85,7 @@
     "check:publish": "node scripts/check-publish.mjs",
     "size": "pnpm build && node scripts/check-size.mjs",
     "changeset": "changeset",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source && pnpm check:unused && pnpm check:spec && pnpm readme:check",
+    "check": "pnpm build && pnpm typecheck && node --import ./tests/setup.ts --test tests/*.test.ts && pnpm lint && pnpm format:check && pnpm check:package && pnpm check:source && pnpm check:unused && pnpm check:spec && pnpm readme:check && node scripts/check-size.mjs",
     "clean": "rm -rf dist coverage",
     "prepack": "pnpm build",
     "test:e2e": "pnpm build && node scripts/build-parity-fixture.mjs && node scripts/build-e2e-bundles.mjs && playwright test",

@@ -1,8 +1,6 @@
 # Decisions register
 
-Answers to the decision gates in `plans/README.md`. A decision recorded here is binding for the
-implementation and its tests: change it here first, then change the code. The technical spec in
-`specs/ui-engine-spec.md` still wins if a decision contradicts it.
+Answers to the decision gates in `plans/README.md`. A decision recorded here is binding for the implementation and its tests: change it here first, then change the code. The technical spec in `specs/ui-engine-spec.md` still wins if a decision contradicts it.
 
 | Code | Decision | Date | Notes |
 | --- | --- | --- | --- |

@@ -1,8 +1,8 @@
 # @zealakit/ui-engine Integration Guide
 
-[English](https://github.com/zealakit/ui-engine/blob/main/docs/guide.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide_vi.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide_cn.md)
+[English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-This guide explains how to install, compose, and ship applications or component libraries built on `@zealakit/ui-engine` (`1.0.0-beta.2`).
+This guide explains how to install, compose, and ship applications or component libraries built on `@zealakit/ui-engine` (`1.0.0-beta.3`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Always declare `@zealakit/ui-engine` in `peerDependencies` and `devDependencies`
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   }
 }
 ```
 
-If your package imports `@zealakit/ui-engine/internal` (reserved for sibling Zealakit libraries), pin the exact beta version (`1.0.0-beta.2`) in `peerDependencies` and never re-export `/internal` types from your public `.d.ts` files.
+If your package imports `@zealakit/ui-engine/internal` (reserved for sibling Zealakit libraries), pin the exact beta version (`1.0.0-beta.3`) in `peerDependencies` and never re-export `/internal` types from your public `.d.ts` files.
 
 ## 2. Public Subpaths
 
@@ -173,8 +173,8 @@ presence.exit();
 
 ## 6. Further Reading
 
-- [README (English)](https://github.com/zealakit/ui-engine/blob/main/README.md)
-- [Protocol v1 Contract](https://github.com/zealakit/ui-engine/blob/main/specs/protocol-v1.md)
-- [Engine Specification](https://github.com/zealakit/ui-engine/blob/main/specs/ui-engine-spec.md)
-- [Architecture Decisions](https://github.com/zealakit/ui-engine/blob/main/specs/decisions.md)
+- [Overview (English)](https://github.com/zealakit/ui-engine/blob/main/docs/overview/overview.en-US.md)
+- [Protocol v1 Contract](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.en-US.md)
+- [Engine Specification](https://github.com/zealakit/ui-engine/blob/main/docs/specs/ui-engine-spec/ui-engine-spec.en-US.md)
+- [Architecture Decisions](https://github.com/zealakit/ui-engine/blob/main/docs/specs/decisions/decisions.en-US.md)
 - [Changelog](https://github.com/zealakit/ui-engine/blob/main/CHANGELOG.md)

@@ -184,3 +184,81 @@ test("[S3] a cross-realm warned-versions set is reused", () => {
   assert.equal(warnings.length, 1);
   assert.deepEqual([...pairs], [`${otherVersion} -> ${currentVersion}`]);
 });
+
+test("[S3] frozen foreign state does not throw when warning on version mismatch", () => {
+  reset("layers");
+  const currentVersion: string = ENGINE_VERSION;
+  const otherVersion = currentVersion === "0.0.1" ? "0.0.2" : "0.0.1";
+  const frozen: { stack: string[] } = { stack: [] };
+  Object.defineProperty(frozen, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: otherVersion },
+  });
+  Object.freeze(frozen);
+  store[stateKey("layers")] = frozen;
+
+  const originalWarn = console.warn;
+  const warnings: unknown[][] = [];
+  console.warn = (...args: unknown[]): void => {
+    warnings.push(args);
+  };
+  try {
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      frozen,
+    );
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      frozen,
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(warnings.length, 1);
+});
+
+test("[S3] extensible foreign state with non-configurable invalid warned marker does not throw", () => {
+  reset("layers");
+  const currentVersion: string = ENGINE_VERSION;
+  const otherVersion = currentVersion === "0.0.1" ? "0.0.2" : "0.0.1";
+  const foreign: { stack: string[] } = { stack: [] };
+  Object.defineProperty(foreign, STATE_META_KEY, {
+    value: { protocol: PROTOCOL, version: otherVersion },
+  });
+  Object.defineProperty(foreign, Symbol.for("@zealakit/ui-engine/state-warned"), {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: "corrupted",
+  });
+  store[stateKey("layers")] = foreign;
+
+  const originalWarn = console.warn;
+  const warnings: unknown[][] = [];
+  console.warn = (...args: unknown[]): void => {
+    warnings.push(args);
+  };
+  try {
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      foreign,
+    );
+    assert.equal(
+      getGlobalState("layers", () => ({ stack: [] as string[] })),
+      foreign,
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(warnings.length, 1);
+});
+
+test("[S3] create() returning a non-extensible object fails fast instead of breaking singleton", () => {
+  reset("layers");
+  assert.throws(
+    () => getGlobalState("layers", () => Object.freeze({ stack: [] as string[] })),
+    TypeError,
+  );
+  assert.equal(store[stateKey("layers")], undefined);
+});

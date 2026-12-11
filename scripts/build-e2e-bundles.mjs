@@ -1,27 +1,37 @@
 import { build } from "esbuild";
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const entry = `${root}e2e/fixtures/copy-entry.js`;
+const entry = join(root, "e2e/fixtures/copy-entry.js");
 
-function patchEngine({ version, protocol }) {
+function patchEngine({ version, protocol }, tracker) {
   return {
     name: "patch-engine",
     setup(build) {
       build.onLoad({ filter: /dist[\\/]internal[\\/]global-state\.js$/ }, async (args) => {
+        tracker.loaded = true;
         let contents = await readFile(args.path, "utf8");
         if (version) {
-          contents = contents.replace(
-            'export const ENGINE_VERSION = "1.0.0-beta.2";',
+          const next = contents.replace(
+            /export const ENGINE_VERSION = "[^"]+";/,
             `export const ENGINE_VERSION = "${version}";`,
           );
+          if (next === contents) {
+            throw new Error(`patchEngine: failed to replace ENGINE_VERSION in ${args.path}`);
+          }
+          contents = next;
         }
         if (protocol) {
-          contents = contents.replace(
-            "export const PROTOCOL = 1;",
+          const next = contents.replace(
+            /export const PROTOCOL = \d+;/,
             `export const PROTOCOL = ${protocol};`,
           );
+          if (next === contents) {
+            throw new Error(`patchEngine: failed to replace PROTOCOL in ${args.path}`);
+          }
+          contents = next;
         }
         return { contents, loader: "js" };
       });
@@ -30,22 +40,26 @@ function patchEngine({ version, protocol }) {
 }
 
 async function bundleCopy(name, target, patch) {
+  const tracker = { loaded: false };
   await build({
     entryPoints: [entry],
     bundle: true,
     format: "iife",
     platform: "browser",
-    target: "es2020",
-    outfile: `${root}e2e/fixtures/copies/${name}.js`,
+    target: "es2022",
+    outfile: join(root, `e2e/fixtures/copies/${name}.js`),
     define: {
       COPY_NAME: JSON.stringify(target),
       // Define the whole `process` object so the engine's `typeof process`
       // guard enables the development version-mismatch warning (E14).
       process: JSON.stringify({ env: { NODE_ENV: "development" } }),
     },
-    plugins: patch ? [patchEngine(patch)] : [],
+    plugins: patch ? [patchEngine(patch, tracker)] : [],
     logLevel: "warning",
   });
+  if (patch && !tracker.loaded) {
+    throw new Error(`bundleCopy("${name}"): patchEngine hook never matched global-state.js`);
+  }
 }
 
 await bundleCopy("copy-a", "__engineA");
