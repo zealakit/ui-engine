@@ -1,4 +1,5 @@
 import type { Cleanup, ElementSource } from "../types/index.js";
+import { composedParent } from "./composed.js";
 import { resolveElement } from "./element-source.js";
 import { getGlobalState } from "./global-state.js";
 import { isHtmlElement, isWeakMap } from "./realm.js";
@@ -34,11 +35,18 @@ function getStates(): WeakMap<Document, DocumentState> {
 }
 
 function topLevelBodyChild(root: Element, body: HTMLElement): HTMLElement | null {
-  let node: Element | null = root;
-  while (node?.parentElement && node.parentElement !== body) {
-    node = node.parentElement;
+  let node: Node | null = root;
+  while (node) {
+    const parent: Node | null =
+      typeof node.getRootNode === "function"
+        ? composedParent(node)
+        : ((node as Element).parentElement ?? null);
+    if (parent === body) {
+      return isHtmlElement(node) ? node : null;
+    }
+    node = parent;
   }
-  return node?.parentElement === body ? (node as HTMLElement) : null;
+  return null;
 }
 
 function isLiveRegion(element: HTMLElement): boolean {

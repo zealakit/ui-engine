@@ -47,6 +47,7 @@ The anchor, the panel and the policy.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [FloatingHandle](./ui-engine.floatinghandle.md)
@@ -55,5 +56,5 @@ A handle to open, close, update and destroy the panel.
 
 ## Example
 
-const floating = createFloating(<!-- -->{ anchor: field, floating: panel, placement: "bottom-start", onOpenChange: (open, reason) =<!-- -->&gt; setExpanded(open, reason), }<!-- -->); floating.open(); await floating.close();
+const floating = createFloating(<!-- -->{  anchor: field,  floating: panel,  placement: "bottom-start",  onOpenChange: (open, reason) =<!-- -->&gt; setExpanded(open, reason), }<!-- -->); floating.open(); await floating.close();
 

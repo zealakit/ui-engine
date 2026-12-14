@@ -63,6 +63,7 @@ Session thresholds, callbacks, and optional auto-scroll.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [DragSessionHandle](./ui-engine.dragsessionhandle.md)

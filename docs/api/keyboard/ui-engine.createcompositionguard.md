@@ -67,6 +67,7 @@ _(Optional)_ An `onEnd` callback for the committed text.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [CompositionGuard](./ui-engine.compositionguard.md)

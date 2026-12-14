@@ -65,6 +65,7 @@ _(Optional)_ Optional `customTypes` and `maxTextLength` cap.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [DataTransferPayload](./ui-engine.datatransferpayload.md)

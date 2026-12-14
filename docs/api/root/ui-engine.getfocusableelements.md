@@ -49,6 +49,7 @@ The subtree to query.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 HTMLElement\[\]

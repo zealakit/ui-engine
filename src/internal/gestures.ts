@@ -11,8 +11,6 @@ declare const process: { env: Record<string, string | undefined> } | undefined;
 /**
  * Options for {@link claimGesture}.
  *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
- *
  * `element` is where the gesture runs; it is resolved lazily. A claim whose
  * element has not mounted yet stays the owner until it mounts, is released, or
  * is cancelled; it is only pruned once it has been connected and then goes
@@ -35,9 +33,7 @@ export type GestureOptions = {
 };
 
 /**
- * A held claim. `release()` is idempotent.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ * A held gesture claim. `release()` is idempotent.
  */
 export type GestureClaim = {
   /** Page-unique id, `zealakit-gesture-<n>`. */
@@ -49,9 +45,7 @@ export type GestureClaim = {
 };
 
 /**
- * A snapshot of the current owner.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
+ * A snapshot of the current gesture owner.
  */
 export type GestureInfo = {
   /** Page-unique id of the owner. */
@@ -160,10 +154,11 @@ function pruneDisconnectedOwner(state: GesturesState): void {
  *
  * @param options The element, kind, pointer, and cancellation hook.
  * @returns The claim, or `null` when another part of the page owns the gesture.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function claimGesture(options: GestureOptions): GestureClaim | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
   const state = getGesturesState();
   pruneDisconnectedOwner(state);
 
@@ -206,10 +201,11 @@ export function claimGesture(options: GestureOptions): GestureClaim | null {
  * A disconnected owner is pruned first, so callers never see a stale one.
  *
  * @returns A snapshot of the owner, or `null` when the page is idle.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function getActiveGesture(): GestureInfo | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
   const state = getGesturesState();
   pruneDisconnectedOwner(state);
 
@@ -234,10 +230,11 @@ export function getActiveGesture(): GestureInfo | null {
  *
  * @param reason Why the gesture is cancelled; passed to the owner's `cancel`.
  * @returns Whether a gesture was cancelled.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function cancelActiveGesture(reason: string): boolean {
+  if (typeof document === "undefined") {
+    return false;
+  }
   const state = getGesturesState();
   pruneDisconnectedOwner(state);
 

@@ -49,6 +49,7 @@ The layer's element, optional policy, and `onDismiss`<!-- -->.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [LayerHandle](./ui-engine.layerhandle.md)
@@ -57,15 +58,15 @@ A handle to update or release the layer.
 
 ## Example 1
 
-const layer = createLayer(<!-- -->{ element: panel, inside: \[trigger\], onDismiss: (reason) =<!-- -->&gt; { close(); layer.release(); }<!-- -->, }<!-- -->);
+const layer = createLayer(<!-- -->{  element: panel,  inside: \[trigger\],  onDismiss: (reason) =<!-- -->&gt; {  close();  layer.release();  }<!-- -->, }<!-- -->);
 
 ## Example 2
 
-// Toolbar: pressing inside the editor is not an outside press, unless the // consumer's predicate says this press should dismiss. const toolbar = createLayer(<!-- -->{ element: toolbarPanel, inside: \[editorRoot\], dismiss: { outsidePress: (event) =<!-- -->&gt; !editorRoot.contains(event.target as Node), }<!-- -->, onDismiss: () =<!-- -->&gt; toolbar.release(), }<!-- -->);
+// Toolbar: pressing inside the editor is not an outside press, unless the // consumer's predicate says this press should dismiss. const toolbar = createLayer(<!-- -->{  element: toolbarPanel,  inside: \[editorRoot\],  dismiss: {  outsidePress: (event) =<!-- -->&gt; !editorRoot.contains(event.target as Node),  }<!-- -->,  onDismiss: () =<!-- -->&gt; toolbar.release(), }<!-- -->);
 
 ## Example 3
 
-// A drag is a temporary layer: Escape cancels it, outside presses do not. const dragLayer = createLayer(<!-- -->{ element: () =<!-- -->&gt; null, dismiss: { outsidePress: false, escapeKey: true }<!-- -->, onDismiss: () =<!-- -->&gt; cancelDrag(), }<!-- -->); // Zealakit packages also take the page-wide gesture claim; the engine's // internal coordinator guarantees only one drag runs per page at a time.
+// A drag is a temporary layer: Escape cancels it, outside presses do not. const dragLayer = createLayer(<!-- -->{  element: () =<!-- -->&gt; null,  dismiss: { outsidePress: false, escapeKey: true }<!-- -->,  onDismiss: () =<!-- -->&gt; cancelDrag(), }<!-- -->); // Zealakit packages also take the page-wide gesture claim; the engine's // internal coordinator guarantees only one drag runs per page at a time.
 
 ## Example 4
 

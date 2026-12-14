@@ -146,14 +146,31 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
   const homeEnd = options.homeEnd ?? true;
 
   const indexMode = isIndexMode(options);
-  const readCount = (): number => (indexMode ? options.count() : options.items().length);
-  const getItemAt = (index: number): HTMLElement | null => {
-    if (index < 0 || index >= readCount()) {
-      return null;
+  let cachedItems: readonly HTMLElement[] | null = null;
+  const readItems = (): readonly HTMLElement[] => cachedItems ?? options.items?.() ?? [];
+  const withCachedItems = <T>(fn: () => T): T => {
+    if (indexMode || cachedItems !== null) {
+      return fn();
     }
+    cachedItems = options.items?.() ?? [];
+    try {
+      return fn();
+    } finally {
+      cachedItems = null;
+    }
+  };
+  const readCount = (): number => (indexMode ? options.count() : readItems().length);
+  const getItemAt = (index: number): HTMLElement | null => {
     if (!indexMode) {
-      const item = options.items()[index];
+      const items = readItems();
+      if (index < 0 || index >= items.length) {
+        return null;
+      }
+      const item = items[index];
       return item !== undefined && item.isConnected ? item : null;
+    }
+    if (index < 0 || index >= options.count()) {
+      return null;
     }
     const item = options.getItemAt(index);
     return item !== null && item.isConnected ? item : null;
@@ -177,16 +194,14 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     return options.ensureRendered?.(index);
   };
 
-  /** Every rendered element, element mode only: used to re-apply `tabindex`. */
-  const renderedItems = (): readonly HTMLElement[] =>
-    indexMode ? [] : options.items().filter((item) => item.isConnected);
-
   let container = resolveElement(options.container);
   let attachedContainer: Element | null = null;
   let activeIndex = -1;
   let destroyed = false;
   let focusToken = 0;
   let cancelPendingFocus: (() => void) | null = null;
+  let lastIndexModeTabbable: HTMLElement | null = null;
+  let managedContainerTabIndex = false;
 
   const firstEnabledIndex = (): number => {
     const count = readCount();
@@ -248,17 +263,27 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
 
   const applyTabindex = (): void => {
     if (!indexMode) {
-      const items = renderedItems();
+      const items = readItems();
+      const activeItem = activeIndex >= 0 && activeIndex < items.length ? items[activeIndex] : null;
       for (const item of items) {
-        item.tabIndex = item === getItemAt(activeIndex) ? 0 : -1;
+        if (item.isConnected) {
+          item.tabIndex = item === activeItem ? 0 : -1;
+        }
       }
       return;
     }
     // Index mode: keep exactly one rendered item tabbable, and keep the
     // container itself tabbable when the active item is unrendered (E29).
     const activeItem = getItemAt(activeIndex);
-    for (const item of renderedItems()) {
-      item.tabIndex = item === activeItem ? 0 : -1;
+    if (lastIndexModeTabbable !== null && lastIndexModeTabbable !== activeItem) {
+      if (lastIndexModeTabbable.isConnected) {
+        lastIndexModeTabbable.tabIndex = -1;
+      }
+      lastIndexModeTabbable = null;
+    }
+    if (activeItem !== null) {
+      activeItem.tabIndex = 0;
+      lastIndexModeTabbable = activeItem;
     }
     if (container === null || !isElement(container)) {
       return;
@@ -266,9 +291,11 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     if (activeItem === null) {
       if (container.getAttribute("tabindex") === null) {
         container.tabIndex = 0;
+        managedContainerTabIndex = true;
       }
-    } else if (container.getAttribute("tabindex") === null && container.tabIndex === 0) {
-      container.tabIndex = -1;
+    } else if (managedContainerTabIndex) {
+      container.removeAttribute("tabindex");
+      managedContainerTabIndex = false;
     }
   };
 
@@ -293,12 +320,13 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
       // Render first, then focus. A newer move bumps the token and wins (E27).
       const pending = ensureRendered(index);
       if (isPromiseLike(pending)) {
-        void pending.then(() => {
-          if (token === focusToken && !destroyed) {
-            focusItemAt(index, token);
-            return;
-          }
-        });
+        void pending
+          .then(() => {
+            if (token === focusToken && !destroyed) {
+              focusItemAt(index, token);
+            }
+          })
+          .catch(() => undefined);
         return;
       }
     }
@@ -416,11 +444,13 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     }
 
     event.preventDefault();
-    if (delta !== null) {
-      move(delta);
-    } else if (edge !== null) {
-      jump(edge);
-    }
+    withCachedItems(() => {
+      if (delta !== null) {
+        move(delta);
+      } else if (edge !== null) {
+        jump(edge);
+      }
+    });
   };
 
   const onFocusIn = (event: FocusEvent): void => {
@@ -434,19 +464,23 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
     const element = target as Element;
 
     if (!indexMode) {
-      const items = options.items();
-      const item = items.find((candidate) => candidate === element || candidate.contains(element));
-      if (item === undefined) {
-        return;
-      }
-      const index = items.indexOf(item);
-      if (item === getItemAt(activeIndex)) {
-        return;
-      }
-      if (isDisabledAt(index)) {
-        return;
-      }
-      setActiveIndex(index, false);
+      withCachedItems(() => {
+        const items = readItems();
+        const item = items.find(
+          (candidate) => candidate === element || candidate.contains(element),
+        );
+        if (item === undefined) {
+          return;
+        }
+        const index = items.indexOf(item);
+        if (item === getItemAt(activeIndex)) {
+          return;
+        }
+        if (isDisabledAt(index)) {
+          return;
+        }
+        setActiveIndex(index, false);
+      });
       return;
     }
 
@@ -486,17 +520,30 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
       }
       return firstEnabledIndex();
     }
-    const items = renderedItems();
-    const enabled = items.filter((item) => !isDisabledAt(items.indexOf(item)));
-    if (enabled.length === 0) {
-      return -1;
-    }
-    const preferred = enabled.find((item) => item.tabIndex === 0) ?? enabled[0];
-    return preferred === undefined ? -1 : items.indexOf(preferred);
+    return withCachedItems(() => {
+      const items = readItems();
+      const isItemDisabled = options.isDisabled ?? defaultIsDisabled;
+      let firstEnabled = -1;
+      for (let index = 0; index < items.length; index += 1) {
+        const item = items[index];
+        if (!item || !item.isConnected || isItemDisabled(item)) {
+          continue;
+        }
+        if (item.tabIndex === 0) {
+          return index;
+        }
+        if (firstEnabled === -1) {
+          firstEnabled = index;
+        }
+      }
+      return firstEnabled;
+    });
   };
 
-  activeIndex = selectInitial();
-  applyTabindex();
+  withCachedItems(() => {
+    activeIndex = selectInitial();
+    applyTabindex();
+  });
   if (container === null) {
     warnMissingContainer();
   }
@@ -507,23 +554,25 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
       if (destroyed) {
         return;
       }
-      let index: number;
-      if (typeof target === "number") {
-        index = target;
-      } else {
-        if (indexMode) {
+      withCachedItems(() => {
+        let index: number;
+        if (typeof target === "number") {
+          index = target;
+        } else {
+          if (indexMode) {
+            return;
+          }
+          const items = readItems();
+          index = items.indexOf(target);
+          if (index === -1) {
+            return;
+          }
+        }
+        if (index < 0 || index >= readCount() || isDisabledAt(index)) {
           return;
         }
-        const items = options.items();
-        index = items.indexOf(target);
-        if (index === -1) {
-          return;
-        }
-      }
-      if (index < 0 || index >= readCount() || isDisabledAt(index)) {
-        return;
-      }
-      setActiveIndex(index, setOptions.focus ?? true);
+        setActiveIndex(index, setOptions.focus ?? true);
+      });
     },
 
     getActive() {
@@ -543,17 +592,19 @@ export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandl
         warnMissingContainer();
       }
       attachContainer(container);
-      if (indexMode) {
-        // E28: a shrunken collection clamps to the last enabled item before
-        // any "pick a starting item" logic runs.
-        activeIndex = clampIndex();
-        if (activeIndex === -1) {
-          activeIndex = firstEnabledIndex();
+      withCachedItems(() => {
+        if (indexMode) {
+          // E28: a shrunken collection clamps to the last enabled item before
+          // any "pick a starting item" logic runs.
+          activeIndex = clampIndex();
+          if (activeIndex === -1) {
+            activeIndex = firstEnabledIndex();
+          }
+        } else {
+          activeIndex = selectInitial();
         }
-      } else {
-        activeIndex = selectInitial();
-      }
-      applyTabindex();
+        applyTabindex();
+      });
     },
 
     destroy() {

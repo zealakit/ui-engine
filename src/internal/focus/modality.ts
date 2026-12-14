@@ -11,6 +11,9 @@ import { getFocusScopesState, releaseModalityTracking, retainModalityTracking } 
  * document.documentElement.dataset.input = getModality();
  */
 export function getModality(): Modality {
+  if (typeof document === "undefined") {
+    return "keyboard";
+  }
   return getFocusScopesState().modality;
 }
 
@@ -31,6 +34,9 @@ export function getModality(): Modality {
  * stop();
  */
 export function subscribeModality(listener: (modality: Modality) => void): Cleanup {
+  if (typeof document === "undefined") {
+    return () => {};
+  }
   const state = getFocusScopesState();
   state.modalitySubscribers.add(listener);
   retainModalityTracking();

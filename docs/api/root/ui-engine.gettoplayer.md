@@ -17,5 +17,5 @@ export declare function getTopLayer(): LayerHandle | null;
 
 ## Example
 
-if (getTopLayer()?.id === layer.id) { // this layer is the one Escape and outside presses will reach }
+if (getTopLayer()?.id === layer.id) {  // this layer is the one Escape and outside presses will reach }
 

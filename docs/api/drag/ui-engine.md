@@ -19,6 +19,21 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[acquireInteractionLock(options)](./ui-engine.acquireinteractionlock.md)
+
+
+</td><td>
+
+Acquire the page-wide cursor and text-selection lock (§13.7).
+
+The first acquire saves `documentElement`<!-- -->'s cursor and `body`<!-- -->'s `user-select`<!-- -->/`-webkit-user-select`<!-- -->; later acquires only increase the count. The last release restores those exact values, including an empty value and the original priority, so nested drags from two packages (or two engine copies) can never leave the page locked or unlocked by mistake.
+
+Adds no listener and no timer (P1), and never touches `document` during SSR.
+
+
+</td></tr>
+<tr><td>
+
 [autoScrollSpeed(distance, edgeSize, maxSpeed)](./ui-engine.autoscrollspeed.md)
 
 
@@ -36,6 +51,34 @@ Compute linear auto-scroll speed in pixels per frame for a distance from an edge
 </td><td>
 
 Compute per-frame scroll deltas for `point` relative to `container`<!-- -->'s rect (`E40`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
+[cancelActiveGesture(reason)](./ui-engine.cancelactivegesture.md)
+
+
+</td><td>
+
+Cancel the active gesture (§13.5).
+
+The owner's `cancel` runs once and the owner is cleared even when it throws (the error is reported, never rethrown). Cancelling an idle page is a no-op.
+
+
+</td></tr>
+<tr><td>
+
+[claimGesture(options)](./ui-engine.claimgesture.md)
+
+
+</td><td>
+
+Claim the page's single active gesture (§13.2).
+
+The first claimant wins and no claimant preempts another. Packages call this from the event that crosses their own movement threshold, on a bubble-phase listener, so the innermost interactive element runs first (§13.3).
+
+Adds no listeners and no timers (P1): pointer capture, Escape and `pointercancel` belong to the drag session that owns the claim.
 
 
 </td></tr>
@@ -74,12 +117,38 @@ Create a pointer drag session on `element` with threshold detection, gesture cla
 </td></tr>
 <tr><td>
 
+[getActiveGesture()](./ui-engine.getactivegesture.md)
+
+
+</td><td>
+
+Read the current gesture owner (§13.1, §13.6).
+
+A disconnected owner is pruned first, so callers never see a stale one.
+
+
+</td></tr>
+<tr><td>
+
 [getDropZone(rect, point, options)](./ui-engine.getdropzone.md)
 
 
 </td><td>
 
 Compute whether `point` falls `"before"`<!-- -->, `"inside"`<!-- -->, or `"after"` `rect` (`E39`<!-- -->).
+
+
+</td></tr>
+<tr><td>
+
+[releaseInteractionLocksFor(gestureId)](./ui-engine.releaseinteractionlocksfor.md)
+
+
+</td><td>
+
+Release every lock that belongs to a gesture (§13.7 rule 4).
+
+Called by the gesture coordinator when a claim is cancelled or pruned, so a crashed drag cannot leave the cursor and text selection locked.
 
 
 </td></tr>
@@ -230,4 +299,62 @@ Options for [getDropZone()](./ui-engine.getdropzone.md)<!-- -->.
 
 
 </td></tr>
+<tr><td>
+
+[GestureClaim](./ui-engine.gestureclaim.md)
+
+
+</td><td>
+
+A held gesture claim. `release()` is idempotent.
+
+
+</td></tr>
+<tr><td>
+
+[GestureInfo](./ui-engine.gestureinfo.md)
+
+
+</td><td>
+
+A snapshot of the current gesture owner.
+
+
+</td></tr>
+<tr><td>
+
+[GestureOptions](./ui-engine.gestureoptions.md)
+
+
+</td><td>
+
+Options for [claimGesture()](./ui-engine.claimgesture.md)<!-- -->.
+
+`element` is where the gesture runs; it is resolved lazily. A claim whose element has not mounted yet stays the owner until it mounts, is released, or is cancelled; it is only pruned once it has been connected and then goes away. `cancel` runs when another part of the page cancels the gesture (for example a package that takes over the pointer).
+
+
+</td></tr>
+<tr><td>
+
+[InteractionLock](./ui-engine.interactionlock.md)
+
+
+</td><td>
+
+A held page-wide interaction lock (§13.7).
+
+
+</td></tr>
+<tr><td>
+
+[InteractionLockOptions](./ui-engine.interactionlockoptions.md)
+
+
+</td><td>
+
+Options for [acquireInteractionLock()](./ui-engine.acquireinteractionlock.md)<!-- -->.
+
+
+</td></tr>
 </tbody></table>
+

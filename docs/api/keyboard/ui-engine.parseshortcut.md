@@ -47,6 +47,7 @@ Key combination separated by `-` or `+`<!-- -->.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [ParsedShortcut](./ui-engine.parsedshortcut.md)

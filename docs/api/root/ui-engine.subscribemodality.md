@@ -49,6 +49,7 @@ Called with the new modality.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [Cleanup](./ui-engine.cleanup.md)
@@ -57,5 +58,5 @@ Idempotent cleanup.
 
 ## Example
 
-const stop = subscribeModality((modality) =<!-- -->&gt; { html.dataset.input = modality; }<!-- -->); stop();
+const stop = subscribeModality((modality) =<!-- -->&gt; {  html.dataset.input = modality; }<!-- -->); stop();
 

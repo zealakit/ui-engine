@@ -6,7 +6,7 @@
 
 The input modality most recently used by the user.
 
-- `keyboard`<!-- -->: the last input was a key press; focus rings should show. - `pointer`<!-- -->: the last input was a pointer press. - `virtual`<!-- -->: focus moved with no keyboard or pointer input first, for example a screen reader's virtual cursor (D17).
+- `keyboard`<!-- -->: the last input was a key press; focus rings should show. - `pointer`<!-- -->: the last input was a pointer press. - `virtual`<!-- -->: focus moved with no keyboard or pointer input first, for example  a screen reader's virtual cursor (D17).
 
 **Signature:**
 

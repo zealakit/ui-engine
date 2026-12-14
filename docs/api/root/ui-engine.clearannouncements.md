@@ -49,6 +49,7 @@ _(Optional)_ Omit to clear both regions; pass one to clear only it.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 void

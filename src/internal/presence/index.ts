@@ -81,8 +81,8 @@ function animationsSettled(element: Element, subtree: boolean): Promise<unknown>
   }
   const running = getAnimations.call(element, { subtree });
   if (running.length === 0) {
-    // Nothing is animating at all: resolve in the same task (E32).
-    return Promise.resolve([]);
+    // Nothing is animating at all: resolve in the same task without a timer (E32).
+    return null;
   }
   const finite = running.filter(isFiniteAnimation);
   if (finite.length === 0) {
@@ -91,6 +91,39 @@ function animationsSettled(element: Element, subtree: boolean): Promise<unknown>
     return new Promise<unknown>(() => {});
   }
   return Promise.allSettled(finite.map((animation) => animation.finished));
+}
+
+function waitForExitInternal(
+  element: Element,
+  options: WaitForExitOptions = {},
+): { promise: Promise<void>; cancel: () => void } {
+  const timeout = options.timeout ?? DEFAULT_EXIT_TIMEOUT_MS;
+  if (options.run !== undefined) {
+    let runPromise: Promise<unknown>;
+    try {
+      runPromise = Promise.resolve(options.run());
+    } catch {
+      return { promise: Promise.resolve(), cancel: () => {} };
+    }
+    return withTimeout(
+      runPromise.then(
+        () => undefined,
+        () => undefined,
+      ),
+      timeout,
+    );
+  }
+  const work = animationsSettled(element, options.subtree ?? false);
+  if (work === null) {
+    return { promise: Promise.resolve(), cancel: () => {} };
+  }
+  return withTimeout(
+    work.then(
+      () => undefined,
+      () => undefined,
+    ),
+    timeout,
+  );
 }
 
 /**
@@ -108,34 +141,34 @@ function animationsSettled(element: Element, subtree: boolean): Promise<unknown>
  * @returns A promise that never rejects.
  */
 export function waitForExit(element: Element, options: WaitForExitOptions = {}): Promise<void> {
-  const timeout = options.timeout ?? DEFAULT_EXIT_TIMEOUT_MS;
-  if (options.run !== undefined) {
-    return withTimeout(
-      options.run().then(() => undefined),
-      timeout,
-    );
-  }
-  const work = animationsSettled(element, options.subtree ?? false);
-  if (work === null) {
-    return Promise.resolve();
-  }
-  return withTimeout(
-    work.then(() => undefined),
-    timeout,
-  );
+  return waitForExitInternal(element, options).promise;
 }
 
 /** Race a promise against the safety timeout, never leaving a timer behind. */
-function withTimeout(work: Promise<void>, timeout: number): Promise<void> {
+function withTimeout(
+  work: Promise<void>,
+  timeout: number,
+): { promise: Promise<void>; cancel: () => void } {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let resolveRace: (() => void) | undefined;
   const capped = new Promise<void>((resolve) => {
+    resolveRace = resolve;
     timer = setTimeout(resolve, timeout);
   });
-  return Promise.race([work, capped]).finally(() => {
+  const cancel = (): void => {
     if (timer !== undefined) {
       clearTimeout(timer);
+      timer = undefined;
+    }
+    resolveRace?.();
+  };
+  const promise = Promise.race([work, capped]).finally(() => {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
     }
   });
+  return { promise, cancel };
 }
 
 /**
@@ -154,6 +187,7 @@ export function createPresence(element: Element, options: PresenceOptions): Pres
   let destroyed = false;
   /** Bumped on cancel so an older wait cannot report a completion (E34). */
   let generation = 0;
+  let cancelActiveWait: (() => void) | null = null;
 
   return {
     exit(): void {
@@ -162,7 +196,12 @@ export function createPresence(element: Element, options: PresenceOptions): Pres
       }
       pending = true;
       const ticket = ++generation;
-      void waitForExit(element, options).then(() => {
+      const { promise, cancel } = waitForExitInternal(element, options);
+      cancelActiveWait = cancel;
+      void promise.then(() => {
+        if (cancelActiveWait === cancel) {
+          cancelActiveWait = null;
+        }
         if (destroyed || ticket !== generation) {
           return;
         }
@@ -176,6 +215,8 @@ export function createPresence(element: Element, options: PresenceOptions): Pres
       }
       pending = false;
       generation += 1;
+      cancelActiveWait?.();
+      cancelActiveWait = null;
     },
     destroy(): void {
       if (destroyed) {
@@ -184,6 +225,8 @@ export function createPresence(element: Element, options: PresenceOptions): Pres
       destroyed = true;
       pending = false;
       generation += 1;
+      cancelActiveWait?.();
+      cancelActiveWait = null;
     },
   };
 }

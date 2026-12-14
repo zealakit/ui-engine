@@ -4,9 +4,7 @@
 
 ```ts
 
-// Warning: (ae-internal-missing-underscore) The name "acquireInteractionLock" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export function acquireInteractionLock(options?: InteractionLockOptions): InteractionLock;
 
 // @public
@@ -29,14 +27,10 @@ export function autoScrollSpeed(distance: number, edgeSize?: number, maxSpeed?: 
 // @public
 export function autoScrollStep(container: HTMLElement | null, point: DragPoint, options?: Omit<AutoScrollOptions, "container">): DragPoint;
 
-// Warning: (ae-internal-missing-underscore) The name "cancelActiveGesture" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export function cancelActiveGesture(reason: string): boolean;
 
-// Warning: (ae-internal-missing-underscore) The name "claimGesture" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export function claimGesture(options: GestureOptions): GestureClaim | null;
 
 // @public
@@ -116,18 +110,14 @@ export type DropZoneOptions = {
     direction?: "ltr" | "rtl";
 };
 
-// Warning: (ae-internal-missing-underscore) The name "GestureClaim" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export type GestureClaim = {
     readonly id: string;
     readonly kind: string;
     release(): void;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "GestureInfo" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export type GestureInfo = {
     readonly id: string;
     readonly kind: string;
@@ -135,9 +125,7 @@ export type GestureInfo = {
     readonly element: HTMLElement | null;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "GestureOptions" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export type GestureOptions = {
     element: HTMLElement | (() => HTMLElement | null) | null;
     kind: string;
@@ -145,9 +133,7 @@ export type GestureOptions = {
     cancel?: (reason: string) => void;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "getActiveGesture" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export function getActiveGesture(): GestureInfo | null;
 
 // @public
@@ -158,9 +144,7 @@ export function getDropZone(rect: {
     height: number;
 }, point: DragPoint, options?: DropZoneOptions): DropZone;
 
-// Warning: (ae-internal-missing-underscore) The name "InteractionLock" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export type InteractionLock = {
     readonly id: string;
     update(options: {
@@ -170,18 +154,14 @@ export type InteractionLock = {
     release(): void;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "InteractionLockOptions" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export type InteractionLockOptions = {
     cursor?: string | null;
     userSelect?: string | null;
     gestureId?: string | null;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "releaseInteractionLocksFor" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export function releaseInteractionLocksFor(gestureId: string): void;
 
 // @public

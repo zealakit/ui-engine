@@ -47,6 +47,7 @@ Container source and scroll settings.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [AutoScrollHandle](./ui-engine.autoscrollhandle.md)

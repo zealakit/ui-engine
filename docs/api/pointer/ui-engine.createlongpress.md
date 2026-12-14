@@ -67,6 +67,7 @@ Handler and timing.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Cleanup
@@ -75,5 +76,5 @@ Cleanup that removes every listener and cancels a pending timer.
 
 ## Example
 
-const stop = createLongPress(cell, { onLongPress: (event) =<!-- -->&gt; openMenuAt(event.clientX, event.clientY), }<!-- -->); stop();
+const stop = createLongPress(cell, {  onLongPress: (event) =<!-- -->&gt; openMenuAt(event.clientX, event.clientY), }<!-- -->); stop();
 

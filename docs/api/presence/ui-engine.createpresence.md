@@ -63,6 +63,7 @@ The completion callback and the same timeout/subtree options.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [Presence](./ui-engine.presence.md)

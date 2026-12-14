@@ -53,6 +53,7 @@ Items, text extraction, the active index, and the match handler.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [TypeaheadHandle](./ui-engine.typeaheadhandle.md)
@@ -61,7 +62,7 @@ The typeahead handle.
 
 ## Example
 
-const typeahead = createTypeahead(<!-- -->{ items: () =<!-- -->&gt; \[...menu.querySelectorAll<HTMLElement>('\[role="menuitem"\]')\], getActiveIndex: () =<!-- -->&gt; items.indexOf(document.activeElement as HTMLElement), onMatch: (item) =<!-- -->&gt; item.focus(), }<!-- -->);
+const typeahead = createTypeahead(<!-- -->{  items: () =<!-- -->&gt; \[...menu.querySelectorAll<HTMLElement>('\[role="menuitem"\]')\],  getActiveIndex: () =<!-- -->&gt; items.indexOf(document.activeElement as HTMLElement),  onMatch: (item) =<!-- -->&gt; item.focus(), }<!-- -->);
 
-menu.addEventListener("keydown", (event) =<!-- -->&gt; { if (typeahead.handleKeyDown(event)) event.preventDefault(); }<!-- -->);
+menu.addEventListener("keydown", (event) =<!-- -->&gt; {  if (typeahead.handleKeyDown(event)) event.preventDefault(); }<!-- -->);
 
