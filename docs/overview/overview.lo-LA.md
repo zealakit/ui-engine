@@ -6,7 +6,7 @@
 
 ແກນກາງ (kernel) ທີ່ບໍ່ຂຶ້ນກັບເຟຣມເວີກ ເຊິ່ງໃຊ້ຮ່ວມກັນໂດຍແພັກເກັດ Zealakit UI: runtime ດຽວທົ່ວທັງໜ້າເວັບທີ່ປະສານງານການປິດຊັ້ນ (layer dismissal), focus scopes, ການລັອກການເລື່ອນ (scroll locking), ແລະ ids ສຳລັບທຸກສຳເນົາຂອງ engine ໃນໜ້າເວັບ. ບໍ່ມີ runtime dependencies, ບໍ່ມີ framework runtime, ແລະບໍ່ມີ styling.
 
-ສະຖານະ: **`1.0.0-beta.3` — ລຸ້ນທົດສອບກ່ອນເປີດຕົວ; APIs ອາດມີການປ່ຽນແປງຈົນກວ່າຈະເຖິງ `1.0.0`.** ຂໍ້ກຳນົດທາງເທັກນິກ ແລະ ການຕັດສິນໃຈໃນການພັດທະນາຢູ່ໃນ [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+ສະຖານະ: **`1.0.0-beta.4` — ລຸ້ນທົດສອບກ່ອນເປີດຕົວ; APIs ອາດມີການປ່ຽນແປງຈົນກວ່າຈະເຖິງ `1.0.0`.** ຂໍ້ກຳນົດທາງເທັກນິກ ແລະ ການຕັດສິນໃຈໃນການພັດທະນາຢູ່ໃນ [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` ແມ່ນແກນກາງທີ່ບໍ່ຂຶ້ນກັບເຟຣມເວີກ ແລະ ຊຸດເຄື່ອງມືສຳລັບສ້າງ overlays, ເມນູ, ແລະ UI ຫຼາຍຊັ້ນອື່ນໆ. ມັນບໍ່ແມ່ນ component library: ມັນບໍ່ມີ components, ບໍ່ມີ CSS, ແລະ ບໍ່ມີ framework adapters. ຕິດຕັ້ງມັນພຽງຄັ້ງດຽວຕໍ່ໜ້າ; ແພັກເກັດ Zealakit ໃຊ້ມັນເປັນ peer dependency.
@@ -15,7 +15,7 @@
 
 ເລີ່ມຕົ້ນດ້ວຍ [ຄູ່ມືການເຊື່ອມຕໍ່](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) ແລະ [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). ທຸກ export ສາທາລະນະມີ TSDoc ແລະ ຖືກຕິດຕາມໃນລາຍງານ API ພາຍໃຕ້ [`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md) (ໜຶ່ງລາຍງານຕໍ່ໜຶ່ງ subpath). ສັນຍາລະດັບໜ້າເວັບລະຫວ່າງສຳເນົາ engine ຖືກຂຽນໄວ້ໃນ [`docs/specs/protocol-v1/protocol-v1.lo-LA.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.lo-LA.md).
 
-ຈຸດເຂົ້າສາທາລະນະ: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, ແລະ `/clipboard`. ຈຸດເຂົ້າ `@zealakit/ui-engine/internal` ແມ່ນສຳລັບແພັກເກັດ Zealakit ເທົ່ານັ້ນ: ມັນບໍ່ມີການຮັບປະກັນ SemVer ແລະ ບໍ່ໄດ້ຖືກອະທິບາຍໄວ້ທີ່ນີ້. ມັນຈະປ່ຽນແປງສະເພາະໃນລຸ້ນ **minor** ຂອງ engine ເທົ່ານັ້ນ, ບໍ່ແມ່ນ patch, ແລະ ແພັກເກັດທີ່ import ມັນຈະປະກາດ peer ເປັນ `~<minor>` (ໃນໄລຍະ beta: ແມ່ນ `1.0.0-beta.3`).
+ຈຸດເຂົ້າສາທາລະນະ: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, ແລະ `/clipboard`. ຈຸດເຂົ້າ `@zealakit/ui-engine/internal` ແມ່ນສຳລັບແພັກເກັດ Zealakit ເທົ່ານັ້ນ: ມັນບໍ່ມີການຮັບປະກັນ SemVer ແລະ ບໍ່ໄດ້ຖືກອະທິບາຍໄວ້ທີ່ນີ້. ມັນຈະປ່ຽນແປງສະເພາະໃນລຸ້ນ **minor** ຂອງ engine ເທົ່ານັ້ນ, ບໍ່ແມ່ນ patch, ແລະ ແພັກເກັດທີ່ import ມັນຈະປະກາດ peer ເປັນ `~<minor>` (ໃນໄລຍະ beta: ແມ່ນ `1.0.0-beta.4`).
 
 ## Install
 
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
 }
 ```
 

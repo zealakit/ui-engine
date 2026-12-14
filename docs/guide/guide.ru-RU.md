@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Это руководство объясняет, как устанавливать, комбинировать и поставлять приложения или библиотеки компонентов на базе `@zealakit/ui-engine` (`1.0.0-beta.3`).
+Это руководство объясняет, как устанавливать, комбинировать и поставлять приложения или библиотеки компонентов на базе `@zealakit/ui-engine` (`1.0.0-beta.4`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ pnpm add @zealakit/ui-engine
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-Если ваш пакет импортирует `@zealakit/ui-engine/internal` (зарезервировано для смежных библиотек Zealakit), закрепите точную бета-версию (`1.0.0-beta.3`) в `peerDependencies` и никогда не реэкспортируйте типы `/internal` в публичных `.d.ts`-файлах.
+Если ваш пакет импортирует `@zealakit/ui-engine/internal` (зарезервировано для смежных библиотек Zealakit), закрепите точную бета-версию (`1.0.0-beta.4`) в `peerDependencies` и никогда не реэкспортируйте типы `/internal` в публичных `.d.ts`-файлах.
 
 ## 2. Public Subpaths
 

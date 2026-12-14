@@ -6,7 +6,7 @@
 
 Núcleo agnóstico del framework compartido por los paquetes de Zealakit UI: un único runtime en toda la página que coordina el cierre de capas, los ámbitos de foco (focus scopes), el bloqueo de scroll y los identificadores para cada copia del motor en la página. Cero dependencias en tiempo de ejecución, sin runtime de framework, sin estilos.
 
-Estado: **`1.0.0-beta.3` — prelanzamiento beta; las APIs pueden cambiar hasta `1.0.0`.** La especificación técnica y las decisiones tomadas durante la implementación viven en [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Estado: **`1.0.0-beta.4` — prelanzamiento beta; las APIs pueden cambiar hasta `1.0.0`.** La especificación técnica y las decisiones tomadas durante la implementación viven en [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` es un núcleo agnóstico del framework y un conjunto de utilidades para construir overlays, menús y otras interfaces en capas. No es una biblioteca de componentes: no incluye componentes, CSS ni adaptadores de frameworks. Instálalo una vez por página; los paquetes de Zealakit lo usan como peer dependency.
@@ -15,7 +15,7 @@ Estado: **`1.0.0-beta.3` — prelanzamiento beta; las APIs pueden cambiar hasta 
 
 Comienza con la [Guía de integración](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) y la [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). Cada exportación pública lleva TSDoc y se rastrea en informes de API bajo [`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md) (con un informe por subpath). El contrato global de página entre copias del motor está documentado en [`docs/specs/protocol-v1/protocol-v1.es-ES.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.es-ES.md).
 
-Puntos de entrada públicos: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag` y `/clipboard`. La entrada `@zealakit/ui-engine/internal` es solo para paquetes Zealakit: no tiene promesa de SemVer y no se documenta aquí. Solo cambia en una versión **minor** del motor, nunca en un patch, y un paquete que la importa declara el peer como `~<minor>` (durante la beta: exactamente `1.0.0-beta.3`).
+Puntos de entrada públicos: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag` y `/clipboard`. La entrada `@zealakit/ui-engine/internal` es solo para paquetes Zealakit: no tiene promesa de SemVer y no se documenta aquí. Solo cambia en una versión **minor** del motor, nunca en un patch, y un paquete que la importa declara el peer como `~<minor>` (durante la beta: exactamente `1.0.0-beta.4`).
 
 ## Install
 
@@ -29,8 +29,8 @@ En un paquete que consume el motor, decláralo como peer **y** dev dependency, y
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
 }
 ```
 

@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-このガイドでは、`@zealakit/ui-engine`（`1.0.0-beta.3`）上に構築されたアプリケーションやコンポーネントライブラリのインストール、組み合わせ、公開方法を説明します。
+このガイドでは、`@zealakit/ui-engine`（`1.0.0-beta.4`）上に構築されたアプリケーションやコンポーネントライブラリのインストール、組み合わせ、公開方法を説明します。
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ pnpm add @zealakit/ui-engine
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-`@zealakit/ui-engine/internal`（同じ Zealakit ライブラリ群専用）をインポートする場合は、`peerDependencies` で正確なベータバージョン（`1.0.0-beta.3`）を固定し、公開 `.d.ts` ファイルから `/internal` の型を再エクスポートしないでください。
+`@zealakit/ui-engine/internal`（同じ Zealakit ライブラリ群専用）をインポートする場合は、`peerDependencies` で正確なベータバージョン（`1.0.0-beta.4`）を固定し、公開 `.d.ts` ファイルから `/internal` の型を再エクスポートしないでください。
 
 ## 2. Public Subpaths
 

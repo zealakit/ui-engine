@@ -6,7 +6,7 @@
 
 与框架无关的内核，由 Zealakit UI 包共享：一个页面级 runtime，为页面上每个 engine 副本协调 layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 framework runtime，无 styling。
 
-状态：**`1.0.0-beta.3` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中的决策位于 [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/)。
+状态：**`1.0.0-beta.4` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中的决策位于 [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/)。
 
 > **Note**
 > `@zealakit/ui-engine` 是一个与框架无关的内核和实用工具集，用于构建 overlay、菜单和其他分层 UI。它不是组件库：不提供组件、CSS 或框架适配器。每个页面只需安装一次；Zealakit 包将其作为 peer dependency 使用。
@@ -15,7 +15,7 @@
 
 先阅读 [集成指南](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) 与 [Agent Skill (EN)](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md)。每个公开 export 都带有 TSDoc，并在 [`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)（按子路径分文件）中维护 API report。engine 副本之间的页面级契约写在 [`docs/specs/protocol-v1/protocol-v1.zh-CN.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.zh-CN.md) 中。
 
-公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、`/presence`、`/drag` 和 `/clipboard`。`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：没有 SemVer 承诺，也不在此处文档化。它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；引入它的包声明 peer 为 `~<minor>`（beta 期间为精确的 `1.0.0-beta.3`）。
+公开 entry 为 `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、`/presence`、`/drag` 和 `/clipboard`。`@zealakit/ui-engine/internal` entry 仅供 Zealakit 包使用：没有 SemVer 承诺，也不在此处文档化。它只在引擎的 **minor** 版本中变化，绝不会在 patch 中变化；引入它的包声明 peer 为 `~<minor>`（beta 期间为精确的 `1.0.0-beta.4`）。
 
 ## Install
 
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
 }
 ```
 

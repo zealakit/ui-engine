@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-This guide explains how to install, compose, and ship applications or component libraries built on `@zealakit/ui-engine` (`1.0.0-beta.3`).
+This guide explains how to install, compose, and ship applications or component libraries built on `@zealakit/ui-engine` (`1.0.0-beta.4`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Always declare `@zealakit/ui-engine` in `peerDependencies` and `devDependencies`
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-If your package imports `@zealakit/ui-engine/internal` (reserved for sibling Zealakit libraries), pin the exact beta version (`1.0.0-beta.3`) in `peerDependencies` and never re-export `/internal` types from your public `.d.ts` files.
+If your package imports `@zealakit/ui-engine/internal` (reserved for sibling Zealakit libraries), pin the exact beta version (`1.0.0-beta.4`) in `peerDependencies` and never re-export `/internal` types from your public `.d.ts` files.
 
 ## 2. Public Subpaths
 
