@@ -65,6 +65,7 @@ Splitter orientation, bounds, and callbacks.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Cleanup

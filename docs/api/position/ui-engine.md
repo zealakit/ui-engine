@@ -154,7 +154,7 @@ The 12 placements: a side, optionally aligned to its `start` or `end`<!-- -->.
 
 Collision boundary for flip/shift (part 2).
 
-- `"clippingAncestors"` (default): the viewport intersected with every ancestor whose `overflow` is not `visible`<!-- -->. - `"viewport"`<!-- -->: the viewport (or visual viewport) only. - An `Element`<!-- -->: that element's rectangle.
+- `"clippingAncestors"` (default): the viewport intersected with every  ancestor whose `overflow` is not `visible`<!-- -->. - `"viewport"`<!-- -->: the viewport (or visual viewport) only. - An `Element`<!-- -->: that element's rectangle.
 
 
 </td></tr>
@@ -251,3 +251,4 @@ Accepts the same minimal shape overlay's virtual references provide.
 
 </td></tr>
 </tbody></table>
+

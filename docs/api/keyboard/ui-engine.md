@@ -360,3 +360,4 @@ Exactly one mode is accepted: `items` \*\*or\*\* `count` + `getTextAt` (`exactOp
 
 </td></tr>
 </tbody></table>
+

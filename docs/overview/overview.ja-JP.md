@@ -6,7 +6,7 @@
 
 Zealakit UI パッケージ間で共有されるフレームワーク非依存のカーネルです。ページ上のすべてのエンジンコピーに対して、レイヤーの閉じる制御（layer dismissal）、フォーカススコープ、スクロールロック、ID 生成を協調させる単一のページワイドランタイムを提供します。ランタイム依存ゼロ、フレームワークランタイム不要、スタイリングなし。
 
-ステータス: **`1.0.0-beta.3` — ベータプレリリース版。`1.0.0` まで API は変更される可能性があります。** 技術仕様および実装時の設計判断は [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/) にあります。
+ステータス: **`1.0.0-beta.4` — ベータプレリリース版。`1.0.0` まで API は変更される可能性があります。** 技術仕様および実装時の設計判断は [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/) にあります。
 
 > **Note**
 > `@zealakit/ui-engine` は、オーバーレイやメニューなどのレイヤー UI を構築するためのフレームワーク非依存カーネルおよびユーティリティ群です。コンポーネントライブラリではなく、コンポーネント、CSS、フレームワークアダプターは一切含まれません。ページごとに一度だけインストールしてください。Zealakit パッケージは peer dependency として使用します。
@@ -15,7 +15,7 @@ Zealakit UI パッケージ間で共有されるフレームワーク非依存�
 
 まずは [統合ガイド](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) と [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md) をご覧ください。すべての公開エクスポートには TSDoc が付与され、[`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md)（サブパスごとに 1 ファイル）で追跡されています。エンジンコピー間のページグローバル契約は [`docs/specs/protocol-v1/protocol-v1.ja-JP.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.ja-JP.md) に記載されています。
 
-公開エントリ: `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、`/presence`、`/drag`、`/clipboard`。`@zealakit/ui-engine/internal` エントリは Zealakit パッケージ専用であり、SemVer の保証はなくここでは文書化されていません。変更されるのはエンジンの **minor** リリース時のみで patch では変更されず、これをインポートするパッケージは peer dependency を `~<minor>`（ベータ期間中は厳密に `1.0.0-beta.3`）として宣言します。
+公開エントリ: `@zealakit/ui-engine`、`/pointer`、`/keyboard`、`/position`、`/floating`、`/presence`、`/drag`、`/clipboard`。`@zealakit/ui-engine/internal` エントリは Zealakit パッケージ専用であり、SemVer の保証はなくここでは文書化されていません。変更されるのはエンジンの **minor** リリース時のみで patch では変更されず、これをインポートするパッケージは peer dependency を `~<minor>`（ベータ期間中は厳密に `1.0.0-beta.4`）として宣言します。
 
 ## Install
 
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.3" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
 }
 ```
 

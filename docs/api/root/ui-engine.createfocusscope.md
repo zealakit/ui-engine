@@ -49,6 +49,7 @@ Container, trap, and focus-return policy.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [FocusScopeHandle](./ui-engine.focusscopehandle.md)

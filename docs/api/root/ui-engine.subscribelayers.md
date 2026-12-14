@@ -49,6 +49,7 @@ Called with the new stack snapshot.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [Cleanup](./ui-engine.cleanup.md)
@@ -57,5 +58,5 @@ Idempotent cleanup that stops the subscription.
 
 ## Example
 
-const stop = subscribeLayers((layers) =<!-- -->&gt; { document.body.dataset.layerCount = String(layers.length); }<!-- -->); stop();
+const stop = subscribeLayers((layers) =<!-- -->&gt; {  document.body.dataset.layerCount = String(layers.length); }<!-- -->); stop();
 

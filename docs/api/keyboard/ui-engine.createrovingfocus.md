@@ -53,6 +53,7 @@ Container, items (or count + getItemAt), and keyboard behaviour.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [RovingFocusHandle](./ui-engine.rovingfocushandle.md)
@@ -61,9 +62,9 @@ The controller handle.
 
 ## Example 1
 
-const roving = createRovingFocus(<!-- -->{ container: menu, items: () =<!-- -->&gt; \[...menu.querySelectorAll<HTMLElement>('\[role="menuitem"\]')\], }<!-- -->);
+const roving = createRovingFocus(<!-- -->{  container: menu,  items: () =<!-- -->&gt; \[...menu.querySelectorAll<HTMLElement>('\[role="menuitem"\]')\], }<!-- -->);
 
 ## Example 2
 
-const virtual = createRovingFocus(<!-- -->{ container: list, count: () =<!-- -->&gt; nodeCount, getItemAt: (index) =<!-- -->&gt; list.querySelector<HTMLElement>(`[data-index="${index}"]`<!-- -->), ensureRendered: (index) =<!-- -->&gt; virtualizer.scrollToIndex(index), }<!-- -->);
+const virtual = createRovingFocus(<!-- -->{  container: list,  count: () =<!-- -->&gt; nodeCount,  getItemAt: (index) =<!-- -->&gt; list.querySelector<HTMLElement>(`[data-index="${index}"]`<!-- -->),  ensureRendered: (index) =<!-- -->&gt; virtualizer.scrollToIndex(index), }<!-- -->);
 

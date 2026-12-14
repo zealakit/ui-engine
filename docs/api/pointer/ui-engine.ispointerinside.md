@@ -65,6 +65,7 @@ Elements (or getters) that count as "inside".
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 boolean
@@ -73,5 +74,5 @@ boolean
 
 ## Example
 
-element.addEventListener("pointerdown", (event) =<!-- -->&gt; { if (!isPointerInside(event, \[panel, () =<!-- -->&gt; trigger\])) close(); }<!-- -->);
+element.addEventListener("pointerdown", (event) =<!-- -->&gt; {  if (!isPointerInside(event, \[panel, () =<!-- -->&gt; trigger\])) close(); }<!-- -->);
 

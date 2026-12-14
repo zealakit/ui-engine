@@ -34,8 +34,6 @@ type InteractionLockState = {
 
 /**
  * Options for {@link acquireInteractionLock}.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export type InteractionLockOptions = {
   /** Cursor to apply while the gesture runs, e.g. `"grabbing"`. */
@@ -55,8 +53,6 @@ export type InteractionLockOptions = {
 
 /**
  * A held page-wide interaction lock (§13.7).
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export type InteractionLock = {
   /** Page-unique id, `zealakit-lock-<n>`. */
@@ -217,10 +213,16 @@ function restoreStyles(state: InteractionLockState): void {
  *
  * @param options The cursor, the user-select value and the owning gesture.
  * @returns The lock; `release()` is idempotent.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function acquireInteractionLock(options: InteractionLockOptions = {}): InteractionLock {
+  if (typeof document === "undefined") {
+    return {
+      id: "zealakit-lock-ssr",
+      update(): void {},
+      release(): void {},
+    };
+  }
+  const id = nextId("lock");
   const state = getLockState();
 
   if (state.count === 0 || state.saved === null) {
@@ -240,7 +242,6 @@ export function acquireInteractionLock(options: InteractionLockOptions = {}): In
     };
   }
 
-  const id = nextId("lock");
   const request: InteractionLockRequest = {
     cursor: options.cursor ?? null,
     userSelect: options.userSelect === undefined ? "none" : options.userSelect,
@@ -302,10 +303,11 @@ export function acquireInteractionLock(options: InteractionLockOptions = {}): In
  * crashed drag cannot leave the cursor and text selection locked.
  *
  * @param gestureId The claim id whose locks should be released.
- *
- * @internal Internal to Zealakit packages; no SemVer guarantee (D36).
  */
 export function releaseInteractionLocksFor(gestureId: string): void {
+  if (typeof document === "undefined") {
+    return;
+  }
   const state = getLockState();
   let released = false;
   // oxlint-disable-next-line unicorn/no-useless-spread -- the loop deletes while iterating

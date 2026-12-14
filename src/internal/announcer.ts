@@ -14,6 +14,8 @@ export type AnnouncerPendingSlot = {
   clear: ReturnType<typeof setTimeout> | null;
 };
 
+const slotFrameKinds = new WeakMap<AnnouncerPendingSlot, "raf" | "timeout">();
+
 /** The two live regions, created lazily on first use (spec §6). */
 export type AnnouncerRegions = {
   polite: HTMLElement | null;
@@ -153,20 +155,36 @@ export function ensureRegion(state: AnnouncerState, politeness: Politeness): HTM
   return region;
 }
 
-function requestFrame(callback: () => void): number | ReturnType<typeof setTimeout> {
+function requestFrame(callback: () => void): {
+  id: number | ReturnType<typeof setTimeout>;
+  kind: "raf" | "timeout";
+} {
   if (typeof requestAnimationFrame === "function") {
-    return requestAnimationFrame(callback);
+    return { id: requestAnimationFrame(callback), kind: "raf" };
   }
-  return setTimeout(callback, 0);
+  return { id: setTimeout(callback, 0), kind: "timeout" };
 }
 
-function cancelFrame(handle: number | ReturnType<typeof setTimeout>): void {
+function cancelFrame(
+  handle: number | ReturnType<typeof setTimeout>,
+  kind: "raf" | "timeout" | null | undefined,
+): void {
+  if (kind === "raf") {
+    if (typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(handle as number);
+    }
+    return;
+  }
+  if (kind === "timeout") {
+    clearTimeout(handle as ReturnType<typeof setTimeout>);
+    return;
+  }
+  // Legacy fallback for cross-copy state without `frameKind`.
   if (typeof cancelAnimationFrame === "function") {
     cancelAnimationFrame(handle as number);
+  } else {
+    clearTimeout(handle as ReturnType<typeof setTimeout>);
   }
-  // Harmless when the handle came from `requestAnimationFrame`; required when
-  // the frame fell back to `setTimeout`.
-  clearTimeout(handle as ReturnType<typeof setTimeout>);
 }
 
 /**
@@ -179,8 +197,9 @@ export function cancelPending(state: AnnouncerState, politeness: Politeness): vo
   const slot = state.pending[politeness];
 
   if (slot.frame !== null) {
-    cancelFrame(slot.frame);
+    cancelFrame(slot.frame, slotFrameKinds.get(slot));
     slot.frame = null;
+    slotFrameKinds.delete(slot);
   }
 
   if (slot.clear !== null) {
@@ -240,12 +259,15 @@ export function scheduleWrite(
   afterMs: number,
 ): void {
   const slot = state.pending[politeness];
-  slot.frame = requestFrame(() => {
+  const scheduled = requestFrame(() => {
     slot.frame = null;
+    slotFrameKinds.delete(slot);
     if (!region.isConnected) {
       return;
     }
     region.textContent = message;
     scheduleClear(state, politeness, afterMs);
   });
+  slot.frame = scheduled.id;
+  slotFrameKinds.set(slot, scheduled.kind);
 }

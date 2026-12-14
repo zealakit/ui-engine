@@ -19,5 +19,5 @@ export type CompositionGuard = {
 
 ## Example
 
-const guard = createCompositionGuard(input, { onEnd: (text) =<!-- -->&gt; commit(text) }<!-- -->); input.addEventListener("keydown", (event) =<!-- -->&gt; { if (guard.composing \|\| guard.justEnded(event)) return; handle(event); }<!-- -->);
+const guard = createCompositionGuard(input, { onEnd: (text) =<!-- -->&gt; commit(text) }<!-- -->); input.addEventListener("keydown", (event) =<!-- -->&gt; {  if (guard.composing \|\| guard.justEnded(event)) return;  handle(event); }<!-- -->);
 

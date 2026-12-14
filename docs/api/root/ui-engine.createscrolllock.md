@@ -6,9 +6,9 @@
 
 Reference-counted page scroll lock (§6).
 
-Comparison with overlay's `lockBodyScroll`<!-- -->, which is a reference, not code reused here: - overlay locks `documentElement.overflow` \*\*and\*\* `body.overflow`<!-- -->; here only `documentElement` is locked, which is what spec §6 asks for. - overlay saves raw inline strings from `body`<!-- -->/`html`<!-- -->; here the saved values are `{ value, priority }` pairs from the CSSOM, so `!important` and empty declarations restore exactly. - overlay reads the computed padding of `body`<!-- -->; here `documentElement`<!-- -->'s computed `padding-right` is the base for the scrollbar compensation. - overlay never checks `scrollbar-gutter`<!-- -->; here padding is skipped when the gutter is `stable`<!-- -->, because the browser already reserved the space. - overlay writes plain style strings; here only `setProperty`<!-- -->/`removeProperty` (CSSOM, S2).
+Comparison with overlay's `lockBodyScroll`<!-- -->, which is a reference, not code reused here: - overlay locks `documentElement.overflow` \*\*and\*\* `body.overflow`<!-- -->; here only  `documentElement` is locked, which is what spec §6 asks for. - overlay saves raw inline strings from `body`<!-- -->/`html`<!-- -->; here the saved values  are `{ value, priority }` pairs from the CSSOM, so `!important` and empty  declarations restore exactly. - overlay reads the computed padding of `body`<!-- -->; here `documentElement`<!-- -->'s  computed `padding-right` is the base for the scrollbar compensation. - overlay never checks `scrollbar-gutter`<!-- -->; here padding is skipped when the  gutter is `stable`<!-- -->, because the browser already reserved the space. - overlay writes plain style strings; here only `setProperty`<!-- -->/`removeProperty`  (CSSOM, S2).
 
-Known limits, deliberately not solved here: - iOS Safari before 16 ignores `overflow: hidden` on the root for touch scrolling. - Fixed-position elements are not compensated; consumers handle that in CSS.
+Known limits, deliberately not solved here: - iOS Safari before 16 ignores `overflow: hidden` on the root for touch  scrolling. - Fixed-position elements are not compensated; consumers handle that in CSS.
 
 **Signature:**
 

@@ -65,6 +65,7 @@ _(Optional)_ Allowed schemes and relative/hash/data-image flags.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 boolean

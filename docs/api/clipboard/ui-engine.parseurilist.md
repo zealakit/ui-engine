@@ -47,6 +47,7 @@ Raw `text/uri-list` string.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 string\[\]

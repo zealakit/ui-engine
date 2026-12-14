@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Dieser Leitfaden erklärt, wie Anwendungen oder Komponentenbibliotheken auf Basis von `@zealakit/ui-engine` (`1.0.0-beta.3`) installiert, kombiniert und ausgeliefert werden.
+Dieser Leitfaden erklärt, wie Anwendungen oder Komponentenbibliotheken auf Basis von `@zealakit/ui-engine` (`1.0.0-beta.4`) installiert, kombiniert und ausgeliefert werden.
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Deklariere `@zealakit/ui-engine` immer in `peerDependencies` und `devDependencie
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-Wenn dein Paket `@zealakit/ui-engine/internal` importiert (reserviert für Geschwister-Bibliotheken von Zealakit), pinne die exakte Beta-Version (`1.0.0-beta.3`) in `peerDependencies` und re-exportiere niemals `/internal`-Typen aus öffentlichen `.d.ts`-Dateien.
+Wenn dein Paket `@zealakit/ui-engine/internal` importiert (reserviert für Geschwister-Bibliotheken von Zealakit), pinne die exakte Beta-Version (`1.0.0-beta.4`) in `peerDependencies` und re-exportiere niemals `/internal`-Typen aus öffentlichen `.d.ts`-Dateien.
 
 ## 2. Public Subpaths
 

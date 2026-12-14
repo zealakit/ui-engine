@@ -8,7 +8,7 @@ test("[E49] readDataTransfer handles null, deduplicates files, parses uri-list, 
     text: "",
     html: "",
     uriList: [],
-    custom: {},
+    custom: Object.create(null),
     truncated: false,
   });
 
@@ -36,7 +36,10 @@ test("[E49] readDataTransfer handles null, deduplicates files, parses uri-list, 
   assert.equal(payload.text, "hello");
   assert.equal(payload.html, "<p onclick='x()'>hi</p>");
   assert.deepEqual(payload.uriList, ["https://example.com", "/local"]);
-  assert.deepEqual(payload.custom, { "application/x-zealakit-quill+json": '{"ops":[]}' });
+  assert.deepEqual(
+    payload.custom,
+    Object.assign(Object.create(null), { "application/x-zealakit-quill+json": '{"ops":[]}' }),
+  );
   assert.equal(payload.truncated, false);
 
   const truncated = readDataTransfer(fakeDt, { maxTextLength: 3 });

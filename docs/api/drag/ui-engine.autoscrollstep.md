@@ -79,6 +79,7 @@ _(Optional)_ Axis, edge size, and max speed.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [DragPoint](./ui-engine.dragpoint.md)

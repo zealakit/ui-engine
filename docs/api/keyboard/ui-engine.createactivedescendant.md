@@ -49,6 +49,7 @@ Container, item accessors, and navigation behavior.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [ActiveDescendantHandle](./ui-engine.activedescendanthandle.md)

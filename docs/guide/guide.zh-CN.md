@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.3`）的交互层。
+本指南说明如何在应用或组件库中安装、组合并发布基于 `@zealakit/ui-engine`（`1.0.0-beta.4`）的交互层。
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ pnpm add @zealakit/ui-engine
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.3`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
+如果你的包导入了 `@zealakit/ui-engine/internal`（仅供同生态 Zealakit 库使用），请在 `peerDependencies` 中精确锁定 beta 版本（`1.0.0-beta.4`），并且绝不要在公开 `.d.ts` 中重新导出 `/internal` 类型。
 
 ## 2. Public Subpaths
 

@@ -103,3 +103,4 @@ Options for [isSafeUrlScheme()](./ui-engine.issafeurlscheme.md)<!-- -->.
 
 </td></tr>
 </tbody></table>
+

@@ -49,6 +49,7 @@ The anchor element or virtual reference.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 HTMLElement \| null

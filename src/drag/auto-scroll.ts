@@ -73,9 +73,14 @@ export function createAutoScroll(options: AutoScrollOptions): AutoScrollHandle {
         typeof options.container === "function" ? options.container() : options.container;
       if (!container) return { x: 0, y: 0 };
       const delta = autoScrollStep(container, point, stepOptions);
+      const prevX = container.scrollLeft;
+      const prevY = container.scrollTop;
       if (delta.x !== 0) container.scrollLeft += delta.x;
       if (delta.y !== 0) container.scrollTop += delta.y;
-      return delta;
+      return {
+        x: container.scrollLeft - prevX,
+        y: container.scrollTop - prevY,
+      };
     },
     stop(): void {},
   };

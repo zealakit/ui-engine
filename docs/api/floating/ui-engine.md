@@ -90,3 +90,4 @@ Options for `createFloating` (`00-E3`<!-- -->, FQ1–FQ7).
 
 </td></tr>
 </tbody></table>
+

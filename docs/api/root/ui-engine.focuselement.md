@@ -42,11 +42,12 @@ Element \| null \| undefined
 
 </td><td>
 
-The target; `null`<!-- -->, `undefined`<!-- -->, detached, hidden, or non-focusable elements return `false` without throwing.
+The target; `null`<!-- -->, `undefined`<!-- -->, detached, hidden, or  non-focusable elements return `false` without throwing.
 
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 boolean

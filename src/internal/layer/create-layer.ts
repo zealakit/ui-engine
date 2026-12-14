@@ -59,8 +59,17 @@ import { syncLayerListeners } from "./sync-listeners.js";
  * panel.showPopover();
  */
 export function createLayer(options: LayerOptions): LayerHandle {
-  const state = getLayersState();
+  if (typeof document === "undefined") {
+    return {
+      id: "zealakit-layer-ssr",
+      depth: -1,
+      isTopmost: () => false,
+      update(): void {},
+      release(): void {},
+    };
+  }
   const id = nextId("layer");
+  const state = getLayersState();
 
   // `record` is assigned before any handle method can run, so the closures below
   // always observe a complete record.
@@ -132,6 +141,9 @@ function warnUpdateAfterRelease(record: LayerRecord): void {
  * }
  */
 export function getTopLayer(): LayerHandle | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
   const state = getLayersState();
   const top = state.stack[state.stack.length - 1];
   return top === undefined || top.released ? null : top.handle;
@@ -155,6 +167,9 @@ export function getTopLayer(): LayerHandle | null {
  * stop();
  */
 export function subscribeLayers(listener: (layers: readonly LayerHandle[]) => void): Cleanup {
+  if (typeof document === "undefined") {
+    return () => {};
+  }
   const state = getLayersState();
   state.subscribers.add(listener);
 

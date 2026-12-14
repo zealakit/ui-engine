@@ -228,6 +228,7 @@ test("[§3.3] two copies share the cycle", () => {
   // Two real module instances in a child process (no DOM needed for the state
   // lookup); see gestures.test.ts for why it is a child.
   const script = `
+    globalThis.document = { addEventListener() {}, removeEventListener() {} };
     const a = await import("./dist/internal/regions.js");
     const b = await import("./dist/internal/regions.js?copy=2");
     const element = { isConnected: true, contains: () => true };

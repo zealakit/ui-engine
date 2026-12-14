@@ -47,6 +47,7 @@ A node inside a region.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 string \| null

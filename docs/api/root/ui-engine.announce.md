@@ -48,7 +48,7 @@ string
 
 </td><td>
 
-The text to announce. Empty or whitespace-only messages are ignored.
+The text to announce. Empty or whitespace-only messages are  ignored.
 
 
 </td></tr>
@@ -69,6 +69,7 @@ _(Optional)_ Politeness and auto-clear delay.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 void

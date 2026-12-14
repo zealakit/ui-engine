@@ -81,6 +81,7 @@ _(Optional)_ Optional platform override.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 boolean

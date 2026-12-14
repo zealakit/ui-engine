@@ -69,7 +69,7 @@ Touch and pen always count: they have no secondary buttons. For a mouse only the
 
 Unified context-menu requests from mouse, keyboard, and touch.
 
-- Mouse right-click and the keyboard ContextMenu key / Shift+F10 fire the native `contextmenu`<!-- -->; the event is always `preventDefault()`<!-- -->ed so the browser menu does not open. - iOS Safari does not fire `contextmenu` for touch, so a long press is detected with [createLongPress()](./ui-engine.createlongpress.md)<!-- -->. - Android fires `contextmenu` during the touch gesture; each gesture produces exactly one call, whichever signal arrives first. - Keyboard-triggered events (no coordinates) use the element's rect center and `pointerType: "keyboard"`<!-- -->.
+- Mouse right-click and the keyboard ContextMenu key / Shift+F10 fire the  native `contextmenu`<!-- -->; the event is always `preventDefault()`<!-- -->ed so the  browser menu does not open. - iOS Safari does not fire `contextmenu` for touch, so a long press is  detected with [createLongPress()](./ui-engine.createlongpress.md)<!-- -->. - Android fires `contextmenu` during the touch gesture; each gesture produces  exactly one call, whichever signal arrives first. - Keyboard-triggered events (no coordinates) use the element's rect center and  `pointerType: "keyboard"`<!-- -->.
 
 The name follows the spec even though it returns a cleanup rather than creating a resource (spec §7 wins over the `create*` convention).
 
@@ -146,3 +146,4 @@ Pointer kinds the utilities understand (keyboard is context-menu only).
 
 </td></tr>
 </tbody></table>
+

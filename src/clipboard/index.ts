@@ -107,21 +107,25 @@ export function readDataTransfer(
       text: "",
       html: "",
       uriList: [],
-      custom: {},
+      custom: Object.create(null) as Record<string, string>,
       truncated: false,
     };
   }
 
   const maxLen = Math.max(0, options?.maxTextLength ?? DEFAULT_MAX_TEXT_LENGTH);
   const files: File[] = [];
-  const seen = new Set<File>();
+  const seenKeys = new Set<string>();
+  const addFile = (file: File): void => {
+    const key = `${file.name}\0${file.size}\0${file.lastModified}\0${file.type}`;
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      files.push(file);
+    }
+  };
 
   if (dataTransfer.files) {
     for (const file of dataTransfer.files) {
-      if (!seen.has(file)) {
-        seen.add(file);
-        files.push(file);
-      }
+      addFile(file);
     }
   }
 
@@ -129,15 +133,15 @@ export function readDataTransfer(
     for (const item of dataTransfer.items) {
       if (item.kind !== "file") continue;
       const file = item.getAsFile();
-      if (file && !seen.has(file)) {
-        seen.add(file);
-        files.push(file);
+      if (file) {
+        addFile(file);
       }
     }
   }
 
   let text = dataTransfer.getData("text/plain") || "";
   let html = dataTransfer.getData("text/html") || "";
+  let rawUriList = dataTransfer.getData("text/uri-list") || "";
   let truncated = false;
 
   if (text.length > maxLen) {
@@ -148,13 +152,21 @@ export function readDataTransfer(
     html = html.slice(0, maxLen);
     truncated = true;
   }
+  if (rawUriList.length > maxLen) {
+    rawUriList = rawUriList.slice(0, maxLen);
+    truncated = true;
+  }
 
-  const uriList = parseUriList(dataTransfer.getData("text/uri-list") || "");
-  const custom: Record<string, string> = {};
+  const uriList = parseUriList(rawUriList);
+  const custom = Object.create(null) as Record<string, string>;
   if (options?.customTypes) {
     for (const type of options.customTypes) {
-      const value = dataTransfer.getData(type);
+      let value = dataTransfer.getData(type);
       if (value) {
+        if (value.length > maxLen) {
+          value = value.slice(0, maxLen);
+          truncated = true;
+        }
         custom[type] = value;
       }
     }
@@ -183,7 +195,12 @@ export function isSafeUrlScheme(url: string, options?: SafeUrlOptions): boolean 
   if (cleaned.startsWith("#")) {
     return options?.allowHash ?? true;
   }
-  if (cleaned.startsWith("//")) {
+  if (
+    cleaned.startsWith("//") ||
+    cleaned.startsWith("/\\") ||
+    cleaned.startsWith("\\/") ||
+    cleaned.startsWith("\\\\")
+  ) {
     return false;
   }
   if (cleaned.startsWith("/") || cleaned.startsWith("./") || cleaned.startsWith("../")) {

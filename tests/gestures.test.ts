@@ -40,6 +40,7 @@ test("[§13.1] two engine copies share one owner", () => {
   // Two real module instances (`?copy=2`) in a child process, so the duplicate
   // instance cannot skew this process's V8 coverage.
   const script = `
+    globalThis.document = {};
     const a = await import("./dist/internal/gestures.js");
     const b = await import("./dist/internal/gestures.js?copy=2");
     const element = { isConnected: true };

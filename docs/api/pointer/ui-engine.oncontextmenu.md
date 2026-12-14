@@ -6,7 +6,7 @@
 
 Unified context-menu requests from mouse, keyboard, and touch.
 
-- Mouse right-click and the keyboard ContextMenu key / Shift+F10 fire the native `contextmenu`<!-- -->; the event is always `preventDefault()`<!-- -->ed so the browser menu does not open. - iOS Safari does not fire `contextmenu` for touch, so a long press is detected with [createLongPress()](./ui-engine.createlongpress.md)<!-- -->. - Android fires `contextmenu` during the touch gesture; each gesture produces exactly one call, whichever signal arrives first. - Keyboard-triggered events (no coordinates) use the element's rect center and `pointerType: "keyboard"`<!-- -->.
+- Mouse right-click and the keyboard ContextMenu key / Shift+F10 fire the  native `contextmenu`<!-- -->; the event is always `preventDefault()`<!-- -->ed so the  browser menu does not open. - iOS Safari does not fire `contextmenu` for touch, so a long press is  detected with [createLongPress()](./ui-engine.createlongpress.md)<!-- -->. - Android fires `contextmenu` during the touch gesture; each gesture produces  exactly one call, whichever signal arrives first. - Keyboard-triggered events (no coordinates) use the element's rect center and  `pointerType: "keyboard"`<!-- -->.
 
 The name follows the spec even though it returns a cleanup rather than creating a resource (spec §7 wins over the `create*` convention).
 
@@ -67,6 +67,7 @@ Receives the normalized request.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Cleanup
@@ -75,5 +76,5 @@ Cleanup that removes every listener and cancels a pending long press.
 
 ## Example
 
-const stop = onContextMenu(grid, (<!-- -->{ clientX, clientY, pointerType }<!-- -->) =<!-- -->&gt; { openMenu(<!-- -->{ x: clientX, y: clientY, source: pointerType }<!-- -->); }<!-- -->); stop();
+const stop = onContextMenu(grid, (<!-- -->{ clientX, clientY, pointerType }<!-- -->) =<!-- -->&gt; {  openMenu(<!-- -->{ x: clientX, y: clientY, source: pointerType }<!-- -->); }<!-- -->); stop();
 

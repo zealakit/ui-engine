@@ -37,7 +37,7 @@ Track one element's exit and call `onExitComplete` once.
 
 Wait for an element's exit animations.
 
-- No animation at all: resolves in the same task (E32), no timer. - Finite animations: resolves when they all settle. - Infinite animations: ignored; the safety timeout is what ends the wait (E33). - The element is removed mid-wait: the timeout still resolves, once (E35). - `prefers-reduced-motion` is the package's decision; presence only waits for whatever is actually running (E36).
+- No animation at all: resolves in the same task (E32), no timer. - Finite animations: resolves when they all settle. - Infinite animations: ignored; the safety timeout is what ends the wait (E33). - The element is removed mid-wait: the timeout still resolves, once (E35). - `prefers-reduced-motion` is the package's decision; presence only waits for  whatever is actually running (E36).
 
 
 </td></tr>
@@ -160,3 +160,4 @@ Options for [waitForExit()](./ui-engine.waitforexit.md)<!-- -->.
 
 </td></tr>
 </tbody></table>
+

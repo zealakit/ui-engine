@@ -79,6 +79,7 @@ _(Optional)_ Maximum pixels per frame. Defaults to `20`<!-- -->.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 number

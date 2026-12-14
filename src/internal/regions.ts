@@ -369,8 +369,15 @@ function legacyOwningRecord(state: RegionsState, target: Node): RegionRecord | n
  * @returns The region handle.
  */
 export function createRegion(options: RegionOptions): RegionHandle {
-  const state = getRegionsState();
+  if (typeof document === "undefined") {
+    return {
+      id: "zealakit-region-ssr",
+      update(): void {},
+      release(): void {},
+    };
+  }
   const id = nextId("region");
+  const state = getRegionsState();
   const record: RegionRecord = {
     id,
     element: options.element,

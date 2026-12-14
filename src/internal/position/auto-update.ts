@@ -16,11 +16,27 @@ export type AutoUpdateOptions = {
   layoutShift?: boolean;
   /** Poll the reference rect every frame and update on change. Defaults to `false`. */
   animationFrame?: boolean;
+  /** Run `update` synchronously on setup. Defaults to `true`. */
+  immediate?: boolean;
 };
 
-type AnimationFrameHandle = ReturnType<typeof setTimeout> | number;
+type AnimationFrameHandle =
+  | { kind: "raf"; id: number }
+  | { kind: "timeout"; id: ReturnType<typeof setTimeout> };
 
-function sameRect(left: DOMRect, right: DOMRect): boolean {
+function cancelScheduledFrame(handle: AnimationFrameHandle): void {
+  if (handle.kind === "raf") {
+    if (typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(handle.id);
+    }
+  } else {
+    clearTimeout(handle.id);
+  }
+}
+
+type RectLike = { x: number; y: number; width: number; height: number };
+
+function sameRect(left: RectLike, right: RectLike): boolean {
   return (
     left.x === right.x &&
     left.y === right.y &&
@@ -96,22 +112,23 @@ export function autoUpdate(
       return;
     }
     frame =
-      typeof requestAnimationFrame === "function" ? requestAnimationFrame(run) : setTimeout(run, 0);
+      typeof requestAnimationFrame === "function"
+        ? { kind: "raf", id: requestAnimationFrame(run) }
+        : { kind: "timeout", id: setTimeout(run, 0) };
   };
 
   const cancelFrame = (): void => {
     if (frame === null) {
       return;
     }
-    if (typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(frame as number);
-    }
-    clearTimeout(frame as ReturnType<typeof setTimeout>);
+    cancelScheduledFrame(frame);
     frame = null;
   };
 
-  // Immediate first update.
-  update();
+  // Immediate first update unless caller already positioned synchronously.
+  if (options.immediate !== false) {
+    update();
+  }
 
   const referenceElement =
     typeof (reference as Node).nodeType === "number" && (reference as Node).nodeType === 1
@@ -192,6 +209,25 @@ export function autoUpdate(
 
       const rect = reference.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) {
+        if (typeof ResizeObserver === "function") {
+          const zeroObserver = new ResizeObserver(() => {
+            if (destroyed) {
+              zeroObserver.disconnect();
+              return;
+            }
+            const nextRect = reference.getBoundingClientRect();
+            if (nextRect.width > 0 && nextRect.height > 0) {
+              zeroObserver.disconnect();
+              if (layoutObserver === (zeroObserver as unknown as IntersectionObserver)) {
+                layoutObserver = null;
+              }
+              schedule();
+              observeLayoutShift();
+            }
+          });
+          layoutObserver = zeroObserver as unknown as IntersectionObserver;
+          zeroObserver.observe(reference);
+        }
         return;
       }
 
@@ -232,39 +268,39 @@ export function autoUpdate(
     });
   }
 
-  if (animationFrame) {
-    let previous: DOMRect | null = null;
+  if (animationFrame && (referenceElement !== null || options.animationFrame === true)) {
+    let previous: RectLike | null = null;
     let raf: AnimationFrameHandle | null = null;
+
+    let schedulePoll = (): void => {};
 
     const poll = (): void => {
       raf = null;
       if (destroyed) {
         return;
       }
-      const rect = referenceElement?.getBoundingClientRect() ?? null;
-      if (rect !== null && (previous === null || !sameRect(previous, rect))) {
+      const rect = (referenceElement ?? reference).getBoundingClientRect();
+      if (previous === null || !sameRect(previous, rect)) {
         previous = rect;
         update();
       }
-      raf =
-        typeof requestAnimationFrame === "function"
-          ? requestAnimationFrame(poll)
-          : setTimeout(poll, 16);
+      schedulePoll();
     };
 
-    raf =
-      typeof requestAnimationFrame === "function"
-        ? requestAnimationFrame(poll)
-        : setTimeout(poll, 16);
+    schedulePoll = (): void => {
+      raf =
+        typeof requestAnimationFrame === "function"
+          ? { kind: "raf", id: requestAnimationFrame(poll) }
+          : { kind: "timeout", id: setTimeout(poll, 16) };
+    };
+
+    schedulePoll();
 
     cleanups.push(() => {
       if (raf === null) {
         return;
       }
-      if (typeof cancelAnimationFrame === "function") {
-        cancelAnimationFrame(raf as number);
-      }
-      clearTimeout(raf as ReturnType<typeof setTimeout>);
+      cancelScheduledFrame(raf);
       raf = null;
     });
   }

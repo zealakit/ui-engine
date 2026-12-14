@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Tài liệu này hướng dẫn cách cài đặt, kết hợp và phát hành ứng dụng hoặc thư viện component xây dựng trên `@zealakit/ui-engine` (`1.0.0-beta.3`).
+Tài liệu này hướng dẫn cách cài đặt, kết hợp và phát hành ứng dụng hoặc thư viện component xây dựng trên `@zealakit/ui-engine` (`1.0.0-beta.4`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Luôn khai báo `@zealakit/ui-engine` trong `peerDependencies` và `devDependenc
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   }
 }
 ```
 
-Nếu gói của bạn import `@zealakit/ui-engine/internal` (chỉ dành cho các thư viện Zealakit cùng hệ sinh thái), hãy pin chính xác phiên bản beta (`1.0.0-beta.3`) trong `peerDependencies` và không bao giờ re-export type từ `/internal` ra file `.d.ts` công khai.
+Nếu gói của bạn import `@zealakit/ui-engine/internal` (chỉ dành cho các thư viện Zealakit cùng hệ sinh thái), hãy pin chính xác phiên bản beta (`1.0.0-beta.4`) trong `peerDependencies` và không bao giờ re-export type từ `/internal` ra file `.d.ts` công khai.
 
 ## 2. Public Subpaths
 

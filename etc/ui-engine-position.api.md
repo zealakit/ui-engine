@@ -19,6 +19,7 @@ export type AutoUpdateOptions = {
     elementResize?: boolean;
     layoutShift?: boolean;
     animationFrame?: boolean;
+    immediate?: boolean;
 };
 
 // @public

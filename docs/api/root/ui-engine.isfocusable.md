@@ -49,6 +49,7 @@ The element to test; `null` is not focusable.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 boolean

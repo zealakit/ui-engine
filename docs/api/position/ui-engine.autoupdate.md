@@ -101,6 +101,7 @@ _(Optional)_ Which changes to watch.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Cleanup
@@ -109,5 +110,5 @@ Cleanup that stops watching.
 
 ## Example
 
-const stop = autoUpdate(reference, floating, () =<!-- -->&gt; { const result = computePosition(reference, floating, { placement: "bottom" }<!-- -->); Object.assign(floating.style, { left: `${result.x}px`<!-- -->, top: `${result.y}px` }<!-- -->); }<!-- -->); stop();
+const stop = autoUpdate(reference, floating, () =<!-- -->&gt; {  const result = computePosition(reference, floating, { placement: "bottom" }<!-- -->);  Object.assign(floating.style, { left: `${result.x}px`<!-- -->, top: `${result.y}px` }<!-- -->); }<!-- -->); stop();
 

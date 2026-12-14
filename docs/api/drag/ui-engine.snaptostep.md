@@ -79,6 +79,7 @@ _(Optional)_ Optional origin offset. Defaults to `0`<!-- -->.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 number

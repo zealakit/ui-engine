@@ -214,8 +214,21 @@ export function createDragSession(
 
     if (options.autoScroll) {
       const containerOpt = options.autoScroll.container;
+      let cachedContainer: HTMLElement | null | undefined;
+      const resolveContainer =
+        containerOpt !== undefined
+          ? containerOpt
+          : (): HTMLElement | null => {
+              if (
+                cachedContainer === undefined ||
+                (cachedContainer !== null && !cachedContainer.isConnected)
+              ) {
+                cachedContainer = scrollParent(element);
+              }
+              return cachedContainer;
+            };
       autoScroller = createAutoScroll({
-        container: containerOpt ?? (() => scrollParent(element)),
+        container: resolveContainer,
         ...(options.autoScroll.axis !== undefined ? { axis: options.autoScroll.axis } : {}),
         ...(options.autoScroll.edgeSize !== undefined
           ? { edgeSize: options.autoScroll.edgeSize }
@@ -240,10 +253,14 @@ export function createDragSession(
       pendingMove = false;
       options.onMove?.(buildMoveContext(lastPoint));
     }
+    let scrolling = false;
     if (autoScroller) {
-      autoScroller.update(lastPoint);
+      const delta = autoScroller.update(lastPoint);
+      scrolling = delta.x !== 0 || delta.y !== 0;
     }
-    frameHandle = scheduleFrame(frameTick);
+    if (dragging && (pendingMove || scrolling)) {
+      frameHandle = scheduleFrame(frameTick);
+    }
   };
 
   const onPointerMove = (event: PointerEvent): void => {
@@ -270,6 +287,9 @@ export function createDragSession(
 
     lastPoint = pt;
     pendingMove = true;
+    if (frameHandle === 0) {
+      frameHandle = scheduleFrame(frameTick);
+    }
   };
 
   const onPointerUp = (event: PointerEvent): void => {

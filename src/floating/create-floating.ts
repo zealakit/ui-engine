@@ -1,4 +1,5 @@
 import { createFocusScope } from "../internal/focus/create-focus-scope.js";
+import { composedContains } from "../internal/composed.js";
 import { focusElement, getDeepActiveElement } from "../internal/focus/focusable.js";
 import { resolveElement } from "../internal/element-source.js";
 import { autoUpdate, computePosition } from "../internal/position/index.js";
@@ -98,8 +99,8 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
     if (portal === null) return;
     const target = portal === "auto" ? resolvePortalTarget(options.anchor) : portal;
     if (!target || panel.parentNode === target) return;
-    if (session.origin === null) {
-      session.origin = { parent: panel.parentNode as Node, next: panel.nextSibling };
+    if (session.origin === null && panel.parentNode !== null) {
+      session.origin = { parent: panel.parentNode, next: panel.nextSibling };
     }
     target.appendChild(panel);
   };
@@ -131,8 +132,8 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
     const myGeneration = generation;
     const panel = panelOf();
     const restore = options.restoreFocus ?? false;
-    const focusWasInside =
-      panel !== null && getDeepActiveElement() !== null && panel.contains(getDeepActiveElement());
+    const active = getDeepActiveElement();
+    const focusWasInside = panel !== null && active !== null && composedContains(panel, active);
     release();
     // The exit promise exists before any app code runs, so `close()` called from
     // `onOpenChange` waits for this exit. The wait itself starts after the callback,
@@ -210,7 +211,7 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
         session.scope.activate();
       }
       reposition();
-      session.stopUpdate = autoUpdate(options.anchor, panel, reposition);
+      session.stopUpdate = autoUpdate(options.anchor, panel, reposition, { immediate: false });
       options.onOpenChange?.(true);
     },
     close(): Promise<void> {

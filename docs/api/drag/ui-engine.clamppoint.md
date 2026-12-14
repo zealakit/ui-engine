@@ -68,6 +68,7 @@ Optional min/max limits per axis.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [DragPoint](./ui-engine.dragpoint.md)

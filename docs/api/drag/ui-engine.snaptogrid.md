@@ -79,6 +79,7 @@ _(Optional)_ Optional origin offset. Defaults to `{ x: 0, y: 0 }`<!-- -->.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [DragPoint](./ui-engine.dragpoint.md)

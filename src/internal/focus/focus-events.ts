@@ -24,7 +24,8 @@ import { restoreFocusInside } from "./trap.js";
  */
 export function handleFocusIn(event: FocusEvent): void {
   const state = getFocusScopesState();
-  const target = event.target;
+  const target =
+    (typeof event.composedPath === "function" ? event.composedPath()[0] : null) ?? event.target;
 
   rememberLastFocused(state, target);
 
@@ -124,7 +125,9 @@ export function handleFocusOut(event: FocusEvent): void {
   }
 
   const container = resolveElement(top.options.container);
-  if (container === null || !containsTarget(container, event.target)) {
+  const target =
+    (typeof event.composedPath === "function" ? event.composedPath()[0] : null) ?? event.target;
+  if (container === null || !containsTarget(container, target)) {
     return;
   }
 

@@ -1,19 +1,10 @@
-import type {
-  Dimensions,
-  PositionOptions,
-  PositionReference,
-  PositionResult,
-  Rect,
-} from "./types.js";
+import type { Dimensions, PositionOptions, PositionReference, PositionResult } from "./types.js";
 import {
-  getClippingRect,
-  getContainingBlock,
+  createSpaceConverter,
   getFloatingRect,
-  getOffsetParent,
   getReferenceRect,
   isRtl,
-  toContainingBlockCoords,
-  toOffsetParentCoords,
+  resolvePositionGeometry,
 } from "./dom.js";
 import { runMiddleware, type MiddlewareState } from "./middleware/index.js";
 
@@ -43,17 +34,12 @@ export function computePosition(
 
   const floatingRect = getFloatingRect(floating);
   const referenceViewport = getReferenceRect(reference);
-  const boundaryViewport = getClippingRect(floating, options.boundary ?? "clippingAncestors");
-
-  const space = strategy === "absolute" ? getOffsetParent(floating) : getContainingBlock(floating);
-  const convert = (rect: Rect): Rect => {
-    if (space === null) {
-      return rect;
-    }
-    return strategy === "absolute"
-      ? toOffsetParentCoords(rect, space)
-      : toContainingBlockCoords(rect, space);
-  };
+  const { boundaryViewport, space } = resolvePositionGeometry(
+    floating,
+    strategy,
+    options.boundary ?? "clippingAncestors",
+  );
+  const convert = createSpaceConverter(strategy, space);
 
   const floatingDimensions: Dimensions = {
     width: floatingRect.width,

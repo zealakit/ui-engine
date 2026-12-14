@@ -83,6 +83,7 @@ _(Optional)_ Placement, strategy, offset, flip, shift, padding, boundary.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 [PositionResult](./ui-engine.positionresult.md)
