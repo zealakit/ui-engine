@@ -6,7 +6,7 @@
 
 ແກນກາງ (kernel) ທີ່ບໍ່ຂຶ້ນກັບເຟຣມເວີກ ເຊິ່ງໃຊ້ຮ່ວມກັນໂດຍແພັກເກັດ Zealakit UI: runtime ດຽວທົ່ວທັງໜ້າເວັບທີ່ປະສານງານການປິດຊັ້ນ (layer dismissal), focus scopes, ການລັອກການເລື່ອນ (scroll locking), ແລະ ids ສຳລັບທຸກສຳເນົາຂອງ engine ໃນໜ້າເວັບ. ບໍ່ມີ runtime dependencies, ບໍ່ມີ framework runtime, ແລະບໍ່ມີ styling.
 
-ສະຖານະ: **`1.0.0-rc.1` — ລຸ້ນທົດສອບກ່ອນເປີດຕົວ; APIs ອາດມີການປ່ຽນແປງຈົນກວ່າຈະເຖິງ `1.0.0`.** ຂໍ້ກຳນົດທາງເທັກນິກ ແລະ ການຕັດສິນໃຈໃນການພັດທະນາຢູ່ໃນ [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+ສະຖານະ: **`1.0.0` — ລຸ້ນສະຖຽນ; API ສາທາລະນະ ແລະ Protocol v1 ປະຕິບັດຕາມ SemVer.** ຂໍ້ກຳນົດທາງເທັກນິກ ແລະ ການຕັດສິນໃຈໃນການພັດທະນາຢູ່ໃນ [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` ແມ່ນແກນກາງທີ່ບໍ່ຂຶ້ນກັບເຟຣມເວີກ ແລະ ຊຸດເຄື່ອງມືສຳລັບສ້າງ overlays, ເມນູ, ແລະ UI ຫຼາຍຊັ້ນອື່ນໆ. ມັນບໍ່ແມ່ນ component library: ມັນບໍ່ມີ components, ບໍ່ມີ CSS, ແລະ ບໍ່ມີ framework adapters. ຕິດຕັ້ງມັນພຽງຄັ້ງດຽວຕໍ່ໜ້າ; ແພັກເກັດ Zealakit ໃຊ້ມັນເປັນ peer dependency.
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

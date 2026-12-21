@@ -6,7 +6,7 @@
 
 Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page. Zero runtime dependencies, no framework runtime, no styling.
 
-Status: **`1.0.0-rc.1` — beta pre-release; APIs may change until `1.0.0`.** The technical spec and the decisions taken while implementing it live in [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Status: **`1.0.0` — stable release; SemVer-frozen public API and Protocol v1.** The technical spec and the decisions taken while implementing it live in [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` is a framework-agnostic kernel and set of utilities for building overlays, menus, and other layered UI. It is not a component library: it ships no components, no CSS, and no framework adapters. Install it once per page; Zealakit packages use it as a peer dependency.
@@ -29,8 +29,8 @@ In a package that consumes the engine, declare it as a peer **and** a dev depend
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

@@ -6,7 +6,7 @@
 
 Независимое от фреймворка ядро, общее для пакетов Zealakit UI: единый общестраничный runtime, который координирует закрытие слоёв (layer dismissal), focus scope, блокировку прокрутки (scroll lock) и генерацию id для каждой копии движка на странице. Ноль runtime-зависимостей, без привязки к фреймворку, без стилей.
 
-Статус: **`1.0.0-rc.1` — бета-предрелиз; API могут меняться до `1.0.0`.** Техническая спецификация и принятые архитектурные решения находятся в [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Статус: **`1.0.0` — стабильный релиз; публичный API и Protocol v1 зафиксированы по SemVer.** Техническая спецификация и принятые архитектурные решения находятся в [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` — это независимое от фреймворка ядро и набор утилит для создания оверлеев, меню и других многослойных интерфейсов. Это не библиотека компонентов: оно не содержит компонентов, CSS или адаптеров фреймворков. Устанавливайте его один раз на страницу; пакеты Zealakit используют его как peer dependency.
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

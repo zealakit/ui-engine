@@ -6,7 +6,7 @@
 
 Núcleo agnóstico del framework compartido por los paquetes de Zealakit UI: un único runtime en toda la página que coordina el cierre de capas, los ámbitos de foco (focus scopes), el bloqueo de scroll y los identificadores para cada copia del motor en la página. Cero dependencias en tiempo de ejecución, sin runtime de framework, sin estilos.
 
-Estado: **`1.0.0-rc.1` — prelanzamiento beta; las APIs pueden cambiar hasta `1.0.0`.** La especificación técnica y las decisiones tomadas durante la implementación viven en [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Estado: **`1.0.0` — versión estable; API pública y Protocol v1 congelados bajo SemVer.** La especificación técnica y las decisiones tomadas durante la implementación viven en [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` es un núcleo agnóstico del framework y un conjunto de utilidades para construir overlays, menús y otras interfaces en capas. No es una biblioteca de componentes: no incluye componentes, CSS ni adaptadores de frameworks. Instálalo una vez por página; los paquetes de Zealakit lo usan como peer dependency.
@@ -29,8 +29,8 @@ En un paquete que consume el motor, decláralo como peer **y** dev dependency, y
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

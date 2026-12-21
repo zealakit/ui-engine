@@ -57,7 +57,7 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports`, enforces D37 (no `./internal`) |
 | Agent layer | `.agents/` | Instructions, rules, skills (`ui-engine`, `readme-system`) |
 
-The `1.0.0-rc.1` kernel (state protocol, layer stack, focus scope, scroll lock, id, announcer,
+The `1.0.0` kernel (state protocol, layer stack, focus scope, scroll lock, id, announcer,
 regions, modal background) and 7 utility subpaths (`/pointer`, `/keyboard`, `/position`,
 `/floating`, `/presence`, `/drag`, `/clipboard`) are public and SemVer-frozen for `1.0.0`.
 
@@ -118,7 +118,7 @@ postinstall). It has no `packages` field and does not make this a monorepo.
    need a decision before they are implemented.
 8. **Release is user-led (D23).** Never publish, tag, push, bump the version, or run
    `changeset pre enter` / `version` / `publish`. Changesets are notes only; the current version
-   is `1.0.0-rc.1` until the user releases. The release workflow runs in the protected
+   is `1.0.0` until the user releases. The release workflow runs in the protected
    `npm-publish` environment the user creates and refuses when `private === true`.
 
 ## Conventions

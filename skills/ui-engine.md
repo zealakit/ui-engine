@@ -32,10 +32,10 @@ Always declare `@zealakit/ui-engine` as both `peerDependencies` and `devDependen
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-rc.1"
+    "@zealakit/ui-engine": "^1.0.0"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-rc.1"
+    "@zealakit/ui-engine": "^1.0.0"
   }
 }
 ```

@@ -4,9 +4,9 @@ All notable changes to `@zealakit/ui-engine` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0-rc.1] — Unreleased
+## [1.0.0] — 2026-12-21
 
-Pre-1.0.0 release candidate consolidating the `1.0.0-beta.1`–`1.0.0-beta.4` changesets and hardening the public API surface for strict SemVer freeze at `1.0.0`.
+First stable SemVer release consolidating the `1.0.0-beta.1`–`1.0.0-beta.4` changesets and freezing Protocol v1 and all 8 public entries.
 
 ### Breaking Changes
 

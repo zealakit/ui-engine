@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Esta guía explica cómo instalar, componer y publicar aplicaciones o bibliotecas de componentes construidas sobre `@zealakit/ui-engine` (`1.0.0-rc.1`).
+Esta guía explica cómo instalar, componer y publicar aplicaciones o bibliotecas de componentes construidas sobre `@zealakit/ui-engine` (`1.0.0`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,10 +21,10 @@ Declara siempre `@zealakit/ui-engine` en `peerDependencies` y `devDependencies` 
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-rc.1"
+    "@zealakit/ui-engine": "^1.0.0"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-rc.1"
+    "@zealakit/ui-engine": "^1.0.0"
   }
 }
 ```

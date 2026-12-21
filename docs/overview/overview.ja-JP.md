@@ -6,7 +6,7 @@
 
 Zealakit UI パッケージ間で共有されるフレームワーク非依存のカーネルです。ページ上のすべてのエンジンコピーに対して、レイヤーの閉じる制御（layer dismissal）、フォーカススコープ、スクロールロック、ID 生成を協調させる単一のページワイドランタイムを提供します。ランタイム依存ゼロ、フレームワークランタイム不要、スタイリングなし。
 
-ステータス: **`1.0.0-rc.1` — ベータプレリリース版。`1.0.0` まで API は変更される可能性があります。** 技術仕様および実装時の設計判断は [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/) にあります。
+ステータス: **`1.0.0` — 安定版リリース。公開 API と Protocol v1 は SemVer で固定されています。** 技術仕様および実装時の設計判断は [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/) にあります。
 
 > **Note**
 > `@zealakit/ui-engine` は、オーバーレイやメニューなどのレイヤー UI を構築するためのフレームワーク非依存カーネルおよびユーティリティ群です。コンポーネントライブラリではなく、コンポーネント、CSS、フレームワークアダプターは一切含まれません。ページごとに一度だけインストールしてください。Zealakit パッケージは peer dependency として使用します。
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

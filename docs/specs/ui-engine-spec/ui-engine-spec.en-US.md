@@ -1,6 +1,6 @@
 # @zealakit/ui-engine — Technical Specification
 
-Dec 21, 2026 · `@zealakit/ui-engine@1.0.0-rc.1`
+Dec 21, 2026 · `@zealakit/ui-engine@1.0.0`
 
 ## 1. Overview
 
@@ -417,7 +417,7 @@ Integration scenarios:
 
 ## 11. Release criteria
 
-### 11.1. `1.0.0-rc.1` (pre-release candidate)
+### 11.1. `1.0.0` (pre-release candidate)
 
 - [x] `./internal` and `src/internal-api/` removed (`D37`); `@zealakit/quill-*` migrated to `/drag`.
 - [x] All 8 public subpaths exported with `"default"` conditions and zero API Extractor / `api-documenter` warnings.
@@ -429,7 +429,7 @@ Integration scenarios:
 
 ### 11.2. `1.0.0` (SemVer freeze)
 
-- [ ] `1.0.0-rc.1` smoke tests passed with zero blockers.
+- [ ] `1.0.0` smoke tests passed with zero blockers.
 - [ ] 4-way version lockstep bumped to `1.0.0` with zero functional code diff.
 - [ ] Full verification gates re-run (`pnpm check`, `pnpm check:publish`, `pnpm test:coverage`, `pnpm test:e2e`).
 - [ ] Published from CI with OIDC `--provenance` and verified `dist-tags.latest === "1.0.0"`.

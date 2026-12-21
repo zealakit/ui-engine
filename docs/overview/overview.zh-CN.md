@@ -6,7 +6,7 @@
 
 与框架无关的内核，由 Zealakit UI 包共享：一个页面级 runtime，为页面上每个 engine 副本协调 layer dismissal、focus scope、scroll lock 和 id。零 runtime 依赖，无 framework runtime，无 styling。
 
-状态：**`1.0.0-rc.1` — beta 预发布版本；在 `1.0.0` 之前 API 可能变化。** 技术规范和实现过程中的决策位于 [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/)。
+状态：**`1.0.0` — 稳定发布版本；公开 API 与 Protocol v1 已按 SemVer 冻结。** 技术规范和实现过程中的决策位于 [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/)。
 
 > **Note**
 > `@zealakit/ui-engine` 是一个与框架无关的内核和实用工具集，用于构建 overlay、菜单和其他分层 UI。它不是组件库：不提供组件、CSS 或框架适配器。每个页面只需安装一次；Zealakit 包将其作为 peer dependency 使用。
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

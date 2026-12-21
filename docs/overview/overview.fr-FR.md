@@ -6,7 +6,7 @@
 
 Noyau agnostique du framework partagé par les paquets Zealakit UI : un runtime unique à l’échelle de la page qui coordonne la fermeture des couches (layer dismissal), les focus scopes, le verrouillage du défilement (scroll locking) et les identifiants pour chaque copie du moteur sur la page. Zéro dépendance à l’exécution, aucun runtime de framework, aucun style.
 
-Statut : **`1.0.0-rc.1` — préversion bêta ; les API peuvent changer jusqu’à `1.0.0`.** La spécification technique et les décisions prises lors de l’implémentation se trouvent dans [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Statut : **`1.0.0` — version stable ; API publique et Protocol v1 gelés selon SemVer.** La spécification technique et les décisions prises lors de l’implémentation se trouvent dans [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` est un noyau agnostique du framework et un ensemble d’utilitaires pour construire des overlays, des menus et d’autres interfaces en couches. Ce n’est pas une bibliothèque de composants : il ne fournit aucun composant, aucun CSS et aucun adaptateur de framework. Installez-le une seule fois par page ; les paquets Zealakit l’utilisent comme peer dependency.
@@ -29,8 +29,8 @@ Dans un paquet qui consomme le moteur, déclarez-le en peer **et** dev dependenc
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0" }
 }
 ```
 

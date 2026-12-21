@@ -6,7 +6,7 @@
 
 Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page. Zero runtime dependencies, no framework runtime, no styling.
 
-Status: **`1.0.0-rc.1` — release candidate; APIs frozen for `1.0.0`.**
+Status: **`1.0.0` — stable release; SemVer-frozen public API and Protocol v1.**
 
 > **Note**
 > `@zealakit/ui-engine` is a framework-agnostic kernel and set of utilities for building overlays, menus, and other layered UI. It is not a component library: it ships no components, no CSS, and no framework adapters. Install it once per page; Zealakit packages use it as a peer dependency.
