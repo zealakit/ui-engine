@@ -88,6 +88,15 @@ function apply(state: DocumentState, documentRef: Document): void {
     if (child) active.add(child);
   }
 
+  // Never hide every child of document.body if all roots became disconnected.
+  if (active.size === 0) {
+    for (const [element, saved] of state.hidden) {
+      restore(element, saved);
+    }
+    state.hidden.clear();
+    return;
+  }
+
   for (const [element, saved] of state.hidden) {
     if (!element.isConnected || active.has(element)) {
       restore(element, saved);
@@ -133,6 +142,9 @@ export function createModalBackground(
   options?: ModalBackgroundOptions,
 ): Cleanup {
   const resolvedRoots = resolveSources(roots);
+  if (resolvedRoots.length === 0) {
+    return () => {};
+  }
   const resolvedExempt = options?.exempt ? resolveSources(options.exempt) : [];
   const docRef =
     resolvedRoots[0]?.ownerDocument ??

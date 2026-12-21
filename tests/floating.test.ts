@@ -527,3 +527,40 @@ test("[TEST-UE-05] createFloating and resolvePortalTarget work with cross-realm 
 
   floating.destroy();
 });
+
+test("[F7] setOptions forwards dismiss updates and rebinds autoUpdate when anchor changes", () => {
+  const anchorA = el("button");
+  const anchorB = el("button");
+  const panel = el();
+  const rectSpy = (x: number, y: number) => () => ({
+    x,
+    y,
+    top: y,
+    left: x,
+    right: x + 40,
+    bottom: y + 20,
+    width: 40,
+    height: 20,
+    toJSON: () => ({}),
+  });
+  anchorA.getBoundingClientRect = rectSpy(10, 10);
+  anchorB.getBoundingClientRect = rectSpy(200, 120);
+  panel.getBoundingClientRect = rectSpy(0, 0);
+
+  const handle = createFloating({ anchor: anchorA, floating: panel, portal: null });
+  handle.open();
+  assert.equal(panel.style.getPropertyValue("left"), "10px");
+
+  // Disable Escape dismissal while open.
+  handle.setOptions({ dismiss: { escapeKey: false } });
+  press(panel, "Escape");
+  assert.equal(handle.isOpen, true);
+
+  // Switch anchor while open; position updates to anchorB and Escape re-enables cleanly.
+  handle.setOptions({ anchor: anchorB, dismiss: { escapeKey: true } });
+  assert.equal(panel.style.getPropertyValue("left"), "200px");
+  press(panel, "Escape");
+  assert.equal(handle.isOpen, false);
+
+  handle.destroy();
+});

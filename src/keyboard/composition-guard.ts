@@ -1,4 +1,4 @@
-import { isImeComposing } from "../internal/index.js";
+import { isImeComposing } from "../internal/ime.js";
 
 /**
  * Options for {@link createCompositionGuard}.

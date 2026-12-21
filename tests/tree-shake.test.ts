@@ -116,17 +116,17 @@ test("[P5] importing createLayer pulls in no focus-scope or scroll-lock code", a
   assertAbsent(code, ANNOUNCER_MARKERS, "createLayer");
 });
 
-test("[P5] importing /internal pulls in no layer, focus, announcer or position code", async () => {
+test("[P5] importing gesture helpers from /drag pulls in no layer, focus, announcer or position code", async () => {
   const code = await bundleEntry(
-    'import { claimGesture, getActiveGesture } from "./internal-api/index.js"; export { claimGesture, getActiveGesture };',
+    'import { claimGesture, getActiveGesture } from "./drag/index.js"; export { claimGesture, getActiveGesture };',
   );
 
   assert.ok(code.includes("claimGesture"));
   assert.ok(code.includes("getActiveGesture"));
-  assertAbsent(code, LAYER_MARKERS, "internal");
-  assertAbsent(code, FOCUS_MARKERS, "internal");
-  assertAbsent(code, SCROLL_LOCK_MARKERS, "internal");
-  assertAbsent(code, ANNOUNCER_MARKERS, "internal");
+  assertAbsent(code, LAYER_MARKERS, "drag-gestures");
+  assertAbsent(code, FOCUS_MARKERS, "drag-gestures");
+  assertAbsent(code, SCROLL_LOCK_MARKERS, "drag-gestures");
+  assertAbsent(code, ANNOUNCER_MARKERS, "drag-gestures");
   assert.equal(code.includes("computePosition"), false);
 });
 

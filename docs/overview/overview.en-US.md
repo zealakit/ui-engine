@@ -6,7 +6,7 @@
 
 Framework-agnostic kernel shared by Zealakit UI packages: one page-wide runtime that coordinates layer dismissal, focus scopes, scroll locking, and ids for every copy of the engine on the page. Zero runtime dependencies, no framework runtime, no styling.
 
-Status: **`1.0.0-beta.4` — beta pre-release; APIs may change until `1.0.0`.** The technical spec and the decisions taken while implementing it live in [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Status: **`1.0.0-rc.1` — beta pre-release; APIs may change until `1.0.0`.** The technical spec and the decisions taken while implementing it live in [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` is a framework-agnostic kernel and set of utilities for building overlays, menus, and other layered UI. It is not a component library: it ships no components, no CSS, and no framework adapters. Install it once per page; Zealakit packages use it as a peer dependency.
@@ -15,7 +15,7 @@ Status: **`1.0.0-beta.4` — beta pre-release; APIs may change until `1.0.0`.** 
 
 Start with the [Integration Guide](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) and the [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). Every public export carries TSDoc and is tracked in API reports under [`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md) (with one report per subpath). The page-global contract between engine copies is written down in [`docs/specs/protocol-v1/protocol-v1.en-US.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.en-US.md).
 
-Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, and `/clipboard`. The `@zealakit/ui-engine/internal` entry is for Zealakit packages only: it has no SemVer promise and is not documented here. It changes only in a **minor** engine release, never a patch, and a package that imports it declares the peer as `~<minor>` (during the beta: exactly `1.0.0-beta.4`).
+Public entries: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, and `/clipboard`. All 8 public entries follow SemVer under `1.0.0`.
 
 ## Install
 
@@ -29,8 +29,8 @@ In a package that consumes the engine, declare it as a peer **and** a dev depend
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
 }
 ```
 

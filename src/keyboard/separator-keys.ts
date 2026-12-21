@@ -1,5 +1,6 @@
 import type { Cleanup } from "../types/index.js";
 import { isImeComposing } from "./composition-guard.js";
+import { isRtl } from "./direction.js";
 import type { RovingDirection } from "./roving-focus.js";
 
 /**
@@ -37,15 +38,6 @@ function resolveBound(bound: number | (() => number)): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
-}
-
-function isRtl(element: HTMLElement | null | undefined, direction: RovingDirection): boolean {
-  if (direction === "rtl") return true;
-  if (direction === "ltr" || !element) return false;
-  if (typeof getComputedStyle === "function") {
-    return getComputedStyle(element).direction === "rtl";
-  }
-  return false;
 }
 
 function syncAria(

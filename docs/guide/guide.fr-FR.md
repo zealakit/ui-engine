@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Ce guide explique comment installer, composer et publier des applications ou des bibliothèques de composants construites sur `@zealakit/ui-engine` (`1.0.0-beta.4`).
+Ce guide explique comment installer, composer et publier des applications ou des bibliothèques de composants construites sur `@zealakit/ui-engine` (`1.0.0-rc.1`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Déclarez toujours `@zealakit/ui-engine` dans `peerDependencies` et `devDependen
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4"
+    "@zealakit/ui-engine": "^1.0.0-rc.1"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4"
+    "@zealakit/ui-engine": "^1.0.0-rc.1"
   }
 }
 ```
 
-Si votre paquet importe `@zealakit/ui-engine/internal` (réservé aux bibliothèques sœurs Zealakit), épinglez la version bêta exacte (`1.0.0-beta.4`) dans `peerDependencies` et ne réexportez jamais les types `/internal` depuis vos fichiers `.d.ts` publics.
+Les 8 points d’entrée publics suivent SemVer à partir de `1.0.0` (`@zealakit/ui-engine/internal` a été supprimé avant `1.0.0` selon `D37`). Importez `acquireInteractionLock` et les utilitaires de gestes depuis `@zealakit/ui-engine/drag`, et `createRegion` / `createModalBackground` depuis `@zealakit/ui-engine`.
 
 ## 2. Public Subpaths
 

@@ -8,6 +8,18 @@
 export function createFloating(initial: FloatingOptions): FloatingHandle;
 
 // @public
+export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T | null);
+
+// @public
+export type FlipOptions = boolean | {
+    mainAxis?: boolean;
+    crossAxis?: boolean;
+    fallbackPlacements?: readonly Placement[];
+    fallbackStrategy?: "bestFit" | "initialPlacement";
+    padding?: number;
+};
+
+// @public
 export type FloatingCloseReason = "escape-key" | "outside-press" | "focus-outside" | "parent-dismissed" | "programmatic";
 
 // @public
@@ -41,18 +53,57 @@ export type FloatingOptions = {
 };
 
 // @public
+export type LayerHandle = {
+    readonly id: string;
+    readonly depth: number;
+    isTopmost(): boolean;
+    update(options: Partial<LayerOptions>): void;
+    release(): void;
+};
+
+// @public
+export type OffsetOptions = number | {
+    mainAxis?: number;
+    crossAxis?: number;
+    alignmentAxis?: number | null;
+};
+
+// @public
+export type Placement = Side | `${Side}-start` | `${Side}-end`;
+
+// @public
+export type PositionReference = Element | VirtualReference;
+
+// @public
 export function resolvePortalTarget(anchor: PositionReference): HTMLElement | null;
+
+// @public
+export type ShiftOptions = boolean | {
+    mainAxis?: boolean;
+    crossAxis?: boolean;
+    padding?: number;
+};
+
+// @public
+export type Side = "top" | "right" | "bottom" | "left";
+
+// @public
+export type Strategy = "absolute" | "fixed";
+
+// @public
+export type VirtualReference = {
+    getBoundingClientRect(): {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    contextElement?: Element;
+};
 
 // Warnings were encountered during analysis:
 //
-// dist/floating/types.d.ts:9:5 - (ae-forgotten-export) The symbol "PositionReference" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:11:5 - (ae-forgotten-export) The symbol "ElementSource" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:13:5 - (ae-forgotten-export) The symbol "Placement" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:15:5 - (ae-forgotten-export) The symbol "OffsetOptions" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:17:5 - (ae-forgotten-export) The symbol "FlipOptions" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:19:5 - (ae-forgotten-export) The symbol "ShiftOptions" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:21:5 - (ae-forgotten-export) The symbol "Strategy" needs to be exported by the entry point index.d.ts
-// dist/floating/types.d.ts:35:5 - (ae-forgotten-export) The symbol "LayerHandle" needs to be exported by the entry point index.d.ts
+// dist/types/layer.d.ts:127:5 - (ae-forgotten-export) The symbol "LayerOptions" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -2,84 +2,99 @@
   "warnAbovePercent": 10,
   "entries": {
     "createId": {
-      "minified": 878,
-      "gzip": 498,
-      "brotli": 434
+      "minified": 1085,
+      "gzip": 613,
+      "brotli": 548
     },
     "createLayer": {
-      "minified": 7225,
-      "gzip": 2699,
-      "brotli": 2437
+      "minified": 8077,
+      "gzip": 2995,
+      "brotli": 2714
     },
     "createFocusScope": {
-      "minified": 12370,
-      "gzip": 4089,
-      "brotli": 3679
+      "minified": 13247,
+      "gzip": 4414,
+      "brotli": 3967
     },
     "createScrollLock": {
-      "minified": 2183,
-      "gzip": 967,
-      "brotli": 860
+      "minified": 2303,
+      "gzip": 1029,
+      "brotli": 907
     },
     "createModalBackground": {
-      "minified": 2850,
-      "gzip": 1350,
-      "brotli": 1200
+      "minified": 3170,
+      "gzip": 1406,
+      "brotli": 1247
     },
     "createRegion": {
-      "minified": 10500,
-      "gzip": 4000,
-      "brotli": 3650
+      "minified": 9807,
+      "gzip": 3654,
+      "brotli": 3318
     },
     "announce": {
-      "minified": 2568,
-      "gzip": 1115,
-      "brotli": 992
+      "minified": 2922,
+      "gzip": 1265,
+      "brotli": 1109
     },
     "pointer": {
-      "minified": 2767,
-      "gzip": 1062,
-      "brotli": 946
+      "minified": 2918,
+      "gzip": 1110,
+      "brotli": 1002
     },
     "keyboard": {
-      "minified": 4044,
-      "gzip": 1905,
-      "brotli": 1706
+      "minified": 12101,
+      "gzip": 4906,
+      "brotli": 4445
     },
-    "root": {
-      "minified": 20048,
-      "gzip": 6407,
-      "brotli": 5764
+    "matchShortcut": {
+      "minified": 1468,
+      "gzip": 773,
+      "brotli": 687
+    },
+    "createRovingFocus": {
+      "minified": 5134,
+      "gzip": 2182,
+      "brotli": 1975
+    },
+    "createActiveDescendant": {
+      "minified": 2206,
+      "gzip": 1043,
+      "brotli": 964
+    },
+    "createTypeahead": {
+      "minified": 1694,
+      "gzip": 977,
+      "brotli": 883
     },
     "position": {
-      "minified": 7744,
-      "gzip": 2900,
-      "brotli": 2586
-    },
-    "internal": {
-      "minified": 8157,
-      "gzip": 3064,
-      "brotli": 2768
-    },
-    "presence": {
-      "minified": 1100,
-      "gzip": 620,
-      "brotli": 550
+      "minified": 9760,
+      "gzip": 3716,
+      "brotli": 3327
     },
     "floating": {
-      "minified": 28550,
-      "gzip": 9550,
-      "brotli": 8600
+      "minified": 30571,
+      "gzip": 10223,
+      "brotli": 9261
+    },
+    "presence": {
+      "minified": 1255,
+      "gzip": 617,
+      "brotli": 554
     },
     "drag": {
-      "minified": 21000,
-      "gzip": 7200,
-      "brotli": 6600
+      "minified": 18798,
+      "gzip": 6418,
+      "brotli": 5903
     },
     "clipboard": {
-      "minified": 2150,
-      "gzip": 1100,
-      "brotli": 980
+      "minified": 2099,
+      "gzip": 1019,
+      "brotli": 916
+    },
+    "root": {
+      "minified": 28531,
+      "gzip": 9021,
+      "brotli": 8116
     }
   }
 }

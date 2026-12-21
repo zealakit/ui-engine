@@ -70,7 +70,7 @@ Receives the normalized request.
 
 **Returns:**
 
-Cleanup
+[Cleanup](./ui-engine.cleanup.md)
 
 Cleanup that removes every listener and cancels a pending long press.
 

@@ -8,9 +8,9 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
-  getScrollLockState,
   stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/global-state.js";
+import { getScrollLockState } from "../dist/internal/scroll-lock.js";
 import { resetGlobalState } from "./support/reset.ts";
 import { watchDocumentListeners } from "./support/dom.ts";
 

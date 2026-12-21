@@ -15,14 +15,6 @@ const entries = [
   { name: "ui-engine-floating", dts: "dist/floating/index.d.ts", dir: "api/floating" },
   { name: "ui-engine-drag", dts: "dist/drag/index.d.ts", dir: "api/drag" },
   { name: "ui-engine-clipboard", dts: "dist/clipboard/index.d.ts", dir: "api/clipboard" },
-  // D36: internal API report only; never generated into docs/api.
-  {
-    name: "ui-engine-internal",
-    dts: "dist/internal-api/index.d.ts",
-    dir: "api/internal",
-    docs: false,
-    internal: true,
-  },
 ];
 
 const temp = join(root, "temp");
@@ -122,6 +114,23 @@ if (mode === "update" || mode === "check") {
   mkdirSync(etc, { recursive: true });
   for (const entry of entries) {
     runExtractor(entry, mode === "update");
+  }
+  const warningHits = [];
+  for (const entry of entries) {
+    const reportPath = join(etc, `${entry.name}.api.md`);
+    const lines = readFileSync(reportPath, "utf8").split("\n");
+    lines.forEach((line, index) => {
+      if (line.trimStart().startsWith("// Warning:")) {
+        warningHits.push(`${entry.name}.api.md:${index + 1}: ${line.trim()}`);
+      }
+    });
+  }
+  if (warningHits.length > 0) {
+    console.error("API Extractor warnings found in etc/*.api.md (must be zero):");
+    for (const hit of warningHits) {
+      console.error(`  ${hit}`);
+    }
+    process.exit(1);
   }
 } else if (mode === "docs" || mode === "docs-check") {
   const documented = entries.filter((entry) => entry.docs !== false);

@@ -4,13 +4,15 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
+  getGlobalState,
+  stateKey,
+} from "../dist/internal/global-state.js";
+import {
   addFocusInListener,
   addFocusOutListener,
   addKeydownListener,
   addPointerdownListener,
-  getGlobalState,
-  stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/listener-hub.js";
 
 const store = globalThis as unknown as Record<symbol, unknown>;
 

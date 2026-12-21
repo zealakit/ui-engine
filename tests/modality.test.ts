@@ -6,9 +6,9 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
-  getFocusScopesState,
   stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/global-state.js";
+import { getFocusScopesState } from "../dist/internal/focus-scopes.js";
 import { resetGlobalState } from "./support/reset.ts";
 import { pressKey, pressPointer, watchDocumentListeners } from "./support/dom.ts";
 

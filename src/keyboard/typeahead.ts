@@ -1,4 +1,4 @@
-import { isImeComposing } from "../internal/index.js";
+import { isImeComposing } from "../internal/ime.js";
 
 /** Element mode: every item is rendered (the original API). */
 export type TypeaheadItemOptions = {
@@ -125,7 +125,7 @@ function defaultIsDisabled(item: HTMLElement): boolean {
  * Type-to-find over a list of items, reset after a pause.
  *
  * The helper attaches no listeners: the caller owns the `keydown` handler and
- * passes the event to {@link TypeaheadHandle.handleKeyDown}, so it works with
+ * passes the event to {@link TypeaheadHandle}`.handleKeyDown`, so it works with
  * {@link createRovingFocus} (moving focus) or an `aria-activedescendant`
  * pattern (calling `onMatch` to move the active descendant).
  *

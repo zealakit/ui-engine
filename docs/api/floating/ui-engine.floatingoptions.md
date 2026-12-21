@@ -29,5 +29,5 @@ export type FloatingOptions = {
     onOpenChange?: (open: boolean, reason?: FloatingCloseReason) => void;
 };
 ```
-**References:** [FloatingHandle](./ui-engine.floatinghandle.md)<!-- -->, [FloatingCloseReason](./ui-engine.floatingclosereason.md)
+**References:** [PositionReference](./ui-engine.positionreference.md)<!-- -->, [ElementSource](./ui-engine.elementsource.md)<!-- -->, [Placement](./ui-engine.placement.md)<!-- -->, [OffsetOptions](./ui-engine.offsetoptions.md)<!-- -->, [FlipOptions](./ui-engine.flipoptions.md)<!-- -->, [ShiftOptions](./ui-engine.shiftoptions.md)<!-- -->, [Strategy](./ui-engine.strategy.md)<!-- -->, [FloatingHandle](./ui-engine.floatinghandle.md)<!-- -->, [LayerHandle](./ui-engine.layerhandle.md)<!-- -->, [FloatingCloseReason](./ui-engine.floatingclosereason.md)
 

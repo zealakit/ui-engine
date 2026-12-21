@@ -10,12 +10,14 @@ export { createSeparatorKeys, handleSeparatorKey } from "./separator-keys.js";
 export type { SeparatorKeysOptions, SeparatorOrientation } from "./separator-keys.js";
 export type {
   RovingDirection,
+  RovingFocusBase,
   RovingFocusHandle,
   RovingFocusIndexOptions,
   RovingFocusItemOptions,
   RovingFocusOptions,
   RovingOrientation,
 } from "./roving-focus.js";
+export type { Cleanup, ElementSource } from "../types/index.js";
 export type {
   TypeaheadHandle,
   TypeaheadIndexOptions,

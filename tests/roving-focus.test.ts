@@ -303,3 +303,22 @@ test("[§7] a missing container warns once and attaches after refresh", (t) => {
   keydown(list.container, "ArrowUp");
   assert.equal(handle.getActive(), list.items[2]);
 });
+
+test("[E14] direction alias works identically to dir for horizontal RTL roving focus", () => {
+  const list = makeList(3);
+  document.body.append(list.container);
+  const handle = createRovingFocus({
+    container: list.container,
+    items: () => list.items,
+    orientation: "horizontal",
+    direction: "rtl",
+  });
+
+  // In RTL, ArrowLeft advances forward (0 -> 1) and ArrowRight moves backward (1 -> 0).
+  keydown(list.container, "ArrowLeft");
+  assert.equal(handle.getActive(), list.items[1]);
+  keydown(list.container, "ArrowRight");
+  assert.equal(handle.getActive(), list.items[0]);
+
+  handle.destroy();
+});

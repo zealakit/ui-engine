@@ -7,8 +7,6 @@
 // @public
 export type Alignment = "start" | "center" | "end";
 
-// Warning: (ae-forgotten-export) The symbol "Cleanup" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function autoUpdate(reference: PositionReference, floating: HTMLElement, update: () => void, options?: AutoUpdateOptions): Cleanup;
 
@@ -21,6 +19,9 @@ export type AutoUpdateOptions = {
     animationFrame?: boolean;
     immediate?: boolean;
 };
+
+// @public
+export type Cleanup = () => void;
 
 // @public
 export function computePosition(reference: PositionReference, floating: HTMLElement, options?: PositionOptions_2): PositionResult;

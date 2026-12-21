@@ -6,12 +6,14 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
+  stateKey,
+} from "../dist/internal/global-state.js";
+import {
   dispatchDismiss,
   findRecord,
   getLayersState,
   pruneDisconnectedLayers,
-  stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/layers.js";
 import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 
 const store = globalThis as unknown as Record<symbol, unknown>;

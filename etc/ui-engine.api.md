@@ -4,10 +4,14 @@
 
 ```ts
 
-// Warning: (ae-forgotten-export) The symbol "AnnounceOptions" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function announce(message: string, options?: AnnounceOptions): void;
+
+// @public
+export type AnnounceOptions = {
+    politeness?: Politeness;
+    clearAfterMs?: number;
+};
 
 // @public
 export type Cleanup = () => void;
@@ -41,6 +45,9 @@ export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T
 
 // @public
 export function focusElement(element: Element | null | undefined): boolean;
+
+// @public
+export type FocusInitialTarget = ElementSource | "first" | "container" | "none";
 
 // @public
 export type FocusScopeHandle = {
@@ -134,10 +141,6 @@ export function subscribeLayers(listener: (layers: readonly LayerHandle[]) => vo
 
 // @public
 export function subscribeModality(listener: (modality: Modality) => void): Cleanup;
-
-// Warnings were encountered during analysis:
-//
-// dist/types/focus.d.ts:38:5 - (ae-forgotten-export) The symbol "FocusInitialTarget" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

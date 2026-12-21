@@ -1,18 +1,17 @@
 import type { ElementSource, FocusScopeHandle, FocusScopeOptions } from "../../types/index.js";
-import type { FocusScopeRecord, FocusScopesState } from "../index.js";
+import type { FocusScopeRecord, FocusScopesState } from "../focus-scopes.js";
 import { composedContains } from "../composed.js";
+import { devWarn } from "../dev.js";
+import { resolveElement } from "../element-source.js";
 import {
-  devWarn,
-  findRecord,
   getFocusScopesState,
-  getLayersState,
   getTopScope,
-  nextId,
   normalizeFocusScopeOptions,
   releaseModalityTracking,
-  resolveElement,
   retainModalityTracking,
-} from "../index.js";
+} from "../focus-scopes.js";
+import { nextId } from "../ids.js";
+import { findRecord, getLayersState } from "../layers.js";
 import {
   focusElement,
   getDeepActiveElement,

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as primary from "../dist/index.js";
-import { stateKey } from "../dist/internal/index.js";
-import type { StateName } from "../dist/internal/index.js";
+import { stateKey } from "../dist/internal/global-state.js";
+import type { StateName } from "../dist/internal/global-state.js";
 import { claimGesture } from "../dist/internal/gestures.js";
 import { createRegion } from "../dist/internal/regions.js";
 import { acquireInteractionLock } from "../dist/internal/interaction-lock.js";

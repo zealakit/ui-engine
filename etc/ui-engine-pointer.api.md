@@ -5,6 +5,9 @@
 ```ts
 
 // @public
+export type Cleanup = () => void;
+
+// @public
 export type ContextMenuEvent = {
     clientX: number;
     clientY: number;
@@ -18,13 +21,12 @@ export type ContextMenuHandler = (event: ContextMenuEvent) => void;
 // @public
 export type ContextMenuPointerType = PointerKind | "keyboard";
 
-// Warning: (ae-forgotten-export) The symbol "Cleanup" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createLongPress(element: HTMLElement, options: LongPressOptions): Cleanup;
 
-// Warning: (ae-forgotten-export) The symbol "ElementSource" needs to be exported by the entry point index.d.ts
-//
+// @public
+export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T | null);
+
 // @public
 export function isPointerInside(event: PointerEvent, sources: readonly ElementSource[]): boolean;
 

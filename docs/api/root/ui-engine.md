@@ -240,6 +240,17 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[AnnounceOptions](./ui-engine.announceoptions.md)
+
+
+</td><td>
+
+Options for [announce()](./ui-engine.announce.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
 [Cleanup](./ui-engine.cleanup.md)
 
 
@@ -274,6 +285,19 @@ Why a layer was dismissed.
 An HTML element, or a getter that resolves the current element.
 
 A getter keeps the reference live across framework re-renders and mounts; `null` means the reference is not currently attached. The generic stays available for narrower element types, but the default is `HTMLElement` because that is what layer and focus code operate on.
+
+
+</td></tr>
+<tr><td>
+
+[FocusInitialTarget](./ui-engine.focusinitialtarget.md)
+
+
+</td><td>
+
+Where focus should go when a scope activates.
+
+- `"first"` (default): the first tabbable element in the container, else the  container itself. - `"container"`<!-- -->: the container, which needs `tabindex="-1"`<!-- -->. - `"none"`<!-- -->: leave focus where it is. - An `ElementSource`<!-- -->: that element; falls back to `"first"` when it is  missing or not focusable.
 
 
 </td></tr>

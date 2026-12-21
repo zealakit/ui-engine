@@ -1,6 +1,7 @@
-import type { FocusScopeRecord } from "../index.js";
+import type { FocusScopeRecord } from "../focus-scopes.js";
 import { composedContains } from "../composed.js";
-import { getFocusScopesState, getTopScope, resolveElement } from "../index.js";
+import { resolveElement } from "../element-source.js";
+import { getFocusScopesState, getTopScope } from "../focus-scopes.js";
 import {
   firstVisibleElement,
   focusElement,

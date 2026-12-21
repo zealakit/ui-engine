@@ -1,6 +1,6 @@
 import type { Cleanup } from "../types/index.js";
-import type { SavedProperty, ScrollLockState } from "../internal/index.js";
-import { getScrollLockState } from "../internal/index.js";
+import type { SavedProperty, ScrollLockState } from "../internal/scroll-lock.js";
+import { getScrollLockState } from "../internal/scroll-lock.js";
 
 const noop: Cleanup = () => {};
 

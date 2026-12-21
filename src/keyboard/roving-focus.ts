@@ -1,5 +1,7 @@
 import type { ElementSource } from "../types/index.js";
-import { devWarn, isImeComposing, resolveElement } from "../internal/index.js";
+import { devWarn } from "../internal/dev.js";
+import { resolveElement } from "../internal/element-source.js";
+import { isImeComposing } from "../internal/ime.js";
 import { focusElement } from "../internal/focusable.js";
 import { isElement, isPromiseLike } from "../internal/realm.js";
 
@@ -10,7 +12,7 @@ export type RovingOrientation = "horizontal" | "vertical" | "both";
 export type RovingDirection = "ltr" | "rtl" | "auto";
 
 /** Options shared by both modes. */
-type RovingFocusBase = {
+export type RovingFocusBase = {
   /** The element that owns the items and receives the keydown/focusin events. */
   container: ElementSource;
   /** Which arrow keys move. Defaults to `"vertical"`. */
@@ -20,8 +22,14 @@ type RovingFocusBase = {
   /**
    * Direction for horizontal arrows. `"auto"` (the default) reads the
    * container's computed `direction` once per key press.
+   * Kept for compatibility; alias of {@link RovingFocusBase}`.direction`.
    */
   dir?: RovingDirection;
+  /**
+   * Direction for horizontal arrows (matches `ActiveDescendantOptions` and
+   * `SeparatorKeysOptions`). Takes precedence over `dir` when both are set.
+   */
+  direction?: RovingDirection;
   /** Whether Home/End jump to the first/last item. Defaults to `true`. */
   homeEnd?: boolean;
   /** Called when the active item changes. */
@@ -142,7 +150,7 @@ function nextFrame(callback: () => void): () => void {
 export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandle {
   const orientation = options.orientation ?? "vertical";
   const wrap = options.wrap ?? true;
-  const dir = options.dir ?? "auto";
+  const dir = options.direction ?? options.dir ?? "auto";
   const homeEnd = options.homeEnd ?? true;
 
   const indexMode = isIndexMode(options);

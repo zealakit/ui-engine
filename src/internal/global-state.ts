@@ -35,33 +35,10 @@ export const PROTOCOL = 1;
  * Engine version recorded on state so mixed installs can warn in development.
  * Keep in sync with `version` in `package.json` when releasing.
  */
-export const ENGINE_VERSION = "1.0.0-beta.4";
+export const ENGINE_VERSION = "1.0.0-rc.1";
 
 /** Non-enumerable marker that stores `{ protocol, version }` on each state. */
-export const STATE_META_KEY = Symbol.for("@zealakit/ui-engine/state-meta");
-
-const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
-const STATE_WARNED_FALLBACK_KEY = Symbol.for("@zealakit/ui-engine/state-warned-fallback");
-const localFallbackWarned = new WeakMap<object, Set<string>>();
-
-function getFallbackWarned(): WeakMap<object, Set<string>> {
-  const store = globalThis as unknown as GlobalStore;
-  const existing = store[STATE_WARNED_FALLBACK_KEY];
-  if (
-    typeof existing === "object" &&
-    existing !== null &&
-    typeof (existing as WeakMap<object, Set<string>>).get === "function" &&
-    typeof (existing as WeakMap<object, Set<string>>).set === "function"
-  ) {
-    return existing as WeakMap<object, Set<string>>;
-  }
-  if (!Object.isExtensible(globalThis)) {
-    return localFallbackWarned;
-  }
-  const map = new WeakMap<object, Set<string>>();
-  store[STATE_WARNED_FALLBACK_KEY] = map;
-  return map;
-}
+export const STATE_META_KEY: unique symbol = Symbol.for("@zealakit/ui-engine/state-meta");
 
 /**
  * Rejects a state object whose protocol metadata is valid but whose value has
@@ -100,6 +77,62 @@ let warnOnVersionMismatch: WarnOnVersionMismatch = () => {};
  * import (no bundler, no `process`) safe.
  */
 if (typeof process === "undefined" ? false : process.env.NODE_ENV !== "production") {
+  const STATE_WARNED_KEY = Symbol.for("@zealakit/ui-engine/state-warned");
+  const STATE_WARNED_FALLBACK_KEY = Symbol.for("@zealakit/ui-engine/state-warned-fallback");
+  const localFallbackWarned = new WeakMap<object, Set<string>>();
+
+  const getFallbackWarned = (): WeakMap<object, Set<string>> => {
+    const store = globalThis as unknown as GlobalStore;
+    const existing = store[STATE_WARNED_FALLBACK_KEY];
+    if (
+      typeof existing === "object" &&
+      existing !== null &&
+      typeof (existing as WeakMap<object, Set<string>>).get === "function" &&
+      typeof (existing as WeakMap<object, Set<string>>).set === "function"
+    ) {
+      return existing as WeakMap<object, Set<string>>;
+    }
+    if (!Object.isExtensible(globalThis)) {
+      return localFallbackWarned;
+    }
+    const map = new WeakMap<object, Set<string>>();
+    store[STATE_WARNED_FALLBACK_KEY] = map;
+    return map;
+  };
+
+  const readWarnedVersions = (state: object): Set<string> => {
+    const existing = (state as Record<symbol, unknown>)[STATE_WARNED_KEY];
+    if (
+      typeof existing === "object" &&
+      existing !== null &&
+      typeof (existing as Set<string>).add === "function" &&
+      typeof (existing as Set<string>).has === "function" &&
+      typeof (existing as Set<string>).delete === "function"
+    ) {
+      return existing as Set<string>;
+    }
+
+    const descriptor = Object.getOwnPropertyDescriptor(state, STATE_WARNED_KEY);
+    if (!Object.isExtensible(state) || (descriptor !== undefined && !descriptor.configurable)) {
+      const fallback = getFallbackWarned();
+      let shared = fallback.get(state);
+      if (shared === undefined) {
+        shared = new Set<string>();
+        fallback.set(state, shared);
+      }
+      return shared;
+    }
+
+    const warned = new Set<string>();
+    Object.defineProperty(state, STATE_WARNED_KEY, {
+      configurable: false,
+      enumerable: false,
+      writable: false,
+      value: warned,
+    });
+    return warned;
+  };
+
   /**
    * Warn once per state when two engine versions share a protocol version.
    *
@@ -198,38 +231,4 @@ function writeMeta(state: object): void {
     writable: false,
     value: { protocol: PROTOCOL, version: ENGINE_VERSION } satisfies StateMeta,
   });
-}
-
-/** @param state A state object that passed `isStateObject`. */
-function readWarnedVersions(state: object): Set<string> {
-  const existing = (state as Record<symbol, unknown>)[STATE_WARNED_KEY];
-  if (
-    typeof existing === "object" &&
-    existing !== null &&
-    typeof (existing as Set<string>).add === "function" &&
-    typeof (existing as Set<string>).has === "function" &&
-    typeof (existing as Set<string>).delete === "function"
-  ) {
-    return existing as Set<string>;
-  }
-
-  const descriptor = Object.getOwnPropertyDescriptor(state, STATE_WARNED_KEY);
-  if (!Object.isExtensible(state) || (descriptor !== undefined && !descriptor.configurable)) {
-    const fallback = getFallbackWarned();
-    let shared = fallback.get(state);
-    if (shared === undefined) {
-      shared = new Set<string>();
-      fallback.set(state, shared);
-    }
-    return shared;
-  }
-
-  const warned = new Set<string>();
-  Object.defineProperty(state, STATE_WARNED_KEY, {
-    configurable: false,
-    enumerable: false,
-    writable: false,
-    value: warned,
-  });
-  return warned;
 }

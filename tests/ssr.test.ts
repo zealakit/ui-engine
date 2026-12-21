@@ -65,16 +65,16 @@ test("[NFR-5] importing the entry with no DOM is inert", () => {
   ]);
 });
 
-test("[NFR-5] importing /internal without a DOM is inert until a claim is made", () => {
+test("[NFR-5] importing /drag without a DOM is inert until a claim is made", () => {
   const script = `
     const beforeSymbols = Object.getOwnPropertySymbols(globalThis);
-    const internal = await import("./dist/internal-api/index.js");
+    const drag = await import("./dist/drag/index.js");
     const addedAtImport = Object.getOwnPropertySymbols(globalThis)
       .filter((key) => !beforeSymbols.includes(key));
-    const active = internal.getActiveGesture();
+    const active = drag.getActiveGesture();
     console.log(JSON.stringify({
       windowType: typeof window,
-      exports: Object.keys(internal).sort(),
+      exports: Object.keys(drag).sort(),
       addedAtImport,
       active,
     }));
@@ -92,10 +92,18 @@ test("[NFR-5] importing /internal without a DOM is inert until a claim is made",
   assert.equal(result.active, null);
   assert.deepEqual(result.exports, [
     "acquireInteractionLock",
+    "autoScrollSpeed",
+    "autoScrollStep",
     "cancelActiveGesture",
     "claimGesture",
+    "clampPoint",
+    "createAutoScroll",
+    "createDragSession",
     "getActiveGesture",
+    "getDropZone",
     "releaseInteractionLocksFor",
+    "snapToGrid",
+    "snapToStep",
   ]);
 });
 

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { StateName } from "../dist/internal/index.js";
+import type { StateName } from "../dist/internal/global-state.js";
 import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
   getGlobalState,
   stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/global-state.js";
 
 const store = globalThis as unknown as Record<symbol, unknown>;
 

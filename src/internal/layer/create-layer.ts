@@ -1,13 +1,13 @@
 import type { Cleanup, LayerHandle, LayerOptions } from "../../types/index.js";
-import type { LayerRecord } from "../index.js";
+import type { LayerRecord } from "../layers.js";
+import { devWarn } from "../dev.js";
+import { nextId } from "../ids.js";
 import {
-  devWarn,
   getLayersState,
-  nextId,
   normalizeLayerOptions,
   notifyLayerSubscribers,
   releaseRecord,
-} from "../index.js";
+} from "../layers.js";
 import { syncLayerListeners } from "./sync-listeners.js";
 
 /**

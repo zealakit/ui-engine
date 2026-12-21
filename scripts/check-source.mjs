@@ -2,20 +2,21 @@
 /**
  * Source-boundary checks that a linter cannot express.
  *
- * Scans `src/` for:
+ * Scans `src/` using `oxc-parser` (zero dependency on the TypeScript JS AST API) for:
  * - S1: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`,
  *   `srcdoc`, `createContextualFragment`, `new DOMParser`
  * - S2: injected `<style>` elements, `style` attributes and `cssText`
  * - NFR-5: `window` / `document` references reached at import time
  * - NFR-1: bare (package) imports
  * - §2.3: imports that reach into a sibling public subpath
+ * - D36: public subpaths re-exporting `@internal`-tagged symbols from `src/internal/`
  *
  * Failures print as `file:line [code] message` and exit non-zero.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import { parseSync } from "oxc-parser";
 
 const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const srcDir = process.env.CHECK_SOURCE_SRC
@@ -41,6 +42,61 @@ function collectSourceFiles(directory) {
     }
   }
   return files;
+}
+
+/** @param {string} source @returns {(offset: number) => number} */
+function createLineLookup(source) {
+  /** @type {number[]} */
+  const lineStarts = [0];
+  for (let i = 0; i < source.length; i++) {
+    if (source.charCodeAt(i) === 10) {
+      lineStarts.push(i + 1);
+    }
+  }
+  return (offset) => {
+    let low = 0;
+    let high = lineStarts.length - 1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (lineStarts[mid] <= offset) {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return high + 1;
+  };
+}
+
+/**
+ * Generic ESTree walker that passes `(node, parent, key)` to the visitor.
+ * Returning `false` skips recursing into that node's children.
+ *
+ * @param {any} node
+ * @param {(node: any, parent: any, key: string | null) => boolean | void} enter
+ * @param {any} [parent]
+ * @param {string | null} [key]
+ */
+function walk(node, enter, parent = null, key = null) {
+  if (!node || typeof node !== "object" || typeof node.type !== "string") {
+    return;
+  }
+  if (enter(node, parent, key) === false) {
+    return;
+  }
+  for (const prop of Object.keys(node)) {
+    if (prop === "type" || prop === "start" || prop === "end") continue;
+    const value = node[prop];
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item && typeof item === "object" && typeof item.type === "string") {
+          walk(item, enter, node, prop);
+        }
+      }
+    } else if (value && typeof value === "object" && typeof value.type === "string") {
+      walk(value, enter, node, prop);
+    }
+  }
 }
 
 const bannedPatterns = [
@@ -83,69 +139,24 @@ function checkBannedPatterns(file, source) {
   }
 }
 
-/** @param {ts.Node} node */
-function isFunctionLike(node) {
-  switch (node.kind) {
-    case ts.SyntaxKind.FunctionDeclaration:
-    case ts.SyntaxKind.FunctionExpression:
-    case ts.SyntaxKind.ArrowFunction:
-    case ts.SyntaxKind.MethodDeclaration:
-    case ts.SyntaxKind.Constructor:
-    case ts.SyntaxKind.GetAccessor:
-    case ts.SyntaxKind.SetAccessor:
-    case ts.SyntaxKind.ClassStaticBlockDeclaration:
-      return true;
-    default:
-      return false;
-  }
-}
-
-/** @param {ts.Node} node */
-function isInFunction(node) {
-  for (let parent = node.parent; parent; parent = parent.parent) {
-    if (isFunctionLike(parent)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/** @param {ts.Node} node */
-function isTypePosition(node) {
-  for (let parent = node.parent; parent; parent = parent.parent) {
-    if (ts.isTypeNode(parent)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/** @param {ts.Identifier} node */
-function isMemberName(node) {
-  const parent = node.parent;
-  return (
-    (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
-    (ts.isPropertyAssignment(parent) && parent.name === node) ||
-    (ts.isMethodDeclaration(parent) && parent.name === node) ||
-    (ts.isPropertyDeclaration(parent) && parent.name === node)
-  );
-}
-
-/** @param {string} file @param {ts.SourceFile} sourceFile */
-function checkBannedAst(file, sourceFile) {
+/** @param {string} file @param {any} program @param {(offset: number) => number} lineAt */
+function checkBannedAst(file, program, lineAt) {
   const report = (node, code, message) => {
-    const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-    fail(file, line + 1, code, message);
+    fail(file, lineAt(node.start), code, message);
   };
 
-  /** @param {ts.Node} node */
-  function visit(node) {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-      const method = node.expression.name.text;
+  walk(program, (node, parent) => {
+    if (
+      node.type === "CallExpression" &&
+      node.callee?.type === "MemberExpression" &&
+      !node.callee.computed &&
+      node.callee.property?.type === "Identifier"
+    ) {
+      const method = node.callee.property.name;
       if (
         method === "write" &&
-        ts.isIdentifier(node.expression.expression) &&
-        node.expression.expression.text === "document"
+        node.callee.object?.type === "Identifier" &&
+        node.callee.object.name === "document"
       ) {
         report(node, "S1", "document.write is banned; build nodes and append them (S1).");
       }
@@ -155,59 +166,118 @@ function checkBannedAst(file, sourceFile) {
     }
 
     if (
-      ts.isNewExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === "DOMParser"
+      node.type === "NewExpression" &&
+      node.callee?.type === "Identifier" &&
+      node.callee.name === "DOMParser"
     ) {
       report(node, "S1", "DOMParser parses markup strings; build nodes instead (S1).");
     }
 
-    if (ts.isPropertyAccessExpression(node)) {
-      if (node.name.text === "srcdoc") {
+    if (
+      node.type === "MemberExpression" &&
+      !node.computed &&
+      node.property?.type === "Identifier"
+    ) {
+      if (node.property.name === "srcdoc") {
         report(node, "S1", "srcdoc is an HTML sink; build nodes instead (S1).");
       }
-      if (node.name.text === "cssText") {
+      if (node.property.name === "cssText") {
         report(node, "S2", "cssText is banned; use setProperty/removeProperty (S2).");
       }
     }
 
-    if (ts.isPropertyAssignment(node)) {
-      const name = node.name;
-      if (ts.isIdentifier(name) || ts.isStringLiteral(name)) {
-        if (name.text === "srcdoc") {
-          report(node, "S1", "srcdoc is an HTML sink; build nodes instead (S1).");
-        }
-        if (name.text === "cssText") {
-          report(node, "S2", "cssText is banned; use setProperty/removeProperty (S2).");
-        }
+    if (node.type === "Property" && parent?.type === "ObjectExpression") {
+      const key = node.key;
+      const keyName =
+        key?.type === "Identifier" && !node.computed
+          ? key.name
+          : key?.type === "Literal" && typeof key.value === "string"
+            ? key.value
+            : null;
+      if (keyName === "srcdoc") {
+        report(node, "S1", "srcdoc is an HTML sink; build nodes instead (S1).");
+      }
+      if (keyName === "cssText") {
+        report(node, "S2", "cssText is banned; use setProperty/removeProperty (S2).");
       }
     }
-
-    ts.forEachChild(node, visit);
-  }
-
-  visit(sourceFile);
+  });
 }
 
-/** @param {string} file @param {ts.SourceFile} sourceFile */
-function checkTopLevelGlobals(file, sourceFile) {
-  /** @param {ts.Node} node */
-  function visit(node) {
-    if (ts.isIdentifier(node) && (node.text === "window" || node.text === "document")) {
-      if (!isMemberName(node) && !isTypePosition(node) && !isInFunction(node)) {
-        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-        fail(
-          file,
-          line + 1,
-          "NFR-5",
-          `\`${node.text}\` is referenced at import time; guard it or move it into a function.`,
-        );
-      }
-    }
-    ts.forEachChild(node, visit);
-  }
+const FUNCTION_TYPES = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+  "StaticBlock",
+]);
 
-  visit(sourceFile);
+const TYPE_ONLY_TYPES = new Set([
+  "TSTypeAliasDeclaration",
+  "TSInterfaceDeclaration",
+  "TSTypeAnnotation",
+  "TSTypeParameterDeclaration",
+  "TSTypeParameterInstantiation",
+  "TSInterfaceHeritage",
+  "TSClassImplements",
+  "TSIndexSignature",
+  "TSCallSignatureDeclaration",
+  "TSConstructSignatureDeclaration",
+  "TSMethodSignature",
+  "TSPropertySignature",
+  "TSTypeQuery",
+  "TSTypeReference",
+  "TSFunctionType",
+  "TSConstructorType",
+]);
+
+/** @param {any} node @param {any} parent @param {string | null} key */
+function isMemberName(node, parent, key) {
+  if (!parent) return false;
+  if (parent.type === "MemberExpression" && key === "property" && !parent.computed) return true;
+  if (parent.type === "Property" && key === "key" && !parent.computed) return true;
+  if (parent.type === "MethodDefinition" && key === "key" && !parent.computed) return true;
+  if (parent.type === "PropertyDefinition" && key === "key" && !parent.computed) return true;
+  if (
+    parent.type === "ImportSpecifier" ||
+    parent.type === "ImportDefaultSpecifier" ||
+    parent.type === "ImportNamespaceSpecifier" ||
+    parent.type === "ExportSpecifier"
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** @param {string} file @param {any} program @param {(offset: number) => number} lineAt */
+function checkTopLevelGlobals(file, program, lineAt) {
+  walk(program, (node, parent, key) => {
+    if (FUNCTION_TYPES.has(node.type)) {
+      return false;
+    }
+    if (TYPE_ONLY_TYPES.has(node.type)) {
+      return false;
+    }
+    if (
+      (node.type === "ImportDeclaration" ||
+        node.type === "ExportNamedDeclaration" ||
+        node.type === "ExportAllDeclaration") &&
+      (node.importKind === "type" || node.exportKind === "type")
+    ) {
+      return false;
+    }
+    if (
+      node.type === "Identifier" &&
+      (node.name === "window" || node.name === "document") &&
+      !isMemberName(node, parent, key)
+    ) {
+      fail(
+        file,
+        lineAt(node.start),
+        "NFR-5",
+        `\`${node.name}\` is referenced at import time; guard it or move it into a function.`,
+      );
+    }
+  });
 }
 
 /** @param {string} file @returns {string | null} */
@@ -222,15 +292,6 @@ function subpathOf(file) {
 
 /** @param {string | null} from @param {string | null} to */
 function isAllowedImport(from, to) {
-  // D36: only `src/internal-api/` may be imported by `src/internal-api/`, and it
-  // may reach only `internal/` and `types/`. Nothing else may import it, and the
-  // root barrel never re-exports it.
-  if (to === "internal-api") {
-    return from === "internal-api";
-  }
-  if (from === "internal-api") {
-    return to === "internal" || to === "types";
-  }
   if (from === null) {
     return true;
   }
@@ -246,49 +307,55 @@ function isAllowedImport(from, to) {
   return to === from || to === "types" || to === "internal";
 }
 
-/** Collect every `@internal`-tagged exported symbol from `src/internal/` via TS AST. */
-function collectInternalTaggedSymbols(files) {
+/** @param {any} comments @param {number} prevEnd @param {number} stmtStart */
+function hasInternalJsDoc(comments, prevEnd, stmtStart) {
+  for (const comment of comments) {
+    if (comment.end <= prevEnd) continue;
+    if (comment.start >= stmtStart) break;
+    if (/@internal\b/.test(comment.value)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Collect every `@internal`-tagged exported symbol from `src/internal/` via oxc-parser AST.
+ *
+ * @param {Map<string, { program: any, comments: any[], lineAt: (offset: number) => number }>} parsed
+ * @returns {Map<string, Set<string>>}
+ */
+function collectInternalTaggedSymbols(parsed) {
   /** @type {Map<string, Set<string>>} */
   const taggedByFile = new Map();
-  /** @type {Map<string, ts.SourceFile>} */
-  const parsed = new Map();
 
-  const hasInternalJsDoc = (node, source) => {
-    const fullStart = node.getFullStart();
-    const start = node.getStart();
-    const trivia = source.slice(fullStart, start);
-    return /@internal\b/.test(trivia);
-  };
-
-  for (const file of files) {
+  for (const [file, { program, comments }] of parsed) {
     if (subpathOf(file) !== "internal") continue;
-    const source = readFileSync(file, "utf8");
-    const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-    parsed.set(file, sf);
     const tagged = new Set();
-    for (const stmt of sf.statements) {
-      const modifiers = ts.canHaveModifiers(stmt) ? ts.getModifiers(stmt) : undefined;
-      const isExport = modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-      if (isExport && hasInternalJsDoc(stmt, source)) {
-        if (ts.isVariableStatement(stmt)) {
-          for (const decl of stmt.declarationList.declarations) {
-            if (ts.isIdentifier(decl.name)) tagged.add(decl.name.text);
+    let prevEnd = 0;
+
+    for (const stmt of program.body) {
+      if (stmt.type === "ExportNamedDeclaration") {
+        if (hasInternalJsDoc(comments, prevEnd, stmt.start)) {
+          if (stmt.declaration) {
+            const decl = stmt.declaration;
+            if (decl.type === "VariableDeclaration") {
+              for (const d of decl.declarations) {
+                if (d.id?.type === "Identifier") tagged.add(d.id.name);
+              }
+            } else if (decl.id?.type === "Identifier") {
+              tagged.add(decl.id.name);
+            }
+          } else if (!stmt.source && Array.isArray(stmt.specifiers)) {
+            for (const el of stmt.specifiers) {
+              if (el.local?.type === "Identifier") tagged.add(el.local.name);
+            }
           }
-        } else if ("name" in stmt && stmt.name && ts.isIdentifier(stmt.name)) {
-          tagged.add(stmt.name.text);
         }
       }
-      if (
-        ts.isExportDeclaration(stmt) &&
-        !stmt.moduleSpecifier &&
-        stmt.exportClause &&
-        ts.isNamedExports(stmt.exportClause)
-      ) {
-        if (hasInternalJsDoc(stmt, source)) {
-          for (const el of stmt.exportClause.elements) tagged.add(el.name.text);
-        }
-      }
+      prevEnd = stmt.end;
     }
+
     taggedByFile.set(file, tagged);
   }
 
@@ -296,36 +363,34 @@ function collectInternalTaggedSymbols(files) {
   let changed = true;
   while (changed) {
     changed = false;
-    for (const [file, sf] of parsed) {
+    for (const [file, { program }] of parsed) {
       const tagged = taggedByFile.get(file);
       if (!tagged) continue;
-      for (const stmt of sf.statements) {
+      for (const stmt of program.body) {
         if (
-          !ts.isExportDeclaration(stmt) ||
-          !stmt.moduleSpecifier ||
-          !ts.isStringLiteral(stmt.moduleSpecifier)
+          (stmt.type !== "ExportNamedDeclaration" && stmt.type !== "ExportAllDeclaration") ||
+          !stmt.source ||
+          typeof stmt.source.value !== "string"
         ) {
           continue;
         }
-        const raw = path.resolve(
-          path.dirname(file),
-          stmt.moduleSpecifier.text.replace(/\.js$/, ".ts"),
-        );
+        const raw = path.resolve(path.dirname(file), stmt.source.value.replace(/\.js$/, ".ts"));
         const target = existsSync(raw) ? raw : path.join(raw.replace(/\.ts$/, ""), "index.ts");
         const targetTagged = taggedByFile.get(target);
         if (!targetTagged) continue;
-        if (!stmt.exportClause) {
+        if (stmt.type === "ExportAllDeclaration") {
           for (const sym of targetTagged) {
             if (!tagged.has(sym)) {
               tagged.add(sym);
               changed = true;
             }
           }
-        } else if (ts.isNamedExports(stmt.exportClause)) {
-          for (const el of stmt.exportClause.elements) {
-            const orig = (el.propertyName ?? el.name).text;
-            if (targetTagged.has(orig) && !tagged.has(el.name.text)) {
-              tagged.add(el.name.text);
+        } else if (Array.isArray(stmt.specifiers)) {
+          for (const el of stmt.specifiers) {
+            const orig = el.local?.name ?? el.local?.value;
+            const exported = el.exported?.name ?? el.exported?.value;
+            if (orig && exported && targetTagged.has(orig) && !tagged.has(exported)) {
+              tagged.add(exported);
               changed = true;
             }
           }
@@ -337,108 +402,110 @@ function collectInternalTaggedSymbols(files) {
   return taggedByFile;
 }
 
-/** @param {string} file @param {ts.SourceFile} sourceFile @param {Map<string, Set<string>>} internalTagged */
-function checkImports(file, sourceFile, internalTagged) {
+/**
+ * @param {string} file
+ * @param {any} program
+ * @param {(offset: number) => number} lineAt
+ * @param {Map<string, Set<string>>} internalTagged
+ */
+function checkImports(file, program, lineAt, internalTagged) {
   const fromSubpath = subpathOf(file);
   /** @type {Map<string, { target: string, orig: string }>} */
   const importedInternal = new Map();
 
-  /** @param {ts.Node} node */
-  function visit(node) {
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      const specifier = node.moduleSpecifier;
-      if (specifier && ts.isStringLiteral(specifier)) {
-        const value = specifier.text;
-        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+  for (const node of program.body) {
+    if (
+      node.type !== "ImportDeclaration" &&
+      node.type !== "ExportNamedDeclaration" &&
+      node.type !== "ExportAllDeclaration"
+    ) {
+      continue;
+    }
 
-        if (!value.startsWith(".") && !value.startsWith("node:")) {
+    const value = node.source?.value;
+    if (typeof value === "string") {
+      const line = lineAt(node.start);
+
+      if (!value.startsWith(".") && !value.startsWith("node:")) {
+        fail(
+          file,
+          line,
+          "NFR-1",
+          `Bare import \`${value}\` is banned; the engine has no runtime dependencies.`,
+        );
+      } else if (value.startsWith(".")) {
+        const rawTarget = path.resolve(path.dirname(file), value.replace(/\.js$/, ".ts"));
+        const target = existsSync(rawTarget)
+          ? rawTarget
+          : path.join(rawTarget.replace(/\.ts$/, ""), "index.ts");
+        const targetSubpath = subpathOf(target);
+
+        if (path.relative(srcDir, target).startsWith("..")) {
+          fail(file, line, "§2.3", `Import \`${value}\` leaves \`src/\`.`);
+        } else if (!isAllowedImport(fromSubpath, targetSubpath)) {
           fail(
             file,
-            line + 1,
-            "NFR-1",
-            `Bare import \`${value}\` is banned; the engine has no runtime dependencies.`,
+            line,
+            "§2.3",
+            `Import \`${value}\` crosses into \`${targetSubpath ?? "the root entry"}\`; ` +
+              "subpaths may only import their own files, `types/` and `internal/`.",
           );
-        } else if (value.startsWith(".")) {
-          const rawTarget = path.resolve(path.dirname(file), value.replace(/\.js$/, ".ts"));
-          const target = existsSync(rawTarget)
-            ? rawTarget
-            : path.join(rawTarget.replace(/\.ts$/, ""), "index.ts");
-          const targetSubpath = subpathOf(target);
-
-          if (path.relative(srcDir, target).startsWith("..")) {
-            fail(file, line + 1, "§2.3", `Import \`${value}\` leaves \`src/\`.`);
-          } else if (!isAllowedImport(fromSubpath, targetSubpath)) {
-            fail(
-              file,
-              line + 1,
-              "§2.3",
-              `Import \`${value}\` crosses into \`${targetSubpath ?? "the root entry"}\`; ` +
-                "subpaths may only import their own files, `types/` and `internal/` " +
-                "(and `internal-api/` for that entry only, D36).",
-            );
-          } else if (fromSubpath !== "internal-api" && targetSubpath === "internal") {
-            const targetSet = internalTagged.get(target);
-            if (
-              ts.isImportDeclaration(node) &&
-              node.importClause?.namedBindings &&
-              ts.isNamedImports(node.importClause.namedBindings)
-            ) {
-              for (const el of node.importClause.namedBindings.elements) {
-                importedInternal.set(el.name.text, {
-                  target,
-                  orig: (el.propertyName ?? el.name).text,
-                });
-              }
-            } else if (ts.isExportDeclaration(node) && targetSet) {
-              if (!node.exportClause && targetSet.size > 0) {
-                fail(
-                  file,
-                  line + 1,
-                  "D36",
-                  `Public subpath \`${fromSubpath ?? "root"}\` cannot \`export *\` from \`${value}\` containing @internal symbols.`,
-                );
-              } else if (node.exportClause && ts.isNamedExports(node.exportClause)) {
-                for (const element of node.exportClause.elements) {
-                  const name = (element.propertyName ?? element.name).text;
-                  if (targetSet.has(name)) {
-                    fail(
-                      file,
-                      line + 1,
-                      "D36",
-                      `Public subpath \`${fromSubpath ?? "root"}\` cannot re-export @internal symbol \`${name}\` from \`${value}\`.`,
-                    );
-                  }
-                }
+        } else if (targetSubpath === "internal") {
+          const targetSet = internalTagged.get(target);
+          if (node.type === "ImportDeclaration" && Array.isArray(node.specifiers)) {
+            for (const el of node.specifiers) {
+              if (el.type === "ImportSpecifier" && el.local?.name) {
+                const orig = el.imported?.name ?? el.imported?.value ?? el.local.name;
+                importedInternal.set(el.local.name, { target, orig });
               }
             }
-          }
-        }
-      } else if (
-        ts.isExportDeclaration(node) &&
-        !node.moduleSpecifier &&
-        fromSubpath !== "internal-api"
-      ) {
-        if (node.exportClause && ts.isNamedExports(node.exportClause)) {
-          const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-          for (const el of node.exportClause.elements) {
-            const localName = (el.propertyName ?? el.name).text;
-            const srcInfo = importedInternal.get(localName);
-            if (srcInfo && internalTagged.get(srcInfo.target)?.has(srcInfo.orig)) {
-              fail(
-                file,
-                line + 1,
-                "D36",
-                `Public subpath \`${fromSubpath ?? "root"}\` cannot re-export @internal symbol \`${srcInfo.orig}\`.`,
-              );
+          } else if (node.type === "ExportAllDeclaration" && targetSet && targetSet.size > 0) {
+            fail(
+              file,
+              line,
+              "D36",
+              `Public subpath \`${fromSubpath ?? "root"}\` cannot \`export *\` from \`${value}\` containing @internal symbols.`,
+            );
+          } else if (
+            node.type === "ExportNamedDeclaration" &&
+            targetSet &&
+            Array.isArray(node.specifiers)
+          ) {
+            for (const el of node.specifiers) {
+              const name = el.local?.name ?? el.local?.value;
+              if (name && targetSet.has(name)) {
+                fail(
+                  file,
+                  line,
+                  "D36",
+                  `Public subpath \`${fromSubpath ?? "root"}\` cannot re-export @internal symbol \`${name}\` from \`${value}\`.`,
+                );
+              }
             }
           }
         }
       }
+    } else if (
+      node.type === "ExportNamedDeclaration" &&
+      !node.source &&
+      Array.isArray(node.specifiers)
+    ) {
+      const line = lineAt(node.start);
+      for (const el of node.specifiers) {
+        const localName = el.local?.name ?? el.local?.value;
+        if (!localName) continue;
+        const srcInfo = importedInternal.get(localName);
+        if (srcInfo && internalTagged.get(srcInfo.target)?.has(srcInfo.orig)) {
+          fail(
+            file,
+            line,
+            "D36",
+            `Public subpath \`${fromSubpath ?? "root"}\` cannot re-export @internal symbol \`${srcInfo.orig}\`.`,
+          );
+        }
+      }
     }
-    ts.forEachChild(node, visit);
   }
-
-  visit(sourceFile);
 }
 
 const sourceFiles = collectSourceFiles(srcDir);
@@ -447,22 +514,29 @@ if (sourceFiles.length === 0) {
   process.exit(1);
 }
 
-const internalTagged = collectInternalTaggedSymbols(sourceFiles);
+/** @type {Map<string, { source: string, program: any, comments: any[], lineAt: (offset: number) => number }>} */
+const parsed = new Map();
 
 for (const file of sourceFiles) {
   const source = readFileSync(file, "utf8");
-  const sourceFile = ts.createSourceFile(
-    file,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS,
-  );
+  const result = parseSync(file, source);
+  const lineAt = createLineLookup(source);
 
+  for (const error of result.errors) {
+    const start = error.labels?.[0]?.start ?? 0;
+    fail(file, lineAt(start), "PARSE", error.message);
+  }
+
+  parsed.set(file, { source, program: result.program, comments: result.comments, lineAt });
+}
+
+const internalTagged = collectInternalTaggedSymbols(parsed);
+
+for (const [file, { source, program, lineAt }] of parsed) {
   checkBannedPatterns(file, source);
-  checkBannedAst(file, sourceFile);
-  checkTopLevelGlobals(file, sourceFile);
-  checkImports(file, sourceFile, internalTagged);
+  checkBannedAst(file, program, lineAt);
+  checkTopLevelGlobals(file, program, lineAt);
+  checkImports(file, program, lineAt, internalTagged);
 }
 
 if (failures.length > 0) {

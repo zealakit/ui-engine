@@ -11,7 +11,6 @@ export {
   getDeepActiveElement,
   getFocusableCandidates,
   getFocusableElements,
-  isElementVisible,
   isFocusable,
   lastVisibleElement,
 } from "../focusable.js";

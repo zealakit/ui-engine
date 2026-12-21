@@ -227,18 +227,12 @@ export function acquireInteractionLock(options: InteractionLockOptions = {}): In
 
   if (state.count === 0 || state.saved === null) {
     state.saved = {
-      cursor:
-        typeof document === "undefined"
-          ? { value: "", priority: "" }
-          : readProperty(document.documentElement, "cursor"),
-      userSelect:
-        typeof document === "undefined"
-          ? { value: "", priority: "" }
-          : readProperty(document.body ?? document.documentElement, "user-select"),
-      webkitUserSelect:
-        typeof document === "undefined"
-          ? { value: "", priority: "" }
-          : readProperty(document.body ?? document.documentElement, "-webkit-user-select"),
+      cursor: readProperty(document.documentElement, "cursor"),
+      userSelect: readProperty(document.body ?? document.documentElement, "user-select"),
+      webkitUserSelect: readProperty(
+        document.body ?? document.documentElement,
+        "-webkit-user-select",
+      ),
     };
   }
 

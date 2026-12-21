@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { cancelActiveGesture, claimGesture, getActiveGesture } from "../dist/internal/gestures.js";
-import { ENGINE_VERSION, PROTOCOL, STATE_META_KEY, stateKey } from "../dist/internal/index.js";
+import {
+  ENGINE_VERSION,
+  PROTOCOL,
+  STATE_META_KEY,
+  stateKey,
+} from "../dist/internal/global-state.js";
 import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 
 const store = globalThis as unknown as Record<symbol, unknown>;

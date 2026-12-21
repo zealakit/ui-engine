@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { createLayer } from "../dist/internal/layer/index.js";
-import { ENGINE_VERSION, PROTOCOL, STATE_META_KEY, stateKey } from "../dist/internal/index.js";
+import {
+  ENGINE_VERSION,
+  PROTOCOL,
+  STATE_META_KEY,
+  stateKey,
+} from "../dist/internal/global-state.js";
 import { createRegion, getOwningRegion } from "../dist/internal/regions.js";
 import { resetGlobalState } from "./support/reset.ts";
 

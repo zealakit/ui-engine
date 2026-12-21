@@ -5,7 +5,7 @@ import {
   ensureRegion,
   getAnnouncerState,
   scheduleWrite,
-} from "../internal/index.js";
+} from "../internal/announcer.js";
 
 /**
  * Options for {@link announce}.

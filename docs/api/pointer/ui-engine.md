@@ -92,6 +92,19 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[Cleanup](./ui-engine.cleanup.md)
+
+
+</td><td>
+
+A function that releases a resource.
+
+Cleanups must be safe to call more than once; the second call is a no-op.
+
+
+</td></tr>
+<tr><td>
+
 [ContextMenuEvent](./ui-engine.contextmenuevent.md)
 
 
@@ -120,6 +133,19 @@ Receives a normalized context-menu request.
 </td><td>
 
 How a context menu was requested.
+
+
+</td></tr>
+<tr><td>
+
+[ElementSource](./ui-engine.elementsource.md)
+
+
+</td><td>
+
+An HTML element, or a getter that resolves the current element.
+
+A getter keeps the reference live across framework re-renders and mounts; `null` means the reference is not currently attached. The generic stays available for narrower element types, but the default is `HTMLElement` because that is what layer and focus code operate on.
 
 
 </td></tr>

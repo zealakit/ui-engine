@@ -4,7 +4,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { announce, clearAnnouncements } from "../dist/index.js";
-import { ENGINE_VERSION, PROTOCOL, STATE_META_KEY, stateKey } from "../dist/internal/index.js";
+import {
+  ENGINE_VERSION,
+  PROTOCOL,
+  STATE_META_KEY,
+  stateKey,
+} from "../dist/internal/global-state.js";
 import { resetGlobalState } from "./support/reset.ts";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));

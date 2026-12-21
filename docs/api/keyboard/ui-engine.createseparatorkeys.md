@@ -68,7 +68,7 @@ Splitter orientation, bounds, and callbacks.
 
 **Returns:**
 
-Cleanup
+[Cleanup](./ui-engine.cleanup.md)
 
 Cleanup function removing the `keydown` listener.
 

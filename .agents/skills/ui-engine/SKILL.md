@@ -14,39 +14,46 @@ Read `.agents/AGENTS.md` first. Keep this file compact.
 
 - **Kernel** (stateful protocol): page-global state, layer stack, focus scopes, scroll lock,
   dismissal, and the shared listener hub. These modules coordinate across copies on one page.
-- **Utilities** (stateless public subpaths): small helpers with no page state. Beta.1 ships the
-  root entry only; `/pointer`, `/keyboard`, `/position`, and the announcer come later.
+- **Utilities** (public subpaths): tree-shakeable subpaths (`/pointer`, `/keyboard`, `/position`,
+  `/floating`, `/presence`, `/drag`, `/clipboard`). All 8 public entries follow SemVer (`D37`).
 
 ```text
 src/
-├── index.ts          # public barrel
+├── index.ts          # public root barrel (layer, focus, scroll-lock, id, announcer, regions, modal-background)
 ├── types/            # shared contracts (leaf)
-├── internal/         # never exported
+├── internal/         # never exported (no src/internal/index.ts barrel)
 │   ├── global-state.ts
 │   ├── listener-hub.ts
 │   ├── element-source.ts
 │   ├── layers.ts     # layer registry state (protocol v1), regions, cascade
+│   ├── layer/        # createLayer, handles, Esc and outside-press dismissal
 │   ├── focus-scopes.ts # focus scope state, modality tracking (protocol v1)
+│   ├── focus/        # focus helpers, modality, createFocusScope, trap
 │   ├── scroll-lock.ts # scroll lock state (protocol v1)
 │   ├── announcer.ts  # live-region state (protocol v1)
 │   ├── focusable.ts  # shared focusability/focusElement helpers
 │   ├── pointer.ts    # isPrimaryPointer, pathContainsElement, getComposedPath
 │   ├── ids.ts        # nextId
 │   ├── dev.ts        # devWarn (guarded at call sites for DCE)
-│   ├── gestures.ts   # page-wide gesture claim (protocol v1)
-│   ├── regions.ts    # focus regions + F6 cycle (protocol v1)
+│   ├── gestures.ts   # page-wide gesture claim (protocol v1, exported via /drag)
+│   ├── interaction-lock.ts # page-wide cursor/selection lock (protocol v1, exported via /drag)
+│   ├── regions.ts    # focus regions + F6 cycle (protocol v1, exported via root)
+│   ├── modal-background.ts # ref-counted inertness (protocol v1, exported via root)
+│   ├── position/     # sync computePosition + autoUpdate internals
+│   ├── presence/     # createPresence + waitForExit internals
 │   ├── report.ts     # reportLayerError for throwing app code
-│   ├── ime.ts        # isImeComposing (E2, one place)
+│   ├── ime.ts        # isImeComposing (E2/E31, one place)
 │   └── env.d.ts      # ambient process for the inlined dev gates
-├── layer/            # createLayer, handles, Esc and outside-press dismissal
-├── focus/            # focus helpers, modality, createFocusScope, trap
 ├── scroll-lock/      # createScrollLock
 ├── announcer/        # announce, clearAnnouncements
-├── pointer/          # public subpath /pointer (stateless utilities)
-├── keyboard/         # public subpath /keyboard: createRovingFocus, createTypeahead
-├── position/         # public subpath /position: sync computePosition + per-instance autoUpdate
 ├── id/               # createId
-└── internal-api/     # /internal entry (D36): allow-listed @internal exports only
+├── pointer/          # public subpath /pointer
+├── keyboard/         # public subpath /keyboard
+├── position/         # public subpath /position
+├── floating/         # public subpath /floating
+├── presence/         # public subpath /presence
+├── drag/             # public subpath /drag
+└── clipboard/        # public subpath /clipboard
 ```
 
 ## Where does this belong?

@@ -6,7 +6,7 @@
 
 Независимое от фреймворка ядро, общее для пакетов Zealakit UI: единый общестраничный runtime, который координирует закрытие слоёв (layer dismissal), focus scope, блокировку прокрутки (scroll lock) и генерацию id для каждой копии движка на странице. Ноль runtime-зависимостей, без привязки к фреймворку, без стилей.
 
-Статус: **`1.0.0-beta.4` — бета-предрелиз; API могут меняться до `1.0.0`.** Техническая спецификация и принятые архитектурные решения находятся в [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
+Статус: **`1.0.0-rc.1` — бета-предрелиз; API могут меняться до `1.0.0`.** Техническая спецификация и принятые архитектурные решения находятся в [`docs/specs/`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/).
 
 > **Note**
 > `@zealakit/ui-engine` — это независимое от фреймворка ядро и набор утилит для создания оверлеев, меню и других многослойных интерфейсов. Это не библиотека компонентов: оно не содержит компонентов, CSS или адаптеров фреймворков. Устанавливайте его один раз на страницу; пакеты Zealakit используют его как peer dependency.
@@ -15,7 +15,7 @@
 
 Начните с [Руководства по интеграции](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) и [Agent Skill](https://github.com/zealakit/ui-engine/blob/main/skills/ui-engine.md). Каждый публичный экспорт снабжён TSDoc и отслеживается в API-отчётах в [`etc/ui-engine.api.md`](https://github.com/zealakit/ui-engine/blob/main/etc/ui-engine.api.md) (по одному отчёту на каждый subpath). Общестраничный контракт между копиями движка описан в [`docs/specs/protocol-v1/protocol-v1.ru-RU.md`](https://github.com/zealakit/ui-engine/blob/main/docs/specs/protocol-v1/protocol-v1.ru-RU.md).
 
-Публичные точки входа: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag` и `/clipboard`. Точка входа `@zealakit/ui-engine/internal` предназначена только для пакетов Zealakit: она не даёт гарантий SemVer и здесь не документируется. Она меняется только в **minor**-релизе движка, но никогда в patch, а импортирующий её пакет объявляет peer dependency как `~<minor>` (в период беты: точно `1.0.0-beta.4`).
+Публичные точки входа: `@zealakit/ui-engine`, `/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag` и `/clipboard`. Все 8 публичных точек входа следуют SemVer начиная с `1.0.0`.
 
 ## Install
 
@@ -29,8 +29,8 @@ npm install @zealakit/ui-engine @zealakit/overlay-react
 
 ```json
 {
-  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4", "react": "^18.0.0 || ^19.0.0" },
-  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-beta.4" }
+  "peerDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1", "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@zealakit/ui-engine": "^1.0.0-rc.1" }
 }
 ```
 

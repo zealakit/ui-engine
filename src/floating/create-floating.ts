@@ -218,13 +218,33 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
       return closeWith("programmatic");
     },
     setOptions(patch: Partial<FloatingOptions>): void {
+      const prevAnchor = options.anchor;
+      const prevFloating = options.floating;
       options = { ...options, ...patch };
       if (!open) return;
+      const dismiss = options.dismiss ?? {};
       session.layer?.update({
         inside: insideList(),
         ...(patch.parent !== undefined ? { parent: resolveParentLayer(options.parent) } : {}),
+        ...(patch.dismiss !== undefined
+          ? {
+              dismiss: {
+                escapeKey: dismiss.escapeKey ?? true,
+                outsidePress: dismiss.outsidePress ?? true,
+              },
+            }
+          : {}),
       });
       reposition();
+      const anchorChanged = patch.anchor !== undefined && patch.anchor !== prevAnchor;
+      const floatingChanged = patch.floating !== undefined && patch.floating !== prevFloating;
+      if (anchorChanged || floatingChanged) {
+        session.stopUpdate?.();
+        const panel = panelOf();
+        session.stopUpdate = panel
+          ? autoUpdate(options.anchor, panel, reposition, { immediate: false })
+          : null;
+      }
     },
     destroy(): void {
       if (destroyed) return;
@@ -240,5 +260,3 @@ export function createFloating(initial: FloatingOptions): FloatingHandle {
   floatingLayers.set(handle, () => session.layer);
   return handle;
 }
-
-export type { LayerHandle };

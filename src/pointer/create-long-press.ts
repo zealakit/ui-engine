@@ -1,6 +1,6 @@
 import type { Cleanup } from "../types/index.js";
 import type { LongPressOptions, PointerKind } from "./types.js";
-import { isPrimaryPointer } from "../internal/index.js";
+import { isPrimaryPointer } from "../internal/pointer.js";
 
 const DEFAULT_DELAY = 500;
 const DEFAULT_MOVE_TOLERANCE = 10;

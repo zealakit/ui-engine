@@ -13,8 +13,8 @@ const DEFAULT_MAX_SPEED = 20;
  */
 export function autoScrollSpeed(
   distance: number,
-  edgeSize = DEFAULT_EDGE_SIZE,
-  maxSpeed = DEFAULT_MAX_SPEED,
+  edgeSize: number = DEFAULT_EDGE_SIZE,
+  maxSpeed: number = DEFAULT_MAX_SPEED,
 ): number {
   if (edgeSize <= 0 || maxSpeed <= 0) return 0;
   const d = Math.max(0, distance);

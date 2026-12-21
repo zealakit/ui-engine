@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/ui-engine",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-rc.1",
   "description": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
   "keywords": [
     "headless",
@@ -40,35 +40,38 @@
     "./package.json": "./package.json",
     "./pointer": {
       "types": "./dist/pointer/index.d.ts",
-      "import": "./dist/pointer/index.js"
+      "import": "./dist/pointer/index.js",
+      "default": "./dist/pointer/index.js"
     },
     "./keyboard": {
       "types": "./dist/keyboard/index.d.ts",
-      "import": "./dist/keyboard/index.js"
+      "import": "./dist/keyboard/index.js",
+      "default": "./dist/keyboard/index.js"
     },
     "./position": {
       "types": "./dist/position/index.d.ts",
-      "import": "./dist/position/index.js"
+      "import": "./dist/position/index.js",
+      "default": "./dist/position/index.js"
     },
     "./floating": {
       "types": "./dist/floating/index.d.ts",
-      "import": "./dist/floating/index.js"
+      "import": "./dist/floating/index.js",
+      "default": "./dist/floating/index.js"
     },
     "./presence": {
       "types": "./dist/presence/index.d.ts",
-      "import": "./dist/presence/index.js"
+      "import": "./dist/presence/index.js",
+      "default": "./dist/presence/index.js"
     },
     "./drag": {
       "types": "./dist/drag/index.d.ts",
-      "import": "./dist/drag/index.js"
+      "import": "./dist/drag/index.js",
+      "default": "./dist/drag/index.js"
     },
     "./clipboard": {
       "types": "./dist/clipboard/index.d.ts",
-      "import": "./dist/clipboard/index.js"
-    },
-    "./internal": {
-      "types": "./dist/internal-api/index.d.ts",
-      "import": "./dist/internal-api/index.js"
+      "import": "./dist/clipboard/index.js",
+      "default": "./dist/clipboard/index.js"
     }
   },
   "scripts": {
@@ -106,18 +109,19 @@
     "monitor": "node --strip-types monitor/server.ts"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "@changesets/cli": "3.1.0",
-    "@floating-ui/dom": "1.8.0",
-    "@microsoft/api-documenter": "7.30.21",
-    "@microsoft/api-extractor": "7.60.2",
-    "@playwright/test": "1.65.2",
-    "@types/node": "^26.6.11",
+    "@arethetypeswrong/cli": "0.18.6",
+    "@changesets/cli": "3.2.0",
+    "@floating-ui/dom": "1.8.1",
+    "@microsoft/api-documenter": "7.30.24",
+    "@microsoft/api-extractor": "7.61.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
     "esbuild": "0.28.2",
     "happy-dom": "^21.0.4",
-    "knip": "5.88.1",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "knip": "6.57.0",
+    "oxc-parser": "0.163.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "publint": "0.3.25",
     "typescript": "^6.0.3"
   },

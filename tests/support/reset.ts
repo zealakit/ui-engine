@@ -1,4 +1,4 @@
-import { stateKey } from "../../dist/internal/index.js";
+import { stateKey } from "../../dist/internal/global-state.js";
 
 type ListenerCleanups = {
   keydown?: (() => void) | null;

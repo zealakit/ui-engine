@@ -38,12 +38,19 @@ const entries = {
   announce: 'import { announce } from "./dist/index.js"; export { announce };',
   pointer: 'export * from "./dist/pointer/index.js";',
   keyboard: 'export * from "./dist/keyboard/index.js";',
+  matchShortcut:
+    'import { matchShortcut } from "./dist/keyboard/index.js"; export { matchShortcut };',
+  createRovingFocus:
+    'import { createRovingFocus } from "./dist/keyboard/index.js"; export { createRovingFocus };',
+  createActiveDescendant:
+    'import { createActiveDescendant } from "./dist/keyboard/index.js"; export { createActiveDescendant };',
+  createTypeahead:
+    'import { createTypeahead } from "./dist/keyboard/index.js"; export { createTypeahead };',
   position: 'export * from "./dist/position/index.js";',
   floating: 'export * from "./dist/floating/index.js";',
   presence: 'export * from "./dist/presence/index.js";',
   drag: 'export * from "./dist/drag/index.js";',
   clipboard: 'export * from "./dist/clipboard/index.js";',
-  internal: 'export * from "./dist/internal-api/index.js";',
   root: 'export * from "./dist/index.js";',
 };
 

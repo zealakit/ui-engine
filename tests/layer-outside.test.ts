@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { createLayer, getTopLayer } from "../dist/internal/layer/index.js";
 import type { LayerHandle } from "../dist/types/index.js";
-import { findRecord, getLayersState, getRegionElements } from "../dist/internal/index.js";
+import { findRecord, getLayersState, getRegionElements } from "../dist/internal/layers.js";
 import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 import { pressPointer, watchDocumentListeners } from "./support/dom.ts";
 import type { PressInit } from "./support/dom.ts";

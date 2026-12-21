@@ -6,7 +6,7 @@
 
 Type-to-find over a list of items, reset after a pause.
 
-The helper attaches no listeners: the caller owns the `keydown` handler and passes the event to , so it works with [createRovingFocus()](./ui-engine.createrovingfocus.md) (moving focus) or an `aria-activedescendant` pattern (calling `onMatch` to move the active descendant).
+The helper attaches no listeners: the caller owns the `keydown` handler and passes the event to [TypeaheadHandle](./ui-engine.typeaheadhandle.md)`.handleKeyDown`<!-- -->, so it works with [createRovingFocus()](./ui-engine.createrovingfocus.md) (moving focus) or an `aria-activedescendant` pattern (calling `onMatch` to move the active descendant).
 
 Matching is case- and accent-insensitive (`"dau"` matches `"Đậu"`<!-- -->, `"viet"` matches `"Việt Nam"`<!-- -->). Search starts after the active item and wraps; a repeated single character cycles through items that start with it. Space continues a query but does not start one, so it still activates items. Disabled items never match, and IME composition keys are ignored (E2).
 

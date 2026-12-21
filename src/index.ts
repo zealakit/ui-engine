@@ -1,4 +1,5 @@
 export { announce, clearAnnouncements } from "./announcer/index.js";
+export type { AnnounceOptions } from "./announcer/index.js";
 export { createId } from "./id/index.js";
 export { createLayer, getTopLayer, subscribeLayers } from "./internal/layer/index.js";
 export { createRegion, getOwningRegion } from "./internal/regions.js";
@@ -14,7 +15,12 @@ export {
   isFocusable,
   subscribeModality,
 } from "./internal/focus/index.js";
-export type { FocusScopeHandle, FocusScopeOptions, Modality } from "./internal/focus/types.js";
+export type {
+  FocusInitialTarget,
+  FocusScopeHandle,
+  FocusScopeOptions,
+  Modality,
+} from "./internal/focus/types.js";
 export type {
   Cleanup,
   Politeness,

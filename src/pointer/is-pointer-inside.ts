@@ -1,6 +1,6 @@
 import type { ElementSource } from "../types/index.js";
-import { getComposedPath, pathContainsElement } from "../internal/index.js";
-import { resolveElement } from "../internal/index.js";
+import { getComposedPath, pathContainsElement } from "../internal/pointer.js";
+import { resolveElement } from "../internal/element-source.js";
 
 /**
  * Whether a pointer event landed inside any of the supplied elements.

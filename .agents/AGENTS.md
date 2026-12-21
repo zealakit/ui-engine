@@ -26,21 +26,26 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Shared types | `src/types/` | `Cleanup`, `DismissReason`, `ElementSource` |
 | Page-global state | `src/internal/global-state.ts` | `getGlobalState`, protocol keys |
 | Layer registry | `src/internal/layers.ts` | Protocol v1 state, records, cascade, E10 pruning |
-| Layer API | `src/layer/` | Public: `createLayer`, `getTopLayer`, `subscribeLayers` |
+| Layer API | `src/internal/layer/` | Public root: `createLayer`, `getTopLayer`, `subscribeLayers` |
 | Listener hub | `src/internal/listener-hub.ts` | One shared listener per type: `keydown`, `pointerdown`, `focusin`, `focusout` |
 | Element resolution | `src/internal/element-source.ts` | `resolveElement`, `isConnected` |
-| Focus scopes | `src/internal/focus-scopes.ts`, `src/focus/` | Public: `createFocusScope`, focus helpers, modality |
-| Focus helpers | `src/internal/focusable.ts`, `src/focus/` | Shared by focus scopes and `/keyboard` |
-| Scroll lock | `src/internal/scroll-lock.ts`, `src/scroll-lock/` | Public: `createScrollLock` (reference-counted) |
-| Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public: `announce`, `clearAnnouncements` (shared live regions) |
+| Focus scopes | `src/internal/focus-scopes.ts`, `src/internal/focus/` | Public root: `createFocusScope`, focus helpers, modality |
+| Focus helpers | `src/internal/focusable.ts`, `src/internal/focus/` | Shared by focus scopes and `/keyboard` |
+| Scroll lock | `src/internal/scroll-lock.ts`, `src/scroll-lock/` | Public root: `createScrollLock` (reference-counted) |
+| Announcer | `src/internal/announcer.ts`, `src/announcer/` | Public root: `announce`, `clearAnnouncements` (shared live regions) |
+| Modal background | `src/internal/modal-background.ts` | Public root (D31): `createModalBackground` (ref-counted inertness) |
+| Focus regions | `src/internal/regions.ts` | Public root (D30): `createRegion`, `getOwningRegion` (F6 cycling) |
 | Pointer subpath | `src/pointer/` | Public `/pointer`: `isPrimaryPointer`, `isPointerInside`, `createLongPress`, `onContextMenu` |
-| Keyboard subpath | `src/keyboard/` | Public `/keyboard`: `createRovingFocus`, `createTypeahead` |
+| Keyboard subpath | `src/keyboard/` | Public `/keyboard`: `createRovingFocus`, `createActiveDescendant`, `createTypeahead`, `createCompositionGuard`, `isImeComposing`, `parseShortcut`, `matchShortcut`, `createSeparatorKeys`, `handleSeparatorKey` |
 | Position subpath | `src/position/` | Public `/position`: `computePosition` (sync), `autoUpdate`, types |
+| Floating subpath | `src/floating/` | Public `/floating`: `createFloating`, `resolvePortalTarget` |
+| Presence subpath | `src/presence/` | Public `/presence`: `createPresence`, `waitForExit`, `DEFAULT_EXIT_TIMEOUT_MS`, animation timing types |
+| Drag subpath | `src/drag/`, `src/internal/gestures.ts`, `src/internal/interaction-lock.ts` | Public `/drag` (D32, D37): `createDragSession`, `createAutoScroll`, geometry helpers, `claimGesture`, `acquireInteractionLock` |
+| Clipboard subpath | `src/clipboard/` | Public `/clipboard`: `readDataTransfer`, `parseUriList`, `isSafeUrlScheme` |
 | Ids and dev warnings | `src/internal/ids.ts`, `src/internal/dev.ts` | `nextId`, `devWarn` |
 | Error reporting | `src/internal/report.ts` | `reportLayerError` for throwing app code |
-| IME gate | `src/internal/ime.ts` | `isImeComposing` for Escape and typeahead |
+| IME gate | `src/internal/ime.ts` | `isImeComposing` for Escape, F6, and typeahead |
 | Dev env declaration | `src/internal/env.d.ts` | Ambient `process` for the inlined dev gates |
-| Internal coordinators | `src/internal-api/`, `src/internal/gestures.ts`, `src/internal/regions.ts` | `/internal` (D36): allow-listed, `@internal`, no SemVer; gesture claim + F6 regions |
 | Utilities | `src/id/` | `createId` |
 | Tests | `tests/` | Node test runner + happy-dom |
 | API lock | `etc/*.api.md`, `scripts/api.mjs` | API Extractor reports, reviewed in PRs |
@@ -48,13 +53,13 @@ repository-specific AI instructions: `AGENTS.md`, `CLAUDE.md`, and `.cursor/` ar
 | Docs & Overviews | `README.md`, `docs/overview/overview.<locale>.md`, `docs/guide/guide.<locale>.md` | 9-locale docs (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`); enforced by `pnpm readme:check` |
 | Quality gates | `scripts/check-spec-coverage.mjs`, `knip.json` | Spec-code coverage + unused code |
 | Protocol v1 | `docs/specs/protocol-v1/protocol-v1.<locale>.md` | Exact state shapes; update it and the `[§3.2]` test with any shape change |
-| Source guards | `scripts/check-source.mjs` | Banned HTML/CSS sinks, import boundaries |
-| Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports` |
+| Source guards | `scripts/check-source.mjs` | Banned HTML/CSS sinks, import boundaries (`oxc-parser`) |
+| Package guards | `scripts/check-package.mjs` | Zero deps, clean `exports`, enforces D37 (no `./internal`) |
 | Agent layer | `.agents/` | Instructions, rules, skills (`ui-engine`, `readme-system`) |
 
-The `1.0.0-beta.3` kernel (state protocol, layer stack, focus scope, scroll lock, id, announcer)
-and subpaths (`/pointer`, `/keyboard`, `/position`, `/floating`, `/presence`, `/drag`, `/clipboard`)
-are public.
+The `1.0.0-rc.1` kernel (state protocol, layer stack, focus scope, scroll lock, id, announcer,
+regions, modal background) and 7 utility subpaths (`/pointer`, `/keyboard`, `/position`,
+`/floating`, `/presence`, `/drag`, `/clipboard`) are public and SemVer-frozen for `1.0.0`.
 
 ## Commands
 
@@ -100,11 +105,9 @@ postinstall). It has no `packages` field and does not make this a monorepo.
 3. **One page-wide state.** Everything shared across copies goes through `getGlobalState` only;
    never a bare module-level variable. Shared collections keyed by page objects are `Map` or
    `WeakMap`.
-4. **Subpath isolation.** `src/internal/` never appears in `exports`. The one exception is
-   `./internal` (D36): it maps to `src/internal-api/`, exports only allow-listed page-wide
-   coordinators tagged `@internal`, stays out of the root barrel, README and `docs/api`, and has
-   no SemVer promise. Public subpaths import only their own files, `types/`, and `internal/`;
-   `types/` is a leaf.
+4. **Subpath isolation.** `src/internal/` never appears in `exports`, and `./internal` /
+   `src/internal-api/` were removed before `1.0.0` (D37). All 8 public entries follow SemVer.
+   Public subpaths import only their own files, `types/`, and `internal/`; `types/` is a leaf.
 5. **CSP-safe DOM.** No `innerHTML` family, `document.write`, `srcdoc`,
    `createContextualFragment`, `new DOMParser`, `eval` / `new Function`, injected `<style>`,
    `setAttribute("style")`, or `style.cssText`.
@@ -115,13 +118,13 @@ postinstall). It has no `packages` field and does not make this a monorepo.
    need a decision before they are implemented.
 8. **Release is user-led (D23).** Never publish, tag, push, bump the version, or run
    `changeset pre enter` / `version` / `publish`. Changesets are notes only; the current version
-   is `1.0.0-beta.3` until the user releases. The release workflow runs in the protected
+   is `1.0.0-rc.1` until the user releases. The release workflow runs in the protected
    `npm-publish` environment the user creates and refuses when `private === true`.
 
 ## Conventions
 
 - TypeScript only: `type` aliases (never `interface`), `import type`, explicit `.js` relative
-  specifiers, ESM, `strict` plus `exactOptionalPropertyTypes`.
+  specifiers, ESM, `strict`, `exactOptionalPropertyTypes`, and `isolatedDeclarations: true`.
 - Files and folders are `kebab-case`; functions that create disposable resources are `create*`;
   actions are verbs; ids use the `zealakit-` prefix.
 - Suppressions need a reason: `// oxlint-disable-next-line <plugin>/<rule> -- <reason>`. Unused

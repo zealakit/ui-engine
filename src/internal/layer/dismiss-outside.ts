@@ -1,14 +1,13 @@
 import {
   dispatchDismiss,
-  getComposedPath,
   getLayersState,
   getRegionElements,
   isInsideLayer,
   isInsideLayerTarget,
-  isPrimaryPointer,
   pruneDisconnectedLayers,
-  reportLayerError,
-} from "../index.js";
+} from "../layers.js";
+import { getComposedPath, isPrimaryPointer } from "../pointer.js";
+import { reportLayerError } from "../report.js";
 import type { OutsidePressPredicate } from "../../types/index.js";
 
 /**

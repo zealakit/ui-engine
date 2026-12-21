@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createId } from "../dist/index.js";
-import { ENGINE_VERSION, PROTOCOL, STATE_META_KEY, stateKey } from "../dist/internal/index.js";
+import {
+  ENGINE_VERSION,
+  PROTOCOL,
+  STATE_META_KEY,
+  stateKey,
+} from "../dist/internal/global-state.js";
 
 const store = globalThis as unknown as Record<symbol, unknown>;
 

@@ -1,4 +1,4 @@
-import { nextId } from "../internal/index.js";
+import { nextId } from "../internal/ids.js";
 
 /**
  * Create a page-unique id with the `zealakit-` prefix.

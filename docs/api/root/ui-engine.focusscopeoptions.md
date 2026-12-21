@@ -17,5 +17,5 @@ export type FocusScopeOptions = {
     layer?: LayerHandle;
 };
 ```
-**References:** [ElementSource](./ui-engine.elementsource.md)<!-- -->, [LayerHandle](./ui-engine.layerhandle.md)
+**References:** [ElementSource](./ui-engine.elementsource.md)<!-- -->, [FocusInitialTarget](./ui-engine.focusinitialtarget.md)<!-- -->, [LayerHandle](./ui-engine.layerhandle.md)
 

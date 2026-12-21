@@ -140,3 +140,20 @@ test("[TEST-UE-05] cross-realm elements are marked inert and restored without in
   assert.equal(foreignBg.hasAttribute("inert"), false);
   assert.equal(foreignBg.hasAttribute("aria-hidden"), false);
 });
+
+test("[E48] empty or null roots do not mark document.body children inert or aria-hidden", () => {
+  const bg = document.createElement("main");
+  document.body.append(bg);
+
+  const releaseNull = createModalBackground(() => null);
+  const releaseEmpty = createModalBackground([]);
+  cleanups.push(releaseNull, releaseEmpty);
+
+  assert.equal(bg.hasAttribute("inert"), false);
+  assert.equal(bg.hasAttribute("aria-hidden"), false);
+
+  releaseNull();
+  releaseEmpty();
+  assert.equal(bg.hasAttribute("inert"), false);
+  assert.equal(bg.hasAttribute("aria-hidden"), false);
+});

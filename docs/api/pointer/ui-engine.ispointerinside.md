@@ -55,7 +55,7 @@ sources
 
 </td><td>
 
-readonly ElementSource\[\]
+readonly [ElementSource](./ui-engine.elementsource.md)<!-- -->\[\]
 
 
 </td><td>

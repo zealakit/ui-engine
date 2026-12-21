@@ -88,6 +88,19 @@ Options for [autoUpdate()](./ui-engine.autoupdate.md)<!-- -->, matching `@floati
 </td></tr>
 <tr><td>
 
+[Cleanup](./ui-engine.cleanup.md)
+
+
+</td><td>
+
+A function that releases a resource.
+
+Cleanups must be safe to call more than once; the second call is a no-op.
+
+
+</td></tr>
+<tr><td>
+
 [Coords](./ui-engine.coords.md)
 
 

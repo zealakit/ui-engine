@@ -18,3 +18,5 @@ export type RovingFocusItemOptions = RovingFocusBase & {
     isDisabledAt?: never;
 };
 ```
+**References:** [RovingFocusBase](./ui-engine.rovingfocusbase.md)
+

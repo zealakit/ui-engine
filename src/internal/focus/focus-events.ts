@@ -1,14 +1,8 @@
-import type { FocusScopeRecord, FocusScopesState } from "../index.js";
+import type { FocusScopeRecord, FocusScopesState } from "../focus-scopes.js";
 import { composedContains } from "../composed.js";
-import {
-  dispatchDismiss,
-  findRecord,
-  getFocusScopesState,
-  getLayersState,
-  getTopScope,
-  isInsideLayerTarget,
-  resolveElement,
-} from "../index.js";
+import { resolveElement } from "../element-source.js";
+import { getFocusScopesState, getTopScope } from "../focus-scopes.js";
+import { dispatchDismiss, findRecord, getLayersState, isInsideLayerTarget } from "../layers.js";
 import { getDeepActiveElement } from "./focusable.js";
 import { restoreFocusInside } from "./trap.js";
 

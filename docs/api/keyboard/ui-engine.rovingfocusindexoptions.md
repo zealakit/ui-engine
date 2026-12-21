@@ -18,3 +18,5 @@ export type RovingFocusIndexOptions = RovingFocusBase & {
     isDisabled?: never;
 };
 ```
+**References:** [RovingFocusBase](./ui-engine.rovingfocusbase.md)
+

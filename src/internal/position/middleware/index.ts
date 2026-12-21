@@ -25,7 +25,4 @@ export function runMiddleware(state: MiddlewareState): MiddlewareResult {
   };
 }
 
-export { applyFlip } from "./flip.js";
-export { applyShift } from "./shift.js";
-export { coordsForPlacement, detectOverflow } from "./state.js";
-export type { MiddlewareResult, MiddlewareState, PositionedState } from "./state.js";
+export type { MiddlewareResult, MiddlewareState } from "./state.js";

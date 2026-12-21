@@ -1,5 +1,8 @@
 import type { ElementSource } from "../types/index.js";
-import { isImeComposing, resolveElement } from "../internal/index.js";
+import { resolveElement } from "../internal/element-source.js";
+import { isImeComposing } from "../internal/ime.js";
+import { isPromiseLike } from "../internal/realm.js";
+import { isRtl } from "./direction.js";
 import type { RovingDirection, RovingOrientation } from "./roving-focus.js";
 
 /**
@@ -56,23 +59,6 @@ export type ActiveDescendantHandle = {
   /** Cancel pending async renders and stop updating the container. */
   destroy(): void;
 };
-
-function isRtlDirection(container: HTMLElement | null, direction: RovingDirection): boolean {
-  if (direction === "rtl") return true;
-  if (direction === "ltr" || !container) return false;
-  if (typeof getComputedStyle === "function") {
-    return getComputedStyle(container).direction === "rtl";
-  }
-  return false;
-}
-
-function isPromiseLike(value: unknown): value is Promise<void> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as Promise<void>).then === "function"
-  );
-}
 
 /**
  * Create an `aria-activedescendant` navigation controller (`X25`).
@@ -199,9 +185,7 @@ export function createActiveDescendant(options: ActiveDescendantOptions): Active
     const total = options.count();
     const allowVertical = orientation === "vertical" || orientation === "both";
     const allowHorizontal = orientation === "horizontal" || orientation === "both";
-    const rtl = allowHorizontal
-      ? isRtlDirection(resolveElement(options.container), direction)
-      : false;
+    const rtl = allowHorizontal ? isRtl(resolveElement(options.container), direction) : false;
 
     let target = -1;
     let handled = false;

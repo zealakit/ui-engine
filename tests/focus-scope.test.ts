@@ -8,9 +8,9 @@ import {
   ENGINE_VERSION,
   PROTOCOL,
   STATE_META_KEY,
-  getFocusScopesState,
   stateKey,
-} from "../dist/internal/index.js";
+} from "../dist/internal/global-state.js";
+import { getFocusScopesState } from "../dist/internal/focus-scopes.js";
 import { captureWarnings, resetGlobalState } from "./support/reset.ts";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));

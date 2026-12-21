@@ -58,6 +58,30 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[ElementSource](./ui-engine.elementsource.md)
+
+
+</td><td>
+
+An HTML element, or a getter that resolves the current element.
+
+A getter keeps the reference live across framework re-renders and mounts; `null` means the reference is not currently attached. The generic stays available for narrower element types, but the default is `HTMLElement` because that is what layer and focus code operate on.
+
+
+</td></tr>
+<tr><td>
+
+[FlipOptions](./ui-engine.flipoptions.md)
+
+
+</td><td>
+
+Flip options, matching the subset of `@floating-ui/dom`<!-- -->'s `flip()` that the consumers use.
+
+
+</td></tr>
+<tr><td>
+
 [FloatingCloseReason](./ui-engine.floatingclosereason.md)
 
 
@@ -86,6 +110,102 @@ Handle returned by `createFloating`<!-- -->.
 </td><td>
 
 Options for `createFloating` (`00-E3`<!-- -->, FQ1–FQ7).
+
+
+</td></tr>
+<tr><td>
+
+[LayerHandle](./ui-engine.layerhandle.md)
+
+
+</td><td>
+
+Handle for one registered layer.
+
+The handle is the only object a component keeps; releasing it more than once is safe.
+
+
+</td></tr>
+<tr><td>
+
+[OffsetOptions](./ui-engine.offsetoptions.md)
+
+
+</td><td>
+
+Offset options, matching `@floating-ui/dom`<!-- -->'s `offset()`<!-- -->.
+
+A number is the main-axis gap. An object can separate the main axis from the cross axis, and `alignmentAxis` overrides the cross-axis value for `-start` / `-end` placements (negated for `end` and for RTL vertical placements).
+
+
+</td></tr>
+<tr><td>
+
+[Placement](./ui-engine.placement.md)
+
+
+</td><td>
+
+The 12 placements: a side, optionally aligned to its `start` or `end`<!-- -->.
+
+`"bottom"` means `"bottom-center"`<!-- -->, matching `@floating-ui/dom`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[PositionReference](./ui-engine.positionreference.md)
+
+
+</td><td>
+
+Anything `/position` can anchor to.
+
+
+</td></tr>
+<tr><td>
+
+[ShiftOptions](./ui-engine.shiftoptions.md)
+
+
+</td><td>
+
+Shift options, matching the subset of `@floating-ui/dom`<!-- -->'s `shift()` that the consumers use. `limiter` is not implemented (no consumer uses it, D11).
+
+
+</td></tr>
+<tr><td>
+
+[Side](./ui-engine.side.md)
+
+
+</td><td>
+
+Which side of the reference the floating element prefers.
+
+
+</td></tr>
+<tr><td>
+
+[Strategy](./ui-engine.strategy.md)
+
+
+</td><td>
+
+CSS positioning strategy.
+
+
+</td></tr>
+<tr><td>
+
+[VirtualReference](./ui-engine.virtualreference.md)
+
+
+</td><td>
+
+A reference that is not an element, such as a pointer position.
+
+Accepts the same minimal shape overlay's virtual references provide.
 
 
 </td></tr>

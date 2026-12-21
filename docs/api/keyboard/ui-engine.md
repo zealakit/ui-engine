@@ -84,7 +84,7 @@ Initializes `aria-valuemin`<!-- -->, `aria-valuemax`<!-- -->, and `aria-valuenow
 
 Type-to-find over a list of items, reset after a pause.
 
-The helper attaches no listeners: the caller owns the `keydown` handler and passes the event to , so it works with [createRovingFocus()](./ui-engine.createrovingfocus.md) (moving focus) or an `aria-activedescendant` pattern (calling `onMatch` to move the active descendant).
+The helper attaches no listeners: the caller owns the `keydown` handler and passes the event to [TypeaheadHandle](./ui-engine.typeaheadhandle.md)`.handleKeyDown`<!-- -->, so it works with [createRovingFocus()](./ui-engine.createrovingfocus.md) (moving focus) or an `aria-activedescendant` pattern (calling `onMatch` to move the active descendant).
 
 Matching is case- and accent-insensitive (`"dau"` matches `"Đậu"`<!-- -->, `"viet"` matches `"Việt Nam"`<!-- -->). Search starts after the active item and wraps; a repeated single character cycles through items that start with it. Space continues a query but does not start one, so it still activates items. Disabled items never match, and IME composition keys are ignored (E2).
 
@@ -181,6 +181,19 @@ Options for [createActiveDescendant()](./ui-engine.createactivedescendant.md)<!-
 </td></tr>
 <tr><td>
 
+[Cleanup](./ui-engine.cleanup.md)
+
+
+</td><td>
+
+A function that releases a resource.
+
+Cleanups must be safe to call more than once; the second call is a no-op.
+
+
+</td></tr>
+<tr><td>
+
 [CompositionGuard](./ui-engine.compositionguard.md)
 
 
@@ -198,6 +211,19 @@ One input's composition state (E30, E31).
 </td><td>
 
 Options for [createCompositionGuard()](./ui-engine.createcompositionguard.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[ElementSource](./ui-engine.elementsource.md)
+
+
+</td><td>
+
+An HTML element, or a getter that resolves the current element.
+
+A getter keeps the reference live across framework re-renders and mounts; `null` means the reference is not currently attached. The generic stays available for narrower element types, but the default is `HTMLElement` because that is what layer and focus code operate on.
 
 
 </td></tr>
@@ -231,6 +257,17 @@ Normalized representation of a keyboard shortcut binding (`D33`<!-- -->).
 </td><td>
 
 How horizontal arrows map to visual direction.
+
+
+</td></tr>
+<tr><td>
+
+[RovingFocusBase](./ui-engine.rovingfocusbase.md)
+
+
+</td><td>
+
+Options shared by both modes.
 
 
 </td></tr>

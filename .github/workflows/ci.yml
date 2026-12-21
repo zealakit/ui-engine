@@ -90,3 +90,37 @@ jobs:
       - run: pnpm build
       - name: Import the built entry with no DOM
         run: node -e "import('./dist/index.js').then((m) => console.log(Object.keys(m).sort().join(', ')))"
+
+  ts7-eval:
+    name: typescript 7 evaluation (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install TypeScript 7.x in isolated temp dir
+        run: |
+          mkdir -p /tmp/ts7-eval
+          cd /tmp/ts7-eval
+          pnpm init
+          pnpm add typescript@7
+          ./node_modules/.bin/tsc --version
+      - name: Typecheck with TS 7.x and record peak memory
+        run: |
+          TS7=/tmp/ts7-eval/node_modules/.bin/tsc
+          for cfg in tsconfig.json tests/tsconfig.json monitor/tsconfig.json; do
+            echo "=== TS 7.x: $cfg ==="
+            /usr/bin/time -f "real=%es max_rss=%MKB" "$TS7" -p "$cfg" --noEmit
+          done
+      - name: Diff TS 7.x emit against TS 6.x baseline
+        run: |
+          ./node_modules/.bin/tsc -p tsconfig.json --outDir /tmp/dist-ts6
+          /tmp/ts7-eval/node_modules/.bin/tsc -p tsconfig.json --outDir /tmp/dist-ts7
+          diff -ru --exclude='*.js' /tmp/dist-ts6 /tmp/dist-ts7
+          diff -rq --exclude='*.d.ts' /tmp/dist-ts6 /tmp/dist-ts7

@@ -9,3 +9,4 @@ export type {
   LongPressOptions,
   PointerKind,
 } from "./types.js";
+export type { Cleanup, ElementSource } from "../types/index.js";

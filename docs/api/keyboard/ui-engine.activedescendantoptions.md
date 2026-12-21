@@ -25,5 +25,5 @@ export type ActiveDescendantOptions = {
     onActiveChange?: (index: number, id: string | null) => void;
 };
 ```
-**References:** [RovingOrientation](./ui-engine.rovingorientation.md)<!-- -->, [RovingDirection](./ui-engine.rovingdirection.md)
+**References:** [ElementSource](./ui-engine.elementsource.md)<!-- -->, [RovingOrientation](./ui-engine.rovingorientation.md)<!-- -->, [RovingDirection](./ui-engine.rovingdirection.md)
 

@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.en-US.md) | [Tiếng Việt](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.vi-VN.md) | [中文](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.zh-CN.md) | [Русский](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ru-RU.md) | [Español](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.es-ES.md) | [日本語](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.ja-JP.md) | [ລາວ](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.lo-LA.md) | [Français](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.fr-FR.md) | [Deutsch](https://github.com/zealakit/ui-engine/blob/main/docs/guide/guide.de-DE.md)
 
-Esta guía explica cómo instalar, componer y publicar aplicaciones o bibliotecas de componentes construidas sobre `@zealakit/ui-engine` (`1.0.0-beta.4`).
+Esta guía explica cómo instalar, componer y publicar aplicaciones o bibliotecas de componentes construidas sobre `@zealakit/ui-engine` (`1.0.0-rc.1`).
 
 ## 1. Installation & Dependency Rules
 
@@ -21,15 +21,15 @@ Declara siempre `@zealakit/ui-engine` en `peerDependencies` y `devDependencies` 
 ```json
 {
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4"
+    "@zealakit/ui-engine": "^1.0.0-rc.1"
   },
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4"
+    "@zealakit/ui-engine": "^1.0.0-rc.1"
   }
 }
 ```
 
-Si tu paquete importa `@zealakit/ui-engine/internal` (reservado para bibliotecas hermanas de Zealakit), fija la versión beta exacta (`1.0.0-beta.4`) en `peerDependencies` y nunca reexportes tipos de `/internal` desde tus archivos `.d.ts` públicos.
+Los 8 puntos de entrada públicos siguen SemVer a partir de `1.0.0` (`@zealakit/ui-engine/internal` se eliminó antes de `1.0.0` según `D37`). Importa `acquireInteractionLock` y las utilidades de gestos desde `@zealakit/ui-engine/drag`, y `createRegion` / `createModalBackground` desde `@zealakit/ui-engine`.
 
 ## 2. Public Subpaths
 

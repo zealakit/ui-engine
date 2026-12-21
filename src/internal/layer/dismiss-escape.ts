@@ -1,9 +1,5 @@
-import {
-  dispatchDismiss,
-  getLayersState,
-  isImeComposing,
-  pruneDisconnectedLayers,
-} from "../index.js";
+import { isImeComposing } from "../ime.js";
+import { dispatchDismiss, getLayersState, pruneDisconnectedLayers } from "../layers.js";
 
 /**
  * Escape dismissal: at most one layer per press, top first (§4.3).

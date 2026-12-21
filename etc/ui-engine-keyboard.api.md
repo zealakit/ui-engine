@@ -33,6 +33,9 @@ export type ActiveDescendantOptions = {
 };
 
 // @public
+export type Cleanup = () => void;
+
+// @public
 export type CompositionGuard = {
     readonly composing: boolean;
     readonly data: string;
@@ -56,13 +59,14 @@ export function createCompositionGuard(element: HTMLElement, options?: Compositi
 // @public
 export function createRovingFocus(options: RovingFocusOptions): RovingFocusHandle;
 
-// Warning: (ae-forgotten-export) The symbol "Cleanup" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createSeparatorKeys(element: HTMLElement, options: SeparatorKeysOptions): Cleanup;
 
 // @public
 export function createTypeahead(options: TypeaheadOptions): TypeaheadHandle;
+
+// @public
+export type ElementSource<T extends Element = HTMLElement> = T | null | (() => T | null);
 
 // @public
 export function handleSeparatorKey(event: KeyboardEvent, options: SeparatorKeysOptions & {
@@ -97,6 +101,17 @@ export function parseShortcut(binding: string): ParsedShortcut;
 export type RovingDirection = "ltr" | "rtl" | "auto";
 
 // @public
+export type RovingFocusBase = {
+    container: ElementSource;
+    orientation?: RovingOrientation;
+    wrap?: boolean;
+    dir?: RovingDirection;
+    direction?: RovingDirection;
+    homeEnd?: boolean;
+    onActiveChange?: (item: HTMLElement | null, index: number) => void;
+};
+
+// @public
 export type RovingFocusHandle = {
     setActive(item: HTMLElement | number, options?: {
         focus?: boolean;
@@ -107,8 +122,6 @@ export type RovingFocusHandle = {
     destroy(): void;
 };
 
-// Warning: (ae-forgotten-export) The symbol "RovingFocusBase" needs to be exported by the entry point index.d.ts
-//
 // @public
 export type RovingFocusIndexOptions = RovingFocusBase & {
     count: () => number;
@@ -186,10 +199,6 @@ export type TypeaheadItemOptions = {
 
 // @public
 export type TypeaheadOptions = TypeaheadItemOptions | TypeaheadIndexOptions;
-
-// Warnings were encountered during analysis:
-//
-// dist/keyboard/active-descendant.d.ts:8:5 - (ae-forgotten-export) The symbol "ElementSource" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

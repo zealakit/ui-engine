@@ -104,7 +104,7 @@ _(Optional)_ Which changes to watch.
 
 **Returns:**
 
-Cleanup
+[Cleanup](./ui-engine.cleanup.md)
 
 Cleanup that stops watching.
 
